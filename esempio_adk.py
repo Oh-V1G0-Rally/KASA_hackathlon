@@ -25,7 +25,10 @@ import os
 import re
 
 from arena_client import ArenaClient
+from env_loader import load_env
 from esempio_base import decide as decisione_base
+
+load_env()
 
 APP = "cer_arena"
 CLIENT: ArenaClient | None = None  # serve a dichiarare i token consumati (client.add_usage)
@@ -125,5 +128,10 @@ async def _chiedi_al_modello(obs: dict) -> dict:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    CLIENT = ArenaClient(os.environ.get("ARENA_URL", "http://127.0.0.1:8000"), os.environ["ARENA_TOKEN"], verify_tls=os.environ.get("ARENA_VERIFY_TLS", "1") != "0")
+    CLIENT = ArenaClient(
+        os.environ.get("ARENA_URL", "http://127.0.0.1:8000"),
+        os.environ["ARENA_TOKEN"],
+        transport=os.environ.get("ARENA_TRANSPORT", "ws"),
+        verify_tls=os.environ.get("ARENA_VERIFY_TLS", "1") != "0",
+    )
     CLIENT.run(decide)

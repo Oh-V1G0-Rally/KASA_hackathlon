@@ -19,6 +19,9 @@ import logging
 import os
 
 from arena_client import ArenaClient
+from env_loader import load_env
+
+load_env()
 
 CATEGORIE = ("non_impresa", "impresa")
 

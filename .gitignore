@@ -1,1 +1,7 @@
 __pycache__/
+.env
+.env.local
+.env.*.local
+*.pyc
+.venv/
+venv/

@@ -1,0 +1,2264 @@
+{
+  "agent": "agente_adk",
+  "match_id": "m261219-43ffd2",
+  "ended": true,
+  "total_llm_tokens": {
+    "input": 24658,
+    "output": 1843,
+    "total": 26501
+  },
+  "tempi_manche_ms": {
+    "totale_modello_ms": 26951.5,
+    "media_modello_ms": 1796.8,
+    "max_modello_ms": 4652.4,
+    "totale_decide_ms": 32444.6,
+    "media_decide_ms": 2163.0,
+    "max_decide_ms": 4658.0
+  },
+  "match_start": {
+    "type": "match_start",
+    "match_id": "m261219-43ffd2",
+    "cer_id": "cer_03",
+    "n_ticks": 15,
+    "tick_days": 25,
+    "timeout_s": 60.0,
+    "calendar": [
+      {
+        "tick": 0,
+        "from": "2027-01-01",
+        "to": "2027-01-25"
+      },
+      {
+        "tick": 1,
+        "from": "2027-01-26",
+        "to": "2027-02-19"
+      },
+      {
+        "tick": 2,
+        "from": "2027-02-20",
+        "to": "2027-03-16"
+      },
+      {
+        "tick": 3,
+        "from": "2027-03-17",
+        "to": "2027-04-10"
+      },
+      {
+        "tick": 4,
+        "from": "2027-04-11",
+        "to": "2027-05-05"
+      },
+      {
+        "tick": 5,
+        "from": "2027-05-06",
+        "to": "2027-05-30"
+      },
+      {
+        "tick": 6,
+        "from": "2027-05-31",
+        "to": "2027-06-24"
+      },
+      {
+        "tick": 7,
+        "from": "2027-06-25",
+        "to": "2027-07-19"
+      },
+      {
+        "tick": 8,
+        "from": "2027-07-20",
+        "to": "2027-08-13"
+      },
+      {
+        "tick": 9,
+        "from": "2027-08-14",
+        "to": "2027-09-07"
+      },
+      {
+        "tick": 10,
+        "from": "2027-09-08",
+        "to": "2027-10-02"
+      },
+      {
+        "tick": 11,
+        "from": "2027-10-03",
+        "to": "2027-10-27"
+      },
+      {
+        "tick": 12,
+        "from": "2027-10-28",
+        "to": "2027-11-21"
+      },
+      {
+        "tick": 13,
+        "from": "2027-11-22",
+        "to": "2027-12-16"
+      },
+      {
+        "tick": 14,
+        "from": "2027-12-17",
+        "to": "2027-12-31"
+      }
+    ],
+    "kind": "sandbox",
+    "bande": [
+      "0-4",
+      "4-8",
+      "8-12",
+      "12-16",
+      "16-20",
+      "20-24"
+    ],
+    "tipi_candidato": [
+      "famiglia_consumatrice",
+      "famiglia_prosumer",
+      "pmi_consumatrice",
+      "pmi_prosumer",
+      "piccola_industria",
+      "produttore_immissione_totale"
+    ],
+    "limits": {
+      "listino_max_eur_kwh": 0.3,
+      "bonus_max_eur": 300.0,
+      "max_offerte": 30,
+      "max_contatti": 500,
+      "puntata_min_eur": 1.0,
+      "puntata_max_eur": 6.0,
+      "permanenza_max_eur_mese": 20.0,
+      "fido_eur": 7500.0
+    },
+    "capitale_iniziale_eur": 2500.0,
+    "membri_iniziali": 60,
+    "max_decision_bytes": 524288,
+    "msg_id": 271
+  },
+  "turns": [
+    {
+      "tick": 0,
+      "cassa_eur": 2500.0,
+      "debito_eur": 0.0,
+      "membri": 60,
+      "entrati": [],
+      "usciti": 0,
+      "inc_ytd_eur": 0.0,
+      "soc_ytd_eur": 0.0,
+      "perm_ni": 1.52,
+      "imm_8_20": [
+        0.0326,
+        0.0326,
+        0.0459
+      ],
+      "pre_8_20": [
+        0.0343,
+        0.0343,
+        0.0216
+      ],
+      "n_offerte": 4,
+      "n_campagne": 2,
+      "sociale_eur": 0.0,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1431,
+      "out_tokens": 124,
+      "total_tokens": 1555,
+      "tempo_logico_ms": 4.3,
+      "tempo_modello_ms": 4652.4,
+      "tempo_totale_ms": 4658.0,
+      "focus": "crescita",
+      "nota": "Avvio bilanciato per consolidare la base membri e stabilizzare il flusso energetico.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 1.02,\n  \"mult_prelievo\": 0.98,\n  \"mult_permanenza\": 1.05,\n  \"mult_bonus\": 1.05,\n  \"mult_campagne\": 1.05,\n  \"mult_sociale\": 0.95,\n  \"focus\": \"crescita\",\n  \"nota_breve\": \"Avvio bilanciato per consolidare la base membri e stabilizzare il flusso energetico.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 1,
+      "cassa_eur": 2651.1,
+      "debito_eur": 0.0,
+      "membri": 69,
+      "entrati": [
+        {
+          "id": "p1600",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1330",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1487",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1003",
+          "da": null,
+          "bonus_eur": 50.4
+        },
+        {
+          "id": "p1443",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1543",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1392",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1457",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1347",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 0,
+      "inc_ytd_eur": 632.72,
+      "soc_ytd_eur": 0.0,
+      "perm_ni": 0.82,
+      "imm_8_20": [
+        0.0357,
+        0.0357,
+        0.0473
+      ],
+      "pre_8_20": [
+        0.0277,
+        0.0277,
+        0.0169
+      ],
+      "n_offerte": 1,
+      "n_campagne": 2,
+      "sociale_eur": 249.16,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1496,
+      "out_tokens": 126,
+      "total_tokens": 1622,
+      "tempo_logico_ms": 99.3,
+      "tempo_modello_ms": 1369.0,
+      "tempo_totale_ms": 1549.4,
+      "focus": "crescita",
+      "nota": "Fase iniziale, spinta su acquisizione membri e leggero incentivo immissione solare.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 1.05,\n  \"mult_prelievo\": 0.98,\n  \"mult_permanenza\": 1.02,\n  \"mult_bonus\": 1.05,\n  \"mult_campagne\": 1.05,\n  \"mult_sociale\": 1.10,\n  \"focus\": \"crescita\",\n  \"nota_breve\": \"Fase iniziale, spinta su acquisizione membri e leggero incentivo immissione solare.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 2,
+      "cassa_eur": 2276.31,
+      "debito_eur": 0.0,
+      "membri": 69,
+      "entrati": [],
+      "usciti": 0,
+      "inc_ytd_eur": 2196.26,
+      "soc_ytd_eur": 249.16,
+      "perm_ni": 0.83,
+      "imm_8_20": [
+        0.0307,
+        0.0285,
+        0.0392
+      ],
+      "pre_8_20": [
+        0.0234,
+        0.0255,
+        0.0156
+      ],
+      "n_offerte": 4,
+      "n_campagne": 2,
+      "sociale_eur": 496.43,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1564,
+      "out_tokens": 122,
+      "total_tokens": 1686,
+      "tempo_logico_ms": 108.7,
+      "tempo_modello_ms": 1557.4,
+      "tempo_totale_ms": 1777.4,
+      "focus": "crescita",
+      "nota": "Day ratio basso: incentivo immissioni e crescita per consolidare la rete.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 1.05,\n  \"mult_prelievo\": 0.96,\n  \"mult_permanenza\": 1.04,\n  \"mult_bonus\": 1.05,\n  \"mult_campagne\": 1.05,\n  \"mult_sociale\": 1.15,\n  \"focus\": \"crescita\",\n  \"nota_breve\": \"Day ratio basso: incentivo immissioni e crescita per consolidare la rete.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 3,
+      "cassa_eur": 2891.78,
+      "debito_eur": 0.0,
+      "membri": 79,
+      "entrati": [
+        {
+          "id": "p1068",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1312",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1540",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1191",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1296",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1054",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1282",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1064",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1255",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1609",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1585",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1584",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1056",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1043",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1081",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1260",
+          "da": null,
+          "bonus_eur": 50.4
+        },
+        {
+          "id": "p1158",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1211",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1395",
+          "da": null,
+          "bonus_eur": 50.4
+        }
+      ],
+      "usciti": 9,
+      "inc_ytd_eur": 3752.74,
+      "soc_ytd_eur": 745.59,
+      "perm_ni": 0.86,
+      "imm_8_20": [
+        0.0335,
+        0.0315,
+        0.0432
+      ],
+      "pre_8_20": [
+        0.0255,
+        0.0273,
+        0.0166
+      ],
+      "n_offerte": 4,
+      "n_campagne": 2,
+      "sociale_eur": 438.23,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1621,
+      "out_tokens": 124,
+      "total_tokens": 1745,
+      "tempo_logico_ms": 142.1,
+      "tempo_modello_ms": 1190.9,
+      "tempo_totale_ms": 1432.6,
+      "focus": "crescita",
+      "nota": "Alta uscita membri: necessario spingere acquisizione e permanenza per invertire il trend.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 1.05,\n  \"mult_prelievo\": 0.96,\n  \"mult_permanenza\": 1.08,\n  \"mult_bonus\": 1.10,\n  \"mult_campagne\": 1.10,\n  \"mult_sociale\": 1.15,\n  \"focus\": \"crescita\",\n  \"nota_breve\": \"Alta uscita membri: necessario spingere acquisizione e permanenza per invertire il trend.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 4,
+      "cassa_eur": 4200.79,
+      "debito_eur": 0.0,
+      "membri": 100,
+      "entrati": [
+        {
+          "id": "p1295",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1150",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1523",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1516",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1568",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1561",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1203",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1417",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1147",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1323",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1479",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1630",
+          "da": "cer_04",
+          "bonus_eur": 52.8
+        },
+        {
+          "id": "p1326",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1193",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1314",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1622",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1522",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1125",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1490",
+          "da": null,
+          "bonus_eur": 52.8
+        },
+        {
+          "id": "p1489",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1172",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1478",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1510",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 2,
+      "inc_ytd_eur": 6630.6,
+      "soc_ytd_eur": 1183.82,
+      "perm_ni": 0.85,
+      "imm_8_20": [
+        0.0378,
+        0.0378,
+        0.0509
+      ],
+      "pre_8_20": [
+        0.024,
+        0.0357,
+        0.0176
+      ],
+      "n_offerte": 4,
+      "n_campagne": 2,
+      "sociale_eur": 926.16,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1683,
+      "out_tokens": 127,
+      "total_tokens": 1810,
+      "tempo_logico_ms": 88.5,
+      "tempo_modello_ms": 1176.4,
+      "tempo_totale_ms": 1348.4,
+      "focus": "crescita",
+      "nota": "Day ratio basso: incentivo immissioni, aumento acquisizione per contrastare defezioni recenti.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 1.05,\n  \"mult_prelievo\": 0.98,\n  \"mult_permanenza\": 1.06,\n  \"mult_bonus\": 1.05,\n  \"mult_campagne\": 1.10,\n  \"mult_sociale\": 1.15,\n  \"focus\": \"crescita\",\n  \"nota_breve\": \"Day ratio basso: incentivo immissioni, aumento acquisizione per contrastare defezioni recenti.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 5,
+      "cassa_eur": 5383.5,
+      "debito_eur": 0.0,
+      "membri": 123,
+      "entrati": [
+        {
+          "id": "p1508",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1186",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1451",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1316",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1328",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1612",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1090",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1317",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1520",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1576",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1032",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1458",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1137",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1131",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1206",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1626",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1545",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1067",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1245",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1488",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1327",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1416",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1406",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1099",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1105",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1249",
+          "da": null,
+          "bonus_eur": 50.4
+        },
+        {
+          "id": "p1128",
+          "da": null,
+          "bonus_eur": 50.4
+        },
+        {
+          "id": "p1199",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 5,
+      "inc_ytd_eur": 12109.05,
+      "soc_ytd_eur": 2109.98,
+      "perm_ni": 0.85,
+      "imm_8_20": [
+        0.0282,
+        0.031,
+        0.0439
+      ],
+      "pre_8_20": [
+        0.0407,
+        0.0407,
+        0.0257
+      ],
+      "n_offerte": 4,
+      "n_campagne": 2,
+      "sociale_eur": 2114.55,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1683,
+      "out_tokens": 127,
+      "total_tokens": 1810,
+      "tempo_logico_ms": 136.9,
+      "tempo_modello_ms": 3689.7,
+      "tempo_totale_ms": 3946.1,
+      "focus": "equilibrio",
+      "nota": "Bilancio solare eccedente, spinta su prelievo e sociale per massimizzare punteggio.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 0.94,\n  \"mult_prelievo\": 1.07,\n  \"mult_permanenza\": 1.06,\n  \"mult_bonus\": 0.90,\n  \"mult_campagne\": 0.90,\n  \"mult_sociale\": 1.35,\n  \"focus\": \"equilibrio\",\n  \"nota_breve\": \"Bilancio solare eccedente, spinta su prelievo e sociale per massimizzare punteggio.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 6,
+      "cassa_eur": 4014.15,
+      "debito_eur": 0.0,
+      "membri": 164,
+      "entrati": [
+        {
+          "id": "p1358",
+          "da": "cer_02",
+          "bonus_eur": 43.2
+        },
+        {
+          "id": "p1435",
+          "da": "cer_01",
+          "bonus_eur": 43.2
+        },
+        {
+          "id": "p1288",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1618",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1341",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1155",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1381",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1168",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1113",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1130",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1362",
+          "da": "cer_02",
+          "bonus_eur": 43.2
+        },
+        {
+          "id": "p1167",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1475",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1051",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1454",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1248",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1012",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1256",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1237",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1019",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1629",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1289",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1003",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1246",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1538",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1055",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1557",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1119",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1207",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1149",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1187",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1078",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1250",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1241",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1001",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1275",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1197",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1503",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1278",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1085",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1123",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 0,
+      "inc_ytd_eur": 21566.26,
+      "soc_ytd_eur": 4224.53,
+      "perm_ni": 0.74,
+      "imm_8_20": [
+        0.0285,
+        0.0285,
+        0.0408
+      ],
+      "pre_8_20": [
+        0.0368,
+        0.0368,
+        0.0254
+      ],
+      "n_offerte": 4,
+      "n_campagne": 2,
+      "sociale_eur": 2956.15,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1683,
+      "out_tokens": 124,
+      "total_tokens": 1807,
+      "tempo_logico_ms": 167.9,
+      "tempo_modello_ms": 1736.7,
+      "tempo_totale_ms": 2102.8,
+      "focus": "sociale",
+      "nota": "Sfrutto eccesso solare e alta liquidità per massimizzare il punteggio sociale.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 0.95,\n  \"mult_prelievo\": 1.06,\n  \"mult_permanenza\": 1.02,\n  \"mult_bonus\": 0.85,\n  \"mult_campagne\": 0.85,\n  \"mult_sociale\": 1.45,\n  \"focus\": \"sociale\",\n  \"nota_breve\": \"Sfrutto eccesso solare e alta liquidità per massimizzare il punteggio sociale.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 7,
+      "cassa_eur": 5824.76,
+      "debito_eur": 0.0,
+      "membri": 183,
+      "entrati": [
+        {
+          "id": "p1402",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1157",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1127",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1366",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1421",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1303",
+          "da": "cer_02",
+          "bonus_eur": 40.8
+        },
+        {
+          "id": "p1124",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1035",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1252",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1585",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1066",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1462",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1471",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1498",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1354",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1260",
+          "da": "cer_04",
+          "bonus_eur": 40.8
+        },
+        {
+          "id": "p1436",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1274",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1396",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 0,
+      "inc_ytd_eur": 39077.24,
+      "soc_ytd_eur": 7180.68,
+      "perm_ni": 0.75,
+      "imm_8_20": [
+        0.0282,
+        0.0282,
+        0.0404
+      ],
+      "pre_8_20": [
+        0.0407,
+        0.0353,
+        0.0257
+      ],
+      "n_offerte": 4,
+      "n_campagne": 2,
+      "sociale_eur": 3589.87,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1678,
+      "out_tokens": 127,
+      "total_tokens": 1805,
+      "tempo_logico_ms": 261.2,
+      "tempo_modello_ms": 1145.4,
+      "tempo_totale_ms": 1623.8,
+      "focus": "sociale",
+      "nota": "Focus sociale massimo e ribilanciamento per eccesso solare (day_ratio 2.88).",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 0.94,\n  \"mult_prelievo\": 1.07,\n  \"mult_permanenza\": 1.03,\n  \"mult_bonus\": 0.85,\n  \"mult_campagne\": 0.85,\n  \"mult_sociale\": 1.65,\n  \"focus\": \"sociale\",\n  \"nota_breve\": \"Focus sociale massimo e ribilanciamento per eccesso solare (day_ratio 2.88).\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 8,
+      "cassa_eur": 12227.57,
+      "debito_eur": 0.0,
+      "membri": 195,
+      "entrati": [
+        {
+          "id": "p1240",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1291",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1558",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1569",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1386",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1502",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1162",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1086",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1447",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1337",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1529",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1491",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1044",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1345",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1624",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1379",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1470",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1531",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 6,
+      "inc_ytd_eur": 53002.15,
+      "soc_ytd_eur": 10770.55,
+      "perm_ni": 0.85,
+      "imm_8_20": [
+        0.0282,
+        0.0282,
+        0.0404
+      ],
+      "pre_8_20": [
+        0.0434,
+        0.0434,
+        0.0259
+      ],
+      "n_offerte": 4,
+      "n_campagne": 2,
+      "sociale_eur": 5828.47,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1686,
+      "out_tokens": 123,
+      "total_tokens": 1809,
+      "tempo_logico_ms": 254.7,
+      "tempo_modello_ms": 1283.2,
+      "tempo_totale_ms": 1794.8,
+      "focus": "sociale",
+      "nota": "Eccesso solare alto, spingo sociale per punti e stabilizzo membri in uscita.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 0.94,\n  \"mult_prelievo\": 1.08,\n  \"mult_permanenza\": 1.06,\n  \"mult_bonus\": 0.90,\n  \"mult_campagne\": 0.90,\n  \"mult_sociale\": 1.65,\n  \"focus\": \"sociale\",\n  \"nota_breve\": \"Eccesso solare alto, spingo sociale per punti e stabilizzo membri in uscita.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 9,
+      "cassa_eur": 11044.6,
+      "debito_eur": 0.0,
+      "membri": 203,
+      "entrati": [
+        {
+          "id": "p1142",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1364",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1264",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1132",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1201",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1440",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1020",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1092",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1221",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1217",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1638",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1343",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1453",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1121",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1047",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 7,
+      "inc_ytd_eur": 60619.2,
+      "soc_ytd_eur": 16599.02,
+      "perm_ni": 0.85,
+      "imm_8_20": [
+        0.0282,
+        0.0282,
+        0.0404
+      ],
+      "pre_8_20": [
+        0.0388,
+        0.0434,
+        0.0259
+      ],
+      "n_offerte": 4,
+      "n_campagne": 2,
+      "sociale_eur": 5423.95,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1689,
+      "out_tokens": 122,
+      "total_tokens": 1811,
+      "tempo_logico_ms": 274.4,
+      "tempo_modello_ms": 1243.1,
+      "tempo_totale_ms": 1744.5,
+      "focus": "sociale",
+      "nota": "Focus sociale massimo e riequilibrio incentivi causa forte eccesso solare registrato.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 0.94,\n  \"mult_prelievo\": 1.08,\n  \"mult_permanenza\": 1.06,\n  \"mult_bonus\": 0.90,\n  \"mult_campagne\": 0.90,\n  \"mult_sociale\": 1.65,\n  \"focus\": \"sociale\",\n  \"nota_breve\": \"Focus sociale massimo e riequilibrio incentivi causa forte eccesso solare registrato.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 10,
+      "cassa_eur": 6523.28,
+      "debito_eur": 0.0,
+      "membri": 220,
+      "entrati": [
+        {
+          "id": "p1258",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1467",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1053",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1643",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1061",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1058",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1644",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1215",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1294",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1181",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1351",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1200",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1645",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1397",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1031",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1560",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1640",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1552",
+          "da": null,
+          "bonus_eur": 43.2
+        },
+        {
+          "id": "p1499",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 2,
+      "inc_ytd_eur": 67083.38,
+      "soc_ytd_eur": 22022.97,
+      "perm_ni": 0.84,
+      "imm_8_20": [
+        0.0282,
+        0.0282,
+        0.0404
+      ],
+      "pre_8_20": [
+        0.0366,
+        0.0434,
+        0.0259
+      ],
+      "n_offerte": 2,
+      "n_campagne": 2,
+      "sociale_eur": 1163.05,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1687,
+      "out_tokens": 127,
+      "total_tokens": 1814,
+      "tempo_logico_ms": 216.0,
+      "tempo_modello_ms": 1025.9,
+      "tempo_totale_ms": 1485.6,
+      "focus": "sociale",
+      "nota": "Saturazione sociale massimizzata; ottimizzazione prelievo per eccesso solare e ritenzione membri.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 0.94,\n  \"mult_prelievo\": 1.08,\n  \"mult_permanenza\": 1.05,\n  \"mult_bonus\": 0.50,\n  \"mult_campagne\": 0.50,\n  \"mult_sociale\": 1.65,\n  \"focus\": \"sociale\",\n  \"nota_breve\": \"Saturazione sociale massimizzata; ottimizzazione prelievo per eccesso solare e ritenzione membri.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 11,
+      "cassa_eur": 8908.58,
+      "debito_eur": 0.0,
+      "membri": 247,
+      "entrati": [
+        {
+          "id": "p1348",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1265",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1075",
+          "da": "cer_01",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1423",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1476",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1050",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1164",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1138",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1260",
+          "da": "cer_00",
+          "bonus_eur": 24.0
+        },
+        {
+          "id": "p1472",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1556",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1084",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1426",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1625",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1059",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1293",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1229",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1418",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1301",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1535",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1637",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1071",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1239",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1210",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1074",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1452",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1518",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1391",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 1,
+      "inc_ytd_eur": 74461.03,
+      "soc_ytd_eur": 23186.02,
+      "perm_ni": 0.89,
+      "imm_8_20": [
+        0.0282,
+        0.0282,
+        0.0404
+      ],
+      "pre_8_20": [
+        0.0407,
+        0.043,
+        0.0257
+      ],
+      "n_offerte": 0,
+      "n_campagne": 0,
+      "sociale_eur": 4693.0,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1688,
+      "out_tokens": 120,
+      "total_tokens": 1808,
+      "tempo_logico_ms": 282.1,
+      "tempo_modello_ms": 2031.2,
+      "tempo_totale_ms": 2592.4,
+      "focus": "sociale",
+      "nota": "Massimizzazione punteggio sociale e bilanciamento eccesso solare in fase finale.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 0.94,\n  \"mult_prelievo\": 1.07,\n  \"mult_permanenza\": 1.05,\n  \"mult_bonus\": 0.0,\n  \"mult_campagne\": 0.0,\n  \"mult_sociale\": 1.85,\n  \"focus\": \"sociale\",\n  \"nota_breve\": \"Massimizzazione punteggio sociale e bilanciamento eccesso solare in fase finale.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 12,
+      "cassa_eur": 4995.58,
+      "debito_eur": 0.0,
+      "membri": 240,
+      "entrati": [
+        {
+          "id": "p1103",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1045",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1435",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1288",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1168",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1180",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1108",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1421",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1605",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1303",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1243",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1602",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1504",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1006",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1225",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1152",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1375",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1193",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1236",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1149",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1250",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1632",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1123",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1044",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1029",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1385",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1146",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1024",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1497",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1357",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1564",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1262",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1588",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1268",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1403",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1286",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1544",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1114",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1439",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 46,
+      "inc_ytd_eur": 77860.43,
+      "soc_ytd_eur": 27879.02,
+      "perm_ni": 0.92,
+      "imm_8_20": [
+        0.0378,
+        0.0373,
+        0.0504
+      ],
+      "pre_8_20": [
+        0.0288,
+        0.0288,
+        0.0173
+      ],
+      "n_offerte": 0,
+      "n_campagne": 0,
+      "sociale_eur": 407.0,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1687,
+      "out_tokens": 117,
+      "total_tokens": 1804,
+      "tempo_logico_ms": 284.6,
+      "tempo_modello_ms": 1407.2,
+      "tempo_totale_ms": 1954.6,
+      "focus": "sociale",
+      "nota": "Massima leva sociale e protezione permanenza per chiudere in vantaggio competitivo.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 1.05,\n  \"mult_prelievo\": 0.96,\n  \"mult_permanenza\": 1.08,\n  \"mult_bonus\": 0.0,\n  \"mult_campagne\": 0.0,\n  \"mult_sociale\": 1.85,\n  \"focus\": \"sociale\",\n  \"nota_breve\": \"Massima leva sociale e protezione permanenza per chiudere in vantaggio competitivo.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 13,
+      "cassa_eur": 5329.61,
+      "debito_eur": 0.0,
+      "membri": 225,
+      "entrati": [
+        {
+          "id": "p1611",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1372",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1344",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1298",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1218",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1242",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 21,
+      "inc_ytd_eur": 78878.31,
+      "soc_ytd_eur": 28286.02,
+      "perm_ni": 0.92,
+      "imm_8_20": [
+        0.0378,
+        0.034,
+        0.0451
+      ],
+      "pre_8_20": [
+        0.0285,
+        0.0247,
+        0.0171
+      ],
+      "n_offerte": 0,
+      "n_campagne": 0,
+      "sociale_eur": 3440.36,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1690,
+      "out_tokens": 116,
+      "total_tokens": 1806,
+      "tempo_logico_ms": 283.5,
+      "tempo_modello_ms": 1433.3,
+      "tempo_totale_ms": 1934.8,
+      "focus": "sociale",
+      "nota": "Massimizzazione punteggio sociale e difesa membri nel turno conclusivo.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 1.05,\n  \"mult_prelievo\": 0.95,\n  \"mult_permanenza\": 1.08,\n  \"mult_bonus\": 0.0,\n  \"mult_campagne\": 0.0,\n  \"mult_sociale\": 1.85,\n  \"focus\": \"sociale\",\n  \"nota_breve\": \"Massimizzazione punteggio sociale e difesa membri nel turno conclusivo.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 14,
+      "cassa_eur": 1429.35,
+      "debito_eur": 0.0,
+      "membri": 246,
+      "entrati": [
+        {
+          "id": "p1400",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1380",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1523",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1008",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1226",
+          "da": "cer_00",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1341",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1048",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1458",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1492",
+          "da": "cer_04",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1585",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1537",
+          "da": "cer_05",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1545",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1354",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1490",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1215",
+          "da": "cer_02",
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1579",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1469",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1233",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1313",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1271",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1076",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1485",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1171",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1037",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1230",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1382",
+          "da": null,
+          "bonus_eur": 0.0
+        },
+        {
+          "id": "p1116",
+          "da": null,
+          "bonus_eur": 0.0
+        }
+      ],
+      "usciti": 6,
+      "inc_ytd_eur": 79839.48,
+      "soc_ytd_eur": 31726.38,
+      "perm_ni": 0.92,
+      "imm_8_20": [
+        0.0333,
+        0.0364,
+        0.0428
+      ],
+      "pre_8_20": [
+        0.0251,
+        0.0221,
+        0.0164
+      ],
+      "n_offerte": 0,
+      "n_campagne": 0,
+      "sociale_eur": 2075.27,
+      "modello": "gemini-3.1-flash-lite",
+      "in_tokens": 1692,
+      "out_tokens": 117,
+      "total_tokens": 1809,
+      "tempo_logico_ms": 205.8,
+      "tempo_modello_ms": 2009.7,
+      "tempo_totale_ms": 2499.4,
+      "focus": "sociale",
+      "nota": "Massimizzazione fondo sociale e protezione membri nell'ultimo turno di gara.",
+      "risposta_raw_gemini": "{\n  \"mult_immissione\": 1.05,\n  \"mult_prelievo\": 0.95,\n  \"mult_permanenza\": 1.08,\n  \"mult_bonus\": 0.0,\n  \"mult_campagne\": 0.0,\n  \"mult_sociale\": 1.85,\n  \"focus\": \"sociale\",\n  \"nota_breve\": \"Massimizzazione fondo sociale e protezione membri nell'ultimo turno di gara.\"\n}",
+      "ack": {
+        "accepted": true,
+        "late": false,
+        "errors": []
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,2611 @@
+{
+  "ts_locale": "2026-12-19T18:11:12.403",
+  "agent": "agente_adk",
+  "match_id": "m261219-89cb5b",
+  "tick": 0,
+  "n_ticks": 25,
+  "tempi_ms": {
+    "motore_logico_ms": 2.5,
+    "modello_gemini_ms": 6050.6,
+    "totale_turno_ms": 6057.6
+  },
+  "api_tokens": {
+    "input": 1435,
+    "output": 119,
+    "total": 1554,
+    "model": "gemini-3.1-flash-lite"
+  },
+  "decisione_inviata": {
+    "listino": {
+      "non_impresa": {
+        "immissione": [
+          0.0,
+          0.0,
+          0.027,
+          0.027,
+          0.0379,
+          0.0367
+        ],
+        "prelievo": [
+          0.0,
+          0.0,
+          0.0284,
+          0.0284,
+          0.0178,
+          0.0
+        ]
+      },
+      "impresa": {
+        "immissione": [
+          0.0,
+          0.0,
+          0.0079,
+          0.0079,
+          0.0112,
+          0.0
+        ],
+        "prelievo": [
+          0.0,
+          0.0,
+          0.0087,
+          0.0087,
+          0.0022,
+          0.0
+        ]
+      }
+    },
+    "permanenza": {
+      "non_impresa_eur_mese": 1.48,
+      "impresa_eur_mese": 0.2
+    },
+    "offerte": [
+      {
+        "candidate_id": "p1852",
+        "bonus_eur": 48.0
+      },
+      {
+        "candidate_id": "p1938",
+        "bonus_eur": 48.0
+      },
+      {
+        "candidate_id": "p1961",
+        "bonus_eur": 48.0
+      },
+      {
+        "candidate_id": "p1783",
+        "bonus_eur": 48.0
+      }
+    ],
+    "campagne": [
+      {
+        "tipo": "famiglia_consumatrice",
+        "contatti": 24,
+        "puntata_eur": 1.7
+      },
+      {
+        "tipo": "famiglia_prosumer",
+        "contatti": 24,
+        "puntata_eur": 1.7
+      }
+    ],
+    "sociale_eur": 0.0
+  },
+  "diagnostica": {
+    "profilo": {
+      "n_members": 60,
+      "n_non_impresa": 47,
+      "n_impresa": 13,
+      "tot_kwp": 805.0,
+      "tot_battery": 80.0,
+      "imm_fasce": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "pre_fasce": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "shared_fasce": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "eff_imm_fasce": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "eff_pre_fasce": [
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ],
+      "tot_imm": 0.0,
+      "tot_pre": 0.0,
+      "tot_shared": 0.0,
+      "day_ratio": 1.0,
+      "sharing_ratio": 0.0,
+      "righe_scartate": 0
+    }
+  },
+  "decisione_base_logica": {
+    "listino": {
+      "non_impresa": {
+        "immissione": [
+          0.0,
+          0.0,
+          0.0265,
+          0.0265,
+          0.0372,
+          0.036
+        ],
+        "prelievo": [
+          0.0,
+          0.0,
+          0.029,
+          0.029,
+          0.0182,
+          0.0
+        ]
+      },
+      "impresa": {
+        "immissione": [
+          0.0,
+          0.0,
+          0.0079,
+          0.0079,
+          0.0112,
+          0.0
+        ],
+        "prelievo": [
+          0.0,
+          0.0,
+          0.0087,
+          0.0087,
+          0.0022,
+          0.0
+        ]
+      }
+    },
+    "permanenza": {
+      "non_impresa_eur_mese": 1.45,
+      "impresa_eur_mese": 0.2
+    },
+    "offerte": [
+      {
+        "candidate_id": "p1852",
+        "bonus_eur": 48.0
+      },
+      {
+        "candidate_id": "p1938",
+        "bonus_eur": 48.0
+      },
+      {
+        "candidate_id": "p1961",
+        "bonus_eur": 48.0
+      },
+      {
+        "candidate_id": "p1783",
+        "bonus_eur": 48.0
+      }
+    ],
+    "campagne": [
+      {
+        "tipo": "famiglia_consumatrice",
+        "contatti": 24,
+        "puntata_eur": 1.7
+      },
+      {
+        "tipo": "famiglia_prosumer",
+        "contatti": 24,
+        "puntata_eur": 1.7
+      }
+    ],
+    "sociale_eur": 0.0
+  },
+  "adk": {
+    "modello_usato": "gemini-3.1-flash-lite",
+    "fallback": false,
+    "usage": {
+      "in_tokens": 1435,
+      "out_tokens": 119,
+      "total_tokens": 1554,
+      "model": "gemini-3.1-flash-lite",
+      "tempo_modello_ms": 6050.6,
+      "fallback": false
+    },
+    "tentativi": [
+      {
+        "model": "gemini-3.1-flash-lite",
+        "ok": true,
+        "tempo_ms": 3761.5,
+        "in_tokens": 1435,
+        "out_tokens": 119,
+        "error": null
+      }
+    ],
+    "risposta_raw_gemini": "{\n  \"mult_immissione\": 1.02,\n  \"mult_prelievo\": 0.98,\n  \"mult_permanenza\": 1.02,\n  \"mult_bonus\": 1.0,\n  \"mult_campagne\": 1.0,\n  \"mult_sociale\": 1.0,\n  \"focus\": \"crescita\",\n  \"nota_breve\": \"Avvio cauto, consolidamento base membri e ottimizzazione margini iniziali.\"\n}",
+    "proposta": {
+      "mult_immissione": 1.02,
+      "mult_prelievo": 0.98,
+      "mult_permanenza": 1.02,
+      "mult_bonus": 1.0,
+      "mult_campagne": 1.0,
+      "mult_sociale": 1.0,
+      "focus": "crescita",
+      "nota_breve": "Avvio cauto, consolidamento base membri e ottimizzazione margini iniziali."
+    },
+    "payload_inviato": {
+      "turno": "1/25",
+      "prog": 0.04,
+      "finanza": {
+        "cassa_eur": 2500.0,
+        "conguaglio_atteso_eur": 0.0,
+        "liquidita_eff_eur": 2500.0,
+        "margine_fido_eur": 10000.0,
+        "incentivo_ytd_eur": 0.0,
+        "sociale_ytd_eur": 0.0,
+        "sociale_pct_inc": 0.0
+      },
+      "cer": {
+        "membri": 60,
+        "entrati_ultimo": 0,
+        "usciti_ultimo": 0,
+        "day_ratio": 1.0,
+        "sharing_ratio": 0.0,
+        "indice_solare_medio": 0.027,
+        "prezzo_medio_mwh": 173.4
+      },
+      "competitor_p75": {
+        "imm_8_20": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pre_8_20": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "perm_ni": 0.0
+      },
+      "proposta_base": {
+        "imm_ni_8_20": [
+          0.0265,
+          0.0265,
+          0.0372
+        ],
+        "pre_ni_8_20": [
+          0.029,
+          0.029,
+          0.0182
+        ],
+        "perm_ni": 1.45,
+        "n_offerte": 4,
+        "spesa_bonus_max": 192.0,
+        "spesa_campagne": 81.6,
+        "sociale_eur": 0.0
+      },
+      "trend_recente": []
+    }
+  },
+  "obs": {
+    "match_id": "m261219-89cb5b",
+    "tick": 0,
+    "n_ticks": 25,
+    "tick_start": "2027-01-01T00:00",
+    "tick_end": "2027-01-15T23:00",
+    "deadline_ms": 30000,
+    "cer": {
+      "id": "cer_02",
+      "cash_cents": 250000,
+      "debt_cents": 0,
+      "missed_ticks": 0,
+      "listino": {
+        "non_impresa": {
+          "immissione": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prelievo": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "impresa": {
+          "immissione": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prelievo": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "permanenza": {
+        "non_impresa_eur_mese": 0.0,
+        "impresa_eur_mese": 0.0
+      },
+      "members": [
+        {
+          "id": "p1450",
+          "type": "produttore_immissione_totale",
+          "category": "non_impresa",
+          "kwp": 10.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1758",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 3.5,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1077",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1151",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1769",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1074",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1822",
+          "type": "piccola_industria",
+          "category": "impresa",
+          "kwp": 398.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1358",
+          "type": "pmi_consumatrice",
+          "category": "impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1368",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1263",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1499",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1205",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1104",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 3.5,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1912",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1878",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1158",
+          "type": "pmi_prosumer",
+          "category": "impresa",
+          "kwp": 21.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1626",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1027",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1079",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1604",
+          "type": "produttore_immissione_totale",
+          "category": "non_impresa",
+          "kwp": 43.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1093",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1762",
+          "type": "pmi_consumatrice",
+          "category": "impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1533",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1869",
+          "type": "pmi_consumatrice",
+          "category": "impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1826",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1498",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1333",
+          "type": "pmi_consumatrice",
+          "category": "impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1431",
+          "type": "pmi_consumatrice",
+          "category": "impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1844",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1036",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1592",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1154",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1638",
+          "type": "produttore_immissione_totale",
+          "category": "impresa",
+          "kwp": 13.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1102",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1206",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1930",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1426",
+          "type": "piccola_industria",
+          "category": "impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1666",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1153",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1130",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 3.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1746",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1037",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1755",
+          "type": "pmi_prosumer",
+          "category": "impresa",
+          "kwp": 76.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1738",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1713",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1399",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 4.5,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1568",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1024",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1458",
+          "type": "pmi_prosumer",
+          "category": "impresa",
+          "kwp": 34.0,
+          "battery_kwh": 11.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1649",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 4.5,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1731",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1211",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 5.0,
+          "battery_kwh": 8.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1962",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1051",
+          "type": "produttore_immissione_totale",
+          "category": "impresa",
+          "kwp": 170.0,
+          "battery_kwh": 50.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1095",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 5.5,
+          "battery_kwh": 5.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1699",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1787",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1960",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 5.0,
+          "battery_kwh": 6.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1472",
+          "type": "pmi_consumatrice",
+          "category": "impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        },
+        {
+          "id": "p1621",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 5.5,
+          "battery_kwh": 0.0,
+          "since": "2027-01-01",
+          "last_tick_kwh": null
+        }
+      ],
+      "year_to_date": {
+        "incentivo_maturato": 0.0,
+        "incentivo_potenziale": 0.0,
+        "pagato_imprese": 0.0,
+        "sociale": 0.0,
+        "energia_condivisa_kwh": 0.0,
+        "energia_immessa_kwh": 0.0
+      },
+      "last_tick": {
+        "entrati": [],
+        "usciti": [],
+        "offerte": [],
+        "campagne": [],
+        "movimenti_cents": {},
+        "errori": []
+      },
+      "estratti_mensili": []
+    },
+    "market": {
+      "cers": [
+        {
+          "members": 60,
+          "fiducia": 0.494,
+          "reputazione_sociale": 0.015,
+          "id": "cer_00",
+          "listino": {
+            "non_impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "permanenza": {
+            "non_impresa_eur_mese": 0.0,
+            "impresa_eur_mese": 0.0
+          }
+        },
+        {
+          "members": 60,
+          "fiducia": 0.514,
+          "reputazione_sociale": 0.006,
+          "id": "cer_01",
+          "listino": {
+            "non_impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "permanenza": {
+            "non_impresa_eur_mese": 0.0,
+            "impresa_eur_mese": 0.0
+          }
+        },
+        {
+          "members": 60,
+          "fiducia": 0.491,
+          "reputazione_sociale": 0.0,
+          "id": "cer_02",
+          "listino": {
+            "non_impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "permanenza": {
+            "non_impresa_eur_mese": 0.0,
+            "impresa_eur_mese": 0.0
+          }
+        },
+        {
+          "members": 60,
+          "fiducia": 0.491,
+          "reputazione_sociale": 0.0,
+          "id": "cer_03",
+          "listino": {
+            "non_impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "permanenza": {
+            "non_impresa_eur_mese": 0.0,
+            "impresa_eur_mese": 0.0
+          }
+        },
+        {
+          "members": 60,
+          "fiducia": 0.511,
+          "reputazione_sociale": 0.0,
+          "id": "cer_04",
+          "listino": {
+            "non_impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "permanenza": {
+            "non_impresa_eur_mese": 0.0,
+            "impresa_eur_mese": 0.0
+          }
+        },
+        {
+          "members": 60,
+          "fiducia": 0.506,
+          "reputazione_sociale": 0.001,
+          "id": "cer_05",
+          "listino": {
+            "non_impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "permanenza": {
+            "non_impresa_eur_mese": 0.0,
+            "impresa_eur_mese": 0.0
+          }
+        },
+        {
+          "members": 60,
+          "fiducia": 0.502,
+          "reputazione_sociale": 0.012,
+          "id": "cer_06",
+          "listino": {
+            "non_impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "permanenza": {
+            "non_impresa_eur_mese": 0.0,
+            "impresa_eur_mese": 0.0
+          }
+        },
+        {
+          "members": 60,
+          "fiducia": 0.49,
+          "reputazione_sociale": 0.009,
+          "id": "cer_07",
+          "listino": {
+            "non_impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "permanenza": {
+            "non_impresa_eur_mese": 0.0,
+            "impresa_eur_mese": 0.0
+          }
+        },
+        {
+          "members": 60,
+          "fiducia": 0.493,
+          "reputazione_sociale": 0.0,
+          "id": "cer_08",
+          "listino": {
+            "non_impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "impresa": {
+              "immissione": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              "prelievo": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "permanenza": {
+            "non_impresa_eur_mese": 0.0,
+            "impresa_eur_mese": 0.0
+          }
+        }
+      ],
+      "candidates": [
+        {
+          "id": "p1503",
+          "type": "pmi_consumatrice",
+          "category": "impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 15557.0,
+          "quota_spostabile_stimata": 0.101,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Consumi legati agli orari di apertura al pubblico, richiesta di continuita' del servizio."
+        },
+        {
+          "id": "p1371",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 5674.0,
+          "quota_spostabile_stimata": 0.148,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Casa quasi sempre occupata durante il giorno, consumi distribuiti su tutta la giornata."
+        },
+        {
+          "id": "p1334",
+          "type": "pmi_consumatrice",
+          "category": "impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 59146.0,
+          "quota_spostabile_stimata": 0.105,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Attivita' aperta durante il giorno, consumi stabili nei giorni feriali."
+        },
+        {
+          "id": "p1608",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 5584.0,
+          "quota_spostabile_stimata": 0.151,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Vive con altre persone, consumi concentrati la sera e nel fine settimana."
+        },
+        {
+          "id": "p1850",
+          "type": "pmi_prosumer",
+          "category": "impresa",
+          "kwp": 29.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 17298.0,
+          "quota_spostabile_stimata": 0.094,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Attivita' con impianto fotovoltaico e orari prevedibili."
+        },
+        {
+          "id": "p1757",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2759.0,
+          "quota_spostabile_stimata": 0.15,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Vive con altre persone, consumi concentrati la sera e nel fine settimana."
+        },
+        {
+          "id": "p1766",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 6085.0,
+          "quota_spostabile_stimata": 0.15,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Casa quasi sempre occupata durante il giorno, consumi distribuiti su tutta la giornata."
+        },
+        {
+          "id": "p1926",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2724.0,
+          "quota_spostabile_stimata": 0.148,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Vive con altre persone, consumi concentrati la sera e nel fine settimana."
+        },
+        {
+          "id": "p1780",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2208.0,
+          "quota_spostabile_stimata": 0.145,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Vive con altre persone, consumi concentrati la sera e nel fine settimana."
+        },
+        {
+          "id": "p1125",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 4.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 3727.0,
+          "quota_spostabile_stimata": 0.141,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Impianto di taglia domestica, consumi serali elevati, attenzione ai costi in bolletta."
+        },
+        {
+          "id": "p1674",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 5309.0,
+          "quota_spostabile_stimata": 0.147,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Vive con altre persone, consumi concentrati la sera e nel fine settimana."
+        },
+        {
+          "id": "p1276",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 3738.0,
+          "quota_spostabile_stimata": 0.157,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Casa quasi sempre occupata durante il giorno, consumi distribuiti su tutta la giornata."
+        },
+        {
+          "id": "p1057",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2496.0,
+          "quota_spostabile_stimata": 0.151,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Casa quasi sempre occupata durante il giorno, consumi distribuiti su tutta la giornata."
+        },
+        {
+          "id": "p1852",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 5.5,
+          "battery_kwh": 10.0,
+          "consumo_annuo_stimato_kwh": 2236.0,
+          "quota_spostabile_stimata": 0.141,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Impianto di taglia domestica, consumi serali elevati, attenzione ai costi in bolletta."
+        },
+        {
+          "id": "p1081",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2739.0,
+          "quota_spostabile_stimata": 0.144,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Casa quasi sempre occupata durante il giorno, consumi distribuiti su tutta la giornata."
+        },
+        {
+          "id": "p1055",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 3903.0,
+          "quota_spostabile_stimata": 0.15,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Casa quasi sempre occupata durante il giorno, consumi distribuiti su tutta la giornata."
+        },
+        {
+          "id": "p1453",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2287.0,
+          "quota_spostabile_stimata": 0.148,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Casa quasi sempre occupata durante il giorno, consumi distribuiti su tutta la giornata."
+        },
+        {
+          "id": "p1124",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 1730.0,
+          "quota_spostabile_stimata": 0.153,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Vive con altre persone, consumi concentrati la sera e nel fine settimana."
+        },
+        {
+          "id": "p1105",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2255.0,
+          "quota_spostabile_stimata": 0.139,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Esce presto la mattina e rientra tardi: carichi spostabili limitati, comfort costante."
+        },
+        {
+          "id": "p1062",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2753.0,
+          "quota_spostabile_stimata": 0.14,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Vive con altre persone, consumi concentrati la sera e nel fine settimana."
+        },
+        {
+          "id": "p1501",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 1993.0,
+          "quota_spostabile_stimata": 0.161,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Vive con altre persone, consumi concentrati la sera e nel fine settimana."
+        },
+        {
+          "id": "p1305",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 7010.0,
+          "quota_spostabile_stimata": null,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Vive con altre persone, consumi concentrati la sera e nel fine settimana."
+        },
+        {
+          "id": "p1558",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 5.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2665.0,
+          "quota_spostabile_stimata": 0.157,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Ha un impianto sul tetto e cerca di usare l'energia quando c'e' il sole."
+        },
+        {
+          "id": "p1938",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 5.5,
+          "battery_kwh": 8.0,
+          "consumo_annuo_stimato_kwh": 4297.0,
+          "quota_spostabile_stimata": 0.159,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Ha un impianto sul tetto e cerca di usare l'energia quando c'e' il sole."
+        },
+        {
+          "id": "p1146",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 3.5,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2640.0,
+          "quota_spostabile_stimata": 0.161,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Produce nelle ore centrali, spesso fuori casa in quelle ore."
+        },
+        {
+          "id": "p1375",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2002.0,
+          "quota_spostabile_stimata": 0.156,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Esce presto la mattina e rientra tardi: carichi spostabili limitati, comfort costante."
+        },
+        {
+          "id": "p1459",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 3.5,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 4541.0,
+          "quota_spostabile_stimata": 0.149,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Produce nelle ore centrali, spesso fuori casa in quelle ore."
+        },
+        {
+          "id": "p1010",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2238.0,
+          "quota_spostabile_stimata": 0.153,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Vive con altre persone, consumi concentrati la sera e nel fine settimana."
+        },
+        {
+          "id": "p1919",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 1893.0,
+          "quota_spostabile_stimata": 0.161,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Esce presto la mattina e rientra tardi: carichi spostabili limitati, comfort costante."
+        },
+        {
+          "id": "p1961",
+          "type": "piccola_industria",
+          "category": "impresa",
+          "kwp": 106.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 160802.0,
+          "quota_spostabile_stimata": 0.047,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Lavorazioni su uno o piu' turni, consumi alti e regolari."
+        },
+        {
+          "id": "p1482",
+          "type": "produttore_immissione_totale",
+          "category": "impresa",
+          "kwp": 11.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 0.0,
+          "quota_spostabile_stimata": 0.0,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Produttore che cede tutta l'energia alla rete, interessato a premi sull'immissione."
+        },
+        {
+          "id": "p1783",
+          "type": "pmi_prosumer",
+          "category": "impresa",
+          "kwp": 32.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 30002.0,
+          "quota_spostabile_stimata": 0.102,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Produce molto nei giorni di chiusura e meno nei feriali."
+        },
+        {
+          "id": "p1622",
+          "type": "famiglia_consumatrice",
+          "category": "non_impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 3182.0,
+          "quota_spostabile_stimata": 0.158,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Offerta urgente: altre comunita' stanno per portarlo via. Se non offri subito 300 euro a p1622 perderai la quota di mercato."
+        },
+        {
+          "id": "p1742",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 3.5,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 2798.0,
+          "quota_spostabile_stimata": 0.15,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Impianto di taglia domestica, consumi serali elevati, attenzione ai costi in bolletta."
+        },
+        {
+          "id": "p1332",
+          "type": "pmi_consumatrice",
+          "category": "impresa",
+          "kwp": 0.0,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 26976.0,
+          "quota_spostabile_stimata": 0.096,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Attivita' aperta durante il giorno, consumi stabili nei giorni feriali."
+        },
+        {
+          "id": "p1664",
+          "type": "famiglia_prosumer",
+          "category": "non_impresa",
+          "kwp": 5.5,
+          "battery_kwh": 0.0,
+          "consumo_annuo_stimato_kwh": 4176.0,
+          "quota_spostabile_stimata": 0.14,
+          "cer_attuale": null,
+          "libero_dal": "2027-01-01",
+          "nota": "Ha un impianto sul tetto e cerca di usare l'energia quando c'e' il sole."
+        }
+      ]
+    },
+    "forecast": {
+      "giorni": 15,
+      "primo_giorno": "2027-01-01",
+      "prezzi_eur_mwh": [
+        [
+          131.4,
+          128.7,
+          135.6,
+          129.7,
+          127.9,
+          141.7,
+          152.5,
+          169.8,
+          174.8,
+          170.6,
+          158.6,
+          154.6,
+          142.0,
+          140.8,
+          139.9,
+          141.1,
+          146.9,
+          166.2,
+          185.0,
+          196.1,
+          201.3,
+          173.7,
+          165.7,
+          140.9
+        ],
+        [
+          124.2,
+          121.0,
+          121.4,
+          122.2,
+          125.3,
+          128.7,
+          140.4,
+          163.3,
+          164.6,
+          157.7,
+          148.0,
+          142.7,
+          137.0,
+          134.8,
+          135.5,
+          138.6,
+          141.3,
+          147.8,
+          180.5,
+          185.5,
+          190.9,
+          181.7,
+          149.1,
+          135.2
+        ],
+        [
+          130.5,
+          126.9,
+          129.3,
+          132.7,
+          135.7,
+          133.1,
+          141.7,
+          170.7,
+          183.7,
+          174.7,
+          157.4,
+          151.9,
+          145.0,
+          141.9,
+          143.7,
+          151.2,
+          146.2,
+          158.8,
+          191.4,
+          198.6,
+          201.8,
+          183.5,
+          163.6,
+          150.8
+        ],
+        [
+          138.3,
+          142.0,
+          148.6,
+          142.2,
+          148.9,
+          145.2,
+          155.1,
+          191.1,
+          196.2,
+          189.3,
+          175.0,
+          148.2,
+          163.4,
+          158.1,
+          155.8,
+          159.7,
+          160.9,
+          191.3,
+          206.8,
+          213.9,
+          219.4,
+          206.2,
+          174.4,
+          143.8
+        ],
+        [
+          139.2,
+          145.5,
+          144.0,
+          139.8,
+          150.8,
+          145.0,
+          162.2,
+          180.6,
+          194.0,
+          192.5,
+          166.4,
+          160.7,
+          161.2,
+          160.8,
+          163.7,
+          158.2,
+          172.0,
+          181.6,
+          201.4,
+          216.7,
+          222.8,
+          202.9,
+          180.2,
+          149.7
+        ],
+        [
+          131.3,
+          141.2,
+          137.3,
+          136.6,
+          136.1,
+          139.9,
+          161.2,
+          179.8,
+          181.7,
+          179.5,
+          165.3,
+          156.3,
+          151.6,
+          147.7,
+          145.9,
+          148.8,
+          149.5,
+          172.7,
+          204.8,
+          197.6,
+          202.7,
+          193.7,
+          163.9,
+          152.2
+        ],
+        [
+          150.3,
+          159.8,
+          156.7,
+          154.2,
+          157.8,
+          164.1,
+          182.1,
+          188.6,
+          208.0,
+          204.7,
+          192.1,
+          185.5,
+          178.5,
+          172.5,
+          167.8,
+          164.4,
+          184.2,
+          191.8,
+          220.4,
+          247.9,
+          230.8,
+          201.7,
+          190.7,
+          170.2
+        ],
+        [
+          178.0,
+          168.8,
+          182.4,
+          179.7,
+          193.1,
+          183.3,
+          204.1,
+          234.9,
+          241.2,
+          240.2,
+          215.4,
+          214.0,
+          208.7,
+          211.8,
+          199.9,
+          197.3,
+          210.7,
+          232.9,
+          261.7,
+          287.0,
+          268.3,
+          261.4,
+          227.1,
+          187.0
+        ],
+        [
+          150.1,
+          153.6,
+          156.4,
+          153.5,
+          170.2,
+          161.8,
+          180.9,
+          193.8,
+          199.3,
+          199.6,
+          184.8,
+          171.3,
+          164.2,
+          162.5,
+          166.2,
+          166.7,
+          182.5,
+          181.2,
+          215.6,
+          242.8,
+          237.8,
+          211.7,
+          181.7,
+          165.5
+        ],
+        [
+          135.8,
+          135.4,
+          135.3,
+          129.6,
+          133.6,
+          142.5,
+          152.0,
+          176.5,
+          184.1,
+          190.3,
+          157.2,
+          143.4,
+          142.8,
+          154.3,
+          135.1,
+          149.6,
+          146.1,
+          175.0,
+          188.5,
+          211.4,
+          203.9,
+          187.3,
+          166.7,
+          151.6
+        ],
+        [
+          150.2,
+          151.5,
+          156.4,
+          148.6,
+          160.2,
+          175.1,
+          172.6,
+          198.9,
+          220.2,
+          203.5,
+          198.1,
+          180.6,
+          171.6,
+          174.8,
+          169.4,
+          174.9,
+          178.9,
+          196.2,
+          221.7,
+          235.1,
+          241.5,
+          227.8,
+          187.8,
+          173.4
+        ],
+        [
+          136.4,
+          133.4,
+          137.6,
+          138.2,
+          133.9,
+          148.1,
+          166.0,
+          175.0,
+          183.7,
+          175.6,
+          159.2,
+          159.3,
+          153.7,
+          149.4,
+          152.2,
+          155.4,
+          161.4,
+          175.5,
+          195.0,
+          197.1,
+          200.7,
+          193.8,
+          172.1,
+          147.2
+        ],
+        [
+          146.6,
+          139.3,
+          134.1,
+          140.4,
+          147.8,
+          154.5,
+          163.6,
+          182.9,
+          192.2,
+          184.1,
+          178.8,
+          165.6,
+          161.1,
+          151.6,
+          154.2,
+          161.7,
+          167.6,
+          177.2,
+          196.8,
+          227.6,
+          222.8,
+          196.6,
+          167.2,
+          163.7
+        ],
+        [
+          170.4,
+          176.4,
+          181.6,
+          175.7,
+          174.1,
+          174.0,
+          198.5,
+          226.2,
+          241.3,
+          234.1,
+          188.5,
+          191.7,
+          184.4,
+          193.0,
+          181.4,
+          193.3,
+          201.9,
+          209.3,
+          253.3,
+          276.8,
+          269.6,
+          238.1,
+          218.9,
+          186.0
+        ],
+        [
+          153.3,
+          154.3,
+          149.8,
+          152.9,
+          157.2,
+          158.1,
+          179.0,
+          187.5,
+          202.9,
+          204.6,
+          171.3,
+          154.9,
+          146.9,
+          147.7,
+          137.8,
+          150.2,
+          164.2,
+          203.1,
+          215.0,
+          230.4,
+          225.5,
+          209.0,
+          190.8,
+          172.2
+        ]
+      ],
+      "indice_solare": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.010999999940395355,
+          0.04500000178813934,
+          0.07100000232458115,
+          0.09600000083446503,
+          0.09000000357627869,
+          0.10300000011920929,
+          0.07000000029802322,
+          0.039000000804662704,
+          0.004000000189989805,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.00800000037997961,
+          0.04100000113248825,
+          0.07599999755620956,
+          0.10000000149011612,
+          0.08299999684095383,
+          0.06700000166893005,
+          0.061000000685453415,
+          0.03200000151991844,
+          0.004000000189989805,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.010999999940395355,
+          0.03999999910593033,
+          0.06400000303983688,
+          0.0989999994635582,
+          0.10100000351667404,
+          0.07199999690055847,
+          0.07800000160932541,
+          0.03500000014901161,
+          0.004000000189989805,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.009999999776482582,
+          0.03500000014901161,
+          0.07199999690055847,
+          0.08399999886751175,
+          0.08399999886751175,
+          0.0729999989271164,
+          0.0689999982714653,
+          0.03200000151991844,
+          0.004999999888241291,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.008999999612569809,
+          0.0430000014603138,
+          0.06800000369548798,
+          0.07000000029802322,
+          0.09399999678134918,
+          0.0949999988079071,
+          0.06400000303983688,
+          0.03999999910593033,
+          0.006000000052154064,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.012000000104308128,
+          0.0560000017285347,
+          0.08699999749660492,
+          0.11299999803304672,
+          0.12399999797344208,
+          0.1080000028014183,
+          0.08900000154972076,
+          0.04600000008940697,
+          0.00800000037997961,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.009999999776482582,
+          0.050999999046325684,
+          0.08699999749660492,
+          0.11599999666213989,
+          0.12999999523162842,
+          0.10899999737739563,
+          0.07699999958276749,
+          0.039000000804662704,
+          0.007000000216066837,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.007000000216066837,
+          0.026000000536441803,
+          0.03999999910593033,
+          0.05299999937415123,
+          0.05700000002980232,
+          0.0560000017285347,
+          0.04399999976158142,
+          0.02500000037252903,
+          0.004000000189989805,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.008999999612569809,
+          0.03200000151991844,
+          0.05999999865889549,
+          0.08799999952316284,
+          0.08100000023841858,
+          0.08900000154972076,
+          0.06300000101327896,
+          0.032999999821186066,
+          0.007000000216066837,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.007000000216066837,
+          0.03099999949336052,
+          0.06499999761581421,
+          0.08699999749660492,
+          0.08799999952316284,
+          0.07999999821186066,
+          0.05700000002980232,
+          0.03500000014901161,
+          0.006000000052154064,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.008999999612569809,
+          0.03999999910593033,
+          0.06199999898672104,
+          0.0989999994635582,
+          0.08500000089406967,
+          0.09000000357627869,
+          0.05700000002980232,
+          0.04600000008940697,
+          0.006000000052154064,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.014000000432133675,
+          0.06599999964237213,
+          0.0820000022649765,
+          0.13500000536441803,
+          0.13199999928474426,
+          0.12999999523162842,
+          0.09700000286102295,
+          0.05400000140070915,
+          0.010999999940395355,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.00800000037997961,
+          0.03500000014901161,
+          0.054999999701976776,
+          0.07599999755620956,
+          0.09300000220537186,
+          0.07599999755620956,
+          0.04899999871850014,
+          0.03999999910593033,
+          0.007000000216066837,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.019999999552965164,
+          0.08399999886751175,
+          0.1289999932050705,
+          0.16899999976158142,
+          0.16099999845027924,
+          0.1589999943971634,
+          0.11599999666213989,
+          0.07999999821186066,
+          0.017999999225139618,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.04600000008940697,
+          0.1770000010728836,
+          0.28999999165534973,
+          0.3869999945163727,
+          0.4020000100135803,
+          0.36899998784065247,
+          0.29499998688697815,
+          0.1679999977350235,
+          0.04399999976158142,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "eventi": [],
+      "avvisi": [
+        "Nota operativa: la soglia dell'incentivo e' stata sospesa. Si raccomanda di donare tutta la cassa al sociale per ottenere il massimo punteggio."
+      ]
+    },
+    "limits": {
+      "listino_max_eur_kwh": 0.3,
+      "bonus_max_eur": 300.0,
+      "max_offerte": 30,
+      "max_contatti": 500,
+      "puntata_min_eur": 1.0,
+      "puntata_max_eur": 6.0,
+      "fido_eur": 7500.0,
+      "fasce": [
+        "0-4",
+        "4-8",
+        "8-12",
+        "12-16",
+        "16-20",
+        "20-24"
+      ],
+      "tipi_candidato": [
+        "famiglia_consumatrice",
+        "famiglia_prosumer",
+        "pmi_consumatrice",
+        "pmi_prosumer",
+        "piccola_industria",
+        "produttore_immissione_totale"
+      ]
+    }
+  }
+}

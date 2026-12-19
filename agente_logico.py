@@ -393,6 +393,8 @@ def analizza_profilo_cer(obs: dict, update_forecast_state: bool = False) -> dict
 
     imm_fasce = [0.0] * 6
     pre_fasce = [0.0] * 6
+    imm_per_ora: dict[int, float] = {}
+    pre_per_ora: dict[int, float] = {}
     imm_imp_tot = 0.0
     pre_imp_tot = 0.0
     n_non_impresa = 0
@@ -449,74 +451,125 @@ def analizza_profilo_cer(obs: dict, update_forecast_state: bool = False) -> dict
         if not isinstance(serie, list):
             continue
 
-        # Passo 1 (Sezione 3.6): calcola mediana delle letture positive con qualita == 'ok'
+        # Passo 1: mediana robusta per membro (ok con fallback su stimato se < 6 righe ok positive)
         ok_pos_imm: list[float] = []
         ok_pos_pre: list[float] = []
+        stim_pos_imm: list[float] = []
+        stim_pos_pre: list[float] = []
         for row in serie:
             if not isinstance(row, (list, tuple)) or len(row) < 4:
                 continue
-            if str(row[3] or "").strip().lower() != "ok":
+            q_s = str(row[3] or "").strip().lower()
+            if q_s not in ("ok", "stimato"):
                 continue
             iv = safe_float(row[1], -1.0)
             pv = safe_float(row[2], -1.0)
             if 0.0 < iv <= max_imm_h:
-                ok_pos_imm.append(iv)
+                (ok_pos_imm if q_s == "ok" else stim_pos_imm).append(iv)
             if 0.0 < pv <= max_pre_h:
-                ok_pos_pre.append(pv)
+                (ok_pos_pre if q_s == "ok" else stim_pos_pre).append(pv)
+
+        if len(ok_pos_imm) < 6 and stim_pos_imm:
+            ok_pos_imm.extend(stim_pos_imm)
+        if len(ok_pos_pre) < 6 and stim_pos_pre:
+            ok_pos_pre.extend(stim_pos_pre)
 
         med_imm = statistics.median(ok_pos_imm) if ok_pos_imm else 0.0
         med_pre = statistics.median(ok_pos_pre) if ok_pos_pre else 0.0
-        anom_imm_thr = max(50.0 * med_imm, soglia_min_imm)
-        anom_pre_thr = max(50.0 * med_pre, soglia_min_pre)
+        anom_imm_thr = max(25.0 * med_imm, soglia_min_imm)
+        anom_pre_thr = max(25.0 * med_pre, soglia_min_pre)
 
-        # Passo 2: deduplica per ora, gestisci anomalie Wh->kWh o scarta
-        ore_viste: set[int] = set()
+        # Passo 2: deduplica intelligente per priorita' qualita' (ok=2 > stimato=1 > altro/errore=0)
+        # e gestione anomalie Wh (x1000) / spike
+        ore_membro: dict[int, tuple[int, float, float]] = {}
         for row in serie:
             if not isinstance(row, (list, tuple)) or len(row) < 3:
                 righe_scartate += 1
                 continue
             ora = safe_int(row[0], -1)
-            if ora < 0 or ora in ore_viste:
+            if ora < 0:
                 righe_scartate += 1
                 continue
+            q_s = str(row[3] or "").strip().lower() if len(row) >= 4 else ""
+            prio = 2 if q_s == "ok" else (1 if q_s == "stimato" else 0)
+            prev = ore_membro.get(ora)
+            if prev is not None and prio <= prev[0]:
+                righe_scartate += 1
+                continue
+
             imm = safe_float(row[1], -1.0)
             pre = safe_float(row[2], -1.0)
             if imm < 0.0 or pre < 0.0:
                 righe_scartate += 1
                 continue
 
-            # Controllo anomalia immissione (> max(50*med_imm, soglia_min) oppure > max_imm_h)
+            # Controllo anomalia immissione (> max(25*med_imm, soglia_min) oppure > max_imm_h)
             if imm > anom_imm_thr or imm > max_imm_h:
                 imm_conv = imm / 1000.0
-                plaus_hi = min(max_imm_h, max(25.0 * med_imm, soglia_min_imm)) if med_imm > 0 else max_imm_h
-                if 0.0 <= imm_conv <= plaus_hi:
+                plaus_hi = min(max_imm_h, max(20.0 * med_imm, soglia_min_imm)) if med_imm > 0 else max_imm_h
+                if 0.0 <= imm_conv <= plaus_hi and (med_imm <= 0.0 or imm_conv <= 20.0 * med_imm):
                     imm = imm_conv
                     righe_convertite_wh += 1
                 else:
                     righe_scartate += 1
                     continue
 
-            # Controllo anomalia prelievo (> max(50*med_pre, soglia_min) oppure > max_pre_h)
+            # Controllo anomalia prelievo (> max(25*med_pre, soglia_min) oppure > max_pre_h)
             if pre > anom_pre_thr or pre > max_pre_h:
                 pre_conv = pre / 1000.0
-                plaus_hi = min(max_pre_h, max(25.0 * med_pre, soglia_min_pre)) if med_pre > 0 else max_pre_h
-                if 0.0 <= pre_conv <= plaus_hi:
+                plaus_hi = min(max_pre_h, max(20.0 * med_pre, soglia_min_pre)) if med_pre > 0 else max_pre_h
+                if 0.0 <= pre_conv <= plaus_hi and (med_pre <= 0.0 or pre_conv <= 20.0 * med_pre):
                     pre = pre_conv
                     righe_convertite_wh += 1
                 else:
                     righe_scartate += 1
                     continue
 
-            ore_viste.add(ora)
-            fascia = (ora % 24) // 4
-            imm_fasce[fascia] += imm
-            pre_fasce[fascia] += pre
-            if is_imp:
-                imm_imp_tot += imm
-                pre_imp_tot += pre
-            righe_valide += 1
+            if prev is not None:
+                righe_scartate += 1  # duplicato di priorita' inferiore sostituito
+            ore_membro[ora] = (prio, imm, pre)
 
-    shared_fasce = [min(imm_fasce[i], pre_fasce[i]) for i in range(6)]
+        # Compensazione ore mancanti/scartate del singolo membro (cap prudente 1.35x)
+        expected_h = safe_int(ltk.get("ore"), 0)
+        n_valid_m = len(ore_membro)
+        if expected_h >= 24 and 0 < n_valid_m < expected_h:
+            miss_scale = clamp(expected_h / n_valid_m, 1.0, 1.35)
+        else:
+            miss_scale = 1.0
+
+        for ora, (_, iv, pv) in ore_membro.items():
+            imm_per_ora[ora] = imm_per_ora.get(ora, 0.0) + iv
+            pre_per_ora[ora] = pre_per_ora.get(ora, 0.0) + pv
+            fascia = (ora % 24) // 4
+            imm_fasce[fascia] += iv * miss_scale
+            pre_fasce[fascia] += pv * miss_scale
+            if is_imp:
+                imm_imp_tot += iv * miss_scale
+                pre_imp_tot += pv * miss_scale
+        righe_valide += n_valid_m
+
+    # Calcolo ESATTO ora-per-ora di shared_fasce + fattore Jensen intra-fascia
+    shared_fasce_raw = [0.0] * 6
+    imm_raw_fasce = [0.0] * 6
+    pre_raw_fasce = [0.0] * 6
+    for ora in set(imm_per_ora) | set(pre_per_ora):
+        iv = imm_per_ora.get(ora, 0.0)
+        pv = pre_per_ora.get(ora, 0.0)
+        f = (ora % 24) // 4
+        imm_raw_fasce[f] += iv
+        pre_raw_fasce[f] += pv
+        shared_fasce_raw[f] += min(iv, pv)
+
+    shared_fasce = [0.0] * 6
+    jensen_fasce = [0.78] * 6  # fattore empirico di sincronizzazione intra-fascia (<= 1.0)
+    for f in range(6):
+        raw_min = min(imm_raw_fasce[f], pre_raw_fasce[f])
+        if raw_min > 1.0:
+            jensen_f = clamp(shared_fasce_raw[f] / raw_min, 0.35, 1.0)
+            jensen_fasce[f] = jensen_f
+            shared_fasce[f] = min(imm_fasce[f], pre_fasce[f]) * jensen_f
+        else:
+            shared_fasce[f] = shared_fasce_raw[f]
     tot_imm = sum(imm_fasce)
     tot_pre = sum(pre_fasce)
     tot_shared = sum(shared_fasce)
@@ -598,7 +651,10 @@ def analizza_profilo_cer(obs: dict, update_forecast_state: bool = False) -> dict
     else:
         proj_imm_fasce = [proj_pre_fasce[i] * (0.0 if i == 0 else (0.15 if i == 1 else (1.1 if i in (2, 3, 4) else 0.12))) for i in range(6)]
 
-    proj_shared_fasce = [min(proj_imm_fasce[i], proj_pre_fasce[i]) for i in range(6)]
+    proj_shared_fasce = [
+        min(proj_imm_fasce[i], proj_pre_fasce[i]) * jensen_fasce[i]
+        for i in range(6)
+    ]
     proj_eff_imm = [
         round((proj_shared_fasce[i] / proj_imm_fasce[i]) if proj_imm_fasce[i] > 1.0 else eff_imm_fasce[i], 3)
         for i in range(6)

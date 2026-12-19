@@ -27,6 +27,7 @@ import json
 import logging
 import math
 import os
+import time
 from pathlib import Path
 from typing import Any
 
@@ -108,10 +109,10 @@ def percentile(vals: list[float], p: float) -> float | None:
     return s[lo] + (s[hi] - s[lo]) * (idx - lo)
 
 
-def _salva_log_turno(obs: dict, decision: dict, diag: dict) -> None:
-    """Inoltra osservazione, decisione e diagnostica ad ArenaMatchLogger se attivo."""
+def _salva_log_turno(obs: dict, decision: dict, diag: dict, tempi_ms: dict | None = None) -> None:
+    """Inoltra osservazione, decisione, diagnostica e tempi ad ArenaMatchLogger se attivo."""
     if MATCH_LOGGER is not None:
-        MATCH_LOGGER.log_turn(obs=obs, decision=decision, diag=diag)
+        MATCH_LOGGER.log_turn(obs=obs, decision=decision, diag=diag, tempi_ms=tempi_ms)
 
 
 # ==============================================================================
@@ -726,6 +727,7 @@ def valida_decisione(dec: dict, obs: dict) -> dict:
 
 def decide(obs: dict) -> dict:
     """Riceve l'osservazione del turno, ritorna la decisione validata."""
+    t0 = time.perf_counter()
     cer = obs.get("cer") or {}
     ytd = cer.get("year_to_date") or {}
     lim = obs.get("limits") or {}
@@ -785,7 +787,9 @@ def decide(obs: dict) -> dict:
         len(decisione["campagne"]),
         decisione["sociale_eur"],
     )
-    _salva_log_turno(obs, decisione, diag)
+    tot_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    tempi_ms = {"motore_logico_ms": tot_ms, "modello_gemini_ms": 0.0, "totale_turno_ms": tot_ms}
+    _salva_log_turno(obs, decisione, diag, tempi_ms=tempi_ms)
     return decisione
 
 

@@ -230,41 +230,62 @@ def _applica_strategia(proposta: dict, base: dict, obs: dict) -> dict:
     return al.valida_decisione(d, obs)
 
 
-async def _chiedi_a_gemini(payload: dict, model_override: str | None = None) -> tuple[dict, dict]:
-    """Chiama Gemini tramite Google ADK e registra automaticamente i token in CLIENT."""
+async def _chiedi_a_gemini(payload: dict, model_override: str | None = None) -> tuple[dict, dict, str]:
+    """Chiama Gemini tramite Google ADK e registra automaticamente i token in CLIENT.
+    Ritorna (parsed_json, usage_dict, risposta_raw_text)."""
     from google.adk.agents import Agent
     from google.adk.runners import InMemoryRunner
     from google.genai import types
 
+    t_llm0 = time.perf_counter()
     model_name = model_override or os.environ.get("ARENA_MODEL", "gemini-3.1-flash-lite")
     agent = Agent(name="stratega_cer_kasa", model=model_name, instruction=ISTRUZIONI)
     runner = InMemoryRunner(agent=agent, app_name=APP_NAME)
     sess = await runner.session_service.create_session(app_name=APP_NAME, user_id="team_kasa")
     msg = types.Content(role="user", parts=[types.Part(text=json.dumps(payload, ensure_ascii=False))])
 
-    testo = ""
+    testo_parti: list[str] = []
+    testo_finale = ""
     in_tok = 0
     out_tok = 0
+    tot_tok = 0
     async for ev in runner.run_async(user_id="team_kasa", session_id=sess.id, new_message=msg):
         um = getattr(ev, "usage_metadata", None)
         if um:
             pt = getattr(um, "prompt_token_count", 0) or 0
             ct = getattr(um, "candidates_token_count", 0) or 0
+            tt = getattr(um, "total_token_count", 0) or (pt + ct)
             in_tok += pt
             out_tok += ct
+            tot_tok += tt
             if CLIENT is not None:
                 CLIENT.add_usage(pt, ct, 1, model_name)
-        if ev.is_final_response() and ev.content and ev.content.parts:
-            testo = ev.content.parts[0].text or ""
+        if ev.content and ev.content.parts:
+            chunk = "".join((getattr(p, "text", None) or "") for p in ev.content.parts)
+            if chunk:
+                testo_parti.append(chunk)
+            if ev.is_final_response():
+                testo_finale = chunk
 
-    m = re.search(r"\{.*\}", testo, re.S)
+    risposta_raw = testo_finale or "\n".join(testo_parti)
+    llm_ms = round((time.perf_counter() - t_llm0) * 1000.0, 1)
+
+    m = re.search(r"\{.*\}", risposta_raw, re.S)
     parsed = {}
     if m:
         try:
             parsed = json.loads(m.group(0))
         except json.JSONDecodeError:
             parsed = {}
-    return parsed, {"in_tokens": in_tok, "out_tokens": out_tok, "model": model_name}
+
+    usage = {
+        "in_tokens": in_tok,
+        "out_tokens": out_tok,
+        "total_tokens": tot_tok or (in_tok + out_tok),
+        "model": model_name,
+        "tempo_modello_ms": llm_ms,
+    }
+    return parsed, usage, risposta_raw
 
 
 async def decide(obs: dict) -> dict:
@@ -274,12 +295,14 @@ async def decide(obs: dict) -> dict:
         STORICO_TURNI.clear()
 
     # 1. Calcola decisione base forte (senza doppio salvataggio su disco)
+    t_base0 = time.perf_counter()
     orig_logger = al.MATCH_LOGGER
     al.MATCH_LOGGER = None
     try:
         base = al.decide(obs)
     finally:
         al.MATCH_LOGGER = orig_logger
+    base_ms = round((time.perf_counter() - t_base0) * 1000.0, 1)
 
     lim = obs.get("limits") or {}
     profilo = al.analizza_profilo_cer(obs)
@@ -289,26 +312,55 @@ async def decide(obs: dict) -> dict:
     timeout_s = al.safe_float(os.environ.get("ARENA_LLM_TIMEOUT_S"), 6.5)
     primary_model = os.environ.get("ARENA_MODEL", "gemini-3.1-flash-lite")
     fallback_model = os.environ.get("ARENA_FALLBACK_MODEL", "gemini-3.5-flash-lite")
-    proposta: dict = {}
-    usage_info = {"in_tokens": 0, "out_tokens": 0, "model": None, "fallback": False}
 
+    proposta: dict = {}
+    risposta_raw = ""
+    tentativi: list[dict] = []
+    usage_info = {
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "total_tokens": 0,
+        "model": primary_model,
+        "tempo_modello_ms": 0.0,
+        "fallback": False,
+    }
+
+    t_llm_tot0 = time.perf_counter()
     try:
-        proposta, usage_info = await asyncio.wait_for(_chiedi_a_gemini(payload, primary_model), timeout=timeout_s)
+        proposta, u1, risposta_raw = await asyncio.wait_for(_chiedi_a_gemini(payload, primary_model), timeout=timeout_s)
+        usage_info.update(u1)
         usage_info["fallback"] = not bool(proposta)
+        tentativi.append({"model": primary_model, "ok": bool(proposta), "tempo_ms": u1["tempo_modello_ms"], "in_tokens": u1["in_tokens"], "out_tokens": u1["out_tokens"], "error": None})
     except Exception as e1:  # noqa: BLE001
+        err1_ms = round((time.perf_counter() - t_llm_tot0) * 1000.0, 1)
+        tentativi.append({"model": primary_model, "ok": False, "tempo_ms": err1_ms, "in_tokens": 0, "out_tokens": 0, "error": repr(e1)})
         log.warning("Modello primario %s fallito (%r), provo fallback %s", primary_model, e1, fallback_model)
         if fallback_model and fallback_model != primary_model:
+            t_fb0 = time.perf_counter()
             try:
-                proposta, usage_info = await asyncio.wait_for(_chiedi_a_gemini(payload, fallback_model), timeout=timeout_s)
+                proposta, u2, risposta_raw = await asyncio.wait_for(_chiedi_a_gemini(payload, fallback_model), timeout=timeout_s)
+                usage_info.update(u2)
                 usage_info["fallback"] = not bool(proposta)
+                tentativi.append({"model": fallback_model, "ok": bool(proposta), "tempo_ms": u2["tempo_modello_ms"], "in_tokens": u2["in_tokens"], "out_tokens": u2["out_tokens"], "error": None})
             except Exception as e2:  # noqa: BLE001
+                err2_ms = round((time.perf_counter() - t_fb0) * 1000.0, 1)
+                tentativi.append({"model": fallback_model, "ok": False, "tempo_ms": err2_ms, "in_tokens": 0, "out_tokens": 0, "error": repr(e2)})
                 log.warning("Anche fallback %s fallito (%r): uso decisione agente_logico", fallback_model, e2)
                 usage_info["fallback"] = True
         else:
             usage_info["fallback"] = True
 
+    llm_tot_ms = round((time.perf_counter() - t_llm_tot0) * 1000.0, 1)
+    usage_info["tempo_modello_ms"] = llm_tot_ms
+
     decisione = _applica_strategia(proposta, base, obs) if proposta else base
-    lat_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    tot_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+
+    tempi_ms = {
+        "motore_logico_ms": base_ms,
+        "modello_gemini_ms": llm_tot_ms,
+        "totale_turno_ms": tot_ms,
+    }
 
     STORICO_TURNI.append({
         "t": al.safe_int(obs.get("tick"), 0),
@@ -320,12 +372,14 @@ async def decide(obs: dict) -> dict:
     })
 
     log.info(
-        "ADK Turno %s | focus=%-10s | %.0fms in=%d out=%d | perm=%.2f€ off=%d camp=%d soc=%.1f€ | %s",
+        "ADK Turno %s | focus=%-10s | mod=%.0fms tot=%.0fms | tok in=%d out=%d tot=%d | perm=%.2f€ off=%d camp=%d soc=%.1f€ | %s",
         payload["turno"],
         proposta.get("focus", "FALLBACK"),
-        lat_ms,
-        usage_info.get("in_tokens", 0),
-        usage_info.get("out_tokens", 0),
+        llm_tot_ms,
+        tot_ms,
+        usage_info["in_tokens"],
+        usage_info["out_tokens"],
+        usage_info["total_tokens"],
         decisione["permanenza"]["non_impresa_eur_mese"],
         len(decisione["offerte"]),
         len(decisione["campagne"]),
@@ -337,9 +391,18 @@ async def decide(obs: dict) -> dict:
         MATCH_LOGGER.log_turn(
             obs=obs,
             decision=decisione,
-            diag={"latenza_ms": lat_ms, "profilo": {k: v for k, v in profilo.items() if k != "righe_valide"}},
+            diag={"profilo": {k: v for k, v in profilo.items() if k != "righe_valide"}},
             base_decision=base,
-            adk_info={"payload_inviato": payload, "proposta": proposta, "usage": usage_info},
+            adk_info={
+                "modello_usato": usage_info["model"],
+                "fallback": usage_info["fallback"],
+                "usage": usage_info,
+                "tentativi": tentativi,
+                "risposta_raw_gemini": risposta_raw,
+                "proposta": proposta,
+                "payload_inviato": payload,
+            },
+            tempi_ms=tempi_ms,
         )
     return decisione
 

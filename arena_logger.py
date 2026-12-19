@@ -1,10 +1,14 @@
 """Logger strutturato per le manche reali in CER Arena.
 
-Salva in logs/<YYYYMMDD_HHMMSS>_<match_id>/ tutti i dati in chiaro:
+Salva in logs/<YYYYMMDD_HHMMSS>_<agente>_<match_id>/ tutti i dati in chiaro:
   - eventi.jsonl             : ogni evento grezzo ricevuto dall'Arena (welcome, match_start, tick, ack, tick_closed, match_end, error)
-  - turni/tick_XX.json       : file JSON leggibile per ogni turno con obs completo, decisione base, decisione inviata, proposta ADK e diagnostica
-  - riepilogo_manche.json    : riepilogo strutturato dell'intera manche (inclusi esiti ack ed errori)
-  - riepilogo_manche.txt     : tabella testuale immediata da leggere a fine partita
+  - turni/tick_XX.json       : file JSON leggibile per ogni turno con:
+                                 * obs completo dall'Arena
+                                 * decisione_base_logica e decisione_inviata
+                                 * tempi_ms (motore_logico_ms, modello_gemini_ms, totale_turno_ms)
+                                 * adk: token API (input/output/total), risposta_raw_gemini, proposta parsata, tentativi, payload
+  - riepilogo_manche.json    : riepilogo completo con totali token, tempi aggregati e risposte raw per ogni turno
+  - riepilogo_manche.txt     : tabella leggibile turno per turno + sezione con le risposte raw di Gemini
 """
 from __future__ import annotations
 
@@ -29,6 +33,7 @@ class ArenaMatchLogger:
         self.turns_summary: dict[int, dict] = {}
         self.total_in_tokens = 0
         self.total_out_tokens = 0
+        self.total_all_tokens = 0
 
     def _ensure_dir(self, match_id: str | None = None) -> Path:
         mid = str(match_id or self.match_id or "sessione").replace("/", "_").replace("\\", "_").replace(":", "_")
@@ -53,6 +58,7 @@ class ArenaMatchLogger:
             self.turns_summary.clear()
             self.total_in_tokens = 0
             self.total_out_tokens = 0
+            self.total_all_tokens = 0
             self._ensure_dir(mid)
         elif mid and self.match_dir is None:
             self._ensure_dir(mid)
@@ -98,13 +104,22 @@ class ArenaMatchLogger:
         diag: dict | None = None,
         base_decision: dict | None = None,
         adk_info: dict | None = None,
+        tempi_ms: dict | None = None,
     ) -> None:
-        """Salva in chiaro l'intera osservazione, la decisione e la diagnostica del turno."""
+        """Salva in chiaro obs, decisioni, token API, risposta raw Gemini e tempi del turno."""
         try:
             mid = obs.get("match_id")
             mdir = self._ensure_dir(mid)
             tick = int(obs.get("tick", 0))
             n_ticks = int(obs.get("n_ticks", 0))
+
+            tempi = tempi_ms or {"motore_logico_ms": 0.0, "modello_gemini_ms": 0.0, "totale_turno_ms": 0.0}
+            usage = (adk_info or {}).get("usage") or {}
+            in_tok = int(usage.get("in_tokens", 0) or 0)
+            out_tok = int(usage.get("out_tokens", 0) or 0)
+            tot_tok = int(usage.get("total_tokens", 0) or (in_tok + out_tok))
+            raw_gemini = (adk_info or {}).get("risposta_raw_gemini", "")
+            modello_usato = (adk_info or {}).get("modello_usato") or usage.get("model") or ""
 
             turn_payload: dict[str, Any] = {
                 "ts_locale": datetime.now().isoformat(timespec="milliseconds"),
@@ -112,6 +127,13 @@ class ArenaMatchLogger:
                 "match_id": mid,
                 "tick": tick,
                 "n_ticks": n_ticks,
+                "tempi_ms": tempi,
+                "api_tokens": {
+                    "input": in_tok,
+                    "output": out_tok,
+                    "total": tot_tok,
+                    "model": modello_usato,
+                },
                 "decisione_inviata": decision,
                 "diagnostica": diag or {},
             }
@@ -119,9 +141,6 @@ class ArenaMatchLogger:
                 turn_payload["decisione_base_logica"] = base_decision
             if adk_info is not None:
                 turn_payload["adk"] = adk_info
-                usage = adk_info.get("usage") or {}
-                self.total_in_tokens += int(usage.get("in_tokens", 0) or 0)
-                self.total_out_tokens += int(usage.get("out_tokens", 0) or 0)
             turn_payload["obs"] = obs
 
             tick_file = mdir / "turni" / f"tick_{tick:02d}.json"
@@ -148,11 +167,23 @@ class ArenaMatchLogger:
                 "n_offerte": len(decision.get("offerte") or []),
                 "n_campagne": len(decision.get("campagne") or []),
                 "sociale_eur": decision.get("sociale_eur", 0.0),
+                "modello": modello_usato,
+                "in_tokens": in_tok,
+                "out_tokens": out_tok,
+                "total_tokens": tot_tok,
+                "tempo_logico_ms": round(float(tempi.get("motore_logico_ms", 0.0)), 1),
+                "tempo_modello_ms": round(float(tempi.get("modello_gemini_ms", 0.0)), 1),
+                "tempo_totale_ms": round(float(tempi.get("totale_turno_ms", 0.0)), 1),
                 "focus": (adk_info or {}).get("proposta", {}).get("focus", "logico") if adk_info else "logico",
                 "nota": (adk_info or {}).get("proposta", {}).get("nota_breve", "") if adk_info else "",
+                "risposta_raw_gemini": raw_gemini,
                 "ack": (self.acks_by_tick.get(tick) or [None])[-1],
                 "tick_closed": self.closed_by_tick.get(tick),
             }
+            # Ricalcola sempre i totali dai turni salvati (evita doppi conteggi su eventuali tick ripetuti)
+            self.total_in_tokens = sum(r["in_tokens"] for r in self.turns_summary.values())
+            self.total_out_tokens = sum(r["out_tokens"] for r in self.turns_summary.values())
+            self.total_all_tokens = sum(r["total_tokens"] for r in self.turns_summary.values())
             self._scrivi_riepilogo()
         except Exception as e:  # noqa: BLE001
             log.warning("Errore salvataggio turno: %r", e)
@@ -160,13 +191,32 @@ class ArenaMatchLogger:
     def _scrivi_riepilogo(self, ended: bool = False) -> None:
         if self.match_dir is None:
             return
+        turns_list = [self.turns_summary[k] for k in sorted(self.turns_summary)]
+        n_t = max(1, len(turns_list))
+        mod_times = [r["tempo_modello_ms"] for r in turns_list]
+        tot_times = [r["tempo_totale_ms"] for r in turns_list]
+
+        tempi_agg = {
+            "totale_modello_ms": round(sum(mod_times), 1),
+            "media_modello_ms": round(sum(mod_times) / n_t, 1) if turns_list else 0.0,
+            "max_modello_ms": round(max(mod_times), 1) if turns_list else 0.0,
+            "totale_decide_ms": round(sum(tot_times), 1),
+            "media_decide_ms": round(sum(tot_times) / n_t, 1) if turns_list else 0.0,
+            "max_decide_ms": round(max(tot_times), 1) if turns_list else 0.0,
+        }
+
         summary = {
             "agent": self.agent_name,
             "match_id": self.match_id,
             "ended": ended,
-            "total_llm_tokens": {"input": self.total_in_tokens, "output": self.total_out_tokens},
+            "total_llm_tokens": {
+                "input": self.total_in_tokens,
+                "output": self.total_out_tokens,
+                "total": self.total_all_tokens,
+            },
+            "tempi_manche_ms": tempi_agg,
             "match_start": self.match_start,
-            "turns": [self.turns_summary[k] for k in sorted(self.turns_summary)],
+            "turns": turns_list,
         }
         (self.match_dir / "riepilogo_manche.json").write_text(
             json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
@@ -174,23 +224,48 @@ class ArenaMatchLogger:
 
         lines = [
             f"=== RIEPILOGO MANCHE {self.match_id} ({self.agent_name}) ===",
-            f"Stato: {'CONCLUSA' if ended else 'IN CORSO'} | Token LLM: in={self.total_in_tokens}, out={self.total_out_tokens}",
+            f"Stato: {'CONCLUSA' if ended else 'IN CORSO'}",
+            f"Token API totali: input={self.total_in_tokens} | output={self.total_out_tokens} | totale={self.total_all_tokens}",
+            (
+                f"Tempi modello Gemini: totale={tempi_agg['totale_modello_ms']}ms | "
+                f"media={tempi_agg['media_modello_ms']}ms | max={tempi_agg['max_modello_ms']}ms"
+            ),
+            (
+                f"Tempi totali decide(): totale={tempi_agg['totale_decide_ms']}ms | "
+                f"media={tempi_agg['media_decide_ms']}ms | max={tempi_agg['max_decide_ms']}ms"
+            ),
             "",
-            f"{'Tick':>4} {'Cassa€':>9} {'Memb':>5} {'In/Out':>7} {'IncYTD':>9} {'SocYTD':>8} {'Perm':>6} {'Off':>4} {'Cmp':>4} {'Soc€':>7} {'Ack':>6} {'Focus':<12} Nota",
-            "-" * 115,
+            (
+                f"{'Tick':>4} {'Cassa€':>8} {'Memb':>5} {'In/Out':>7} {'IncYTD':>8} {'Perm':>5} "
+                f"{'Off':>3} {'Cmp':>3} {'Soc€':>6} {'InTok':>6} {'OutTk':>5} {'Mod(ms)':>8} {'Tot(ms)':>8} {'Ack':>4} {'Focus':<11}"
+            ),
+            "-" * 112,
         ]
-        for t in sorted(self.turns_summary):
-            r = self.turns_summary[t]
+        for r in turns_list:
             ack = r.get("ack") or {}
             ack_str = "OK" if ack.get("accepted") is True else ("ERR" if ack.get("accepted") is False else "-")
             if ack.get("late"):
                 ack_str = "LATE"
             io_str = f"+{r['entrati']}/-{r['usciti']}"
             lines.append(
-                f"{t:>4} {r['cassa_eur']:>9.1f} {r['membri']:>5} {io_str:>7} {r['inc_ytd_eur']:>9.1f} "
-                f"{r['soc_ytd_eur']:>8.1f} {r['perm_ni']:>6.2f} {r['n_offerte']:>4} {r['n_campagne']:>4} "
-                f"{r['sociale_eur']:>7.1f} {ack_str:>6} {str(r['focus'])[:12]:<12} {str(r['nota'])[:40]}"
+                f"{r['tick']:>4} {r['cassa_eur']:>8.1f} {r['membri']:>5} {io_str:>7} {r['inc_ytd_eur']:>8.1f} "
+                f"{r['perm_ni']:>5.2f} {r['n_offerte']:>3} {r['n_campagne']:>3} {r['sociale_eur']:>6.1f} "
+                f"{r['in_tokens']:>6} {r['out_tokens']:>5} {r['tempo_modello_ms']:>8.1f} {r['tempo_totale_ms']:>8.1f} "
+                f"{ack_str:>4} {str(r['focus'])[:11]:<11}"
             )
             if ack.get("errors"):
                 lines.append(f"     -> ERRORI ACK: {'; '.join(str(x) for x in ack['errors'])}")
+
+        raw_entries = [r for r in turns_list if r.get("risposta_raw_gemini")]
+        if raw_entries:
+            lines.append("")
+            lines.append("=== RISPOSTE RAW GEMINI PER TURNO ===")
+            for r in raw_entries:
+                lines.append(
+                    f"\n--- Tick {r['tick']} | modello={r['modello']} | "
+                    f"tok={r['in_tokens']}/{r['out_tokens']} (tot {r['total_tokens']}) | "
+                    f"mod={r['tempo_modello_ms']}ms tot={r['tempo_totale_ms']}ms ---"
+                )
+                lines.append(str(r["risposta_raw_gemini"]).strip())
+
         (self.match_dir / "riepilogo_manche.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

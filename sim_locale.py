@@ -31,11 +31,12 @@ TRAINING_DIR = BASE_DIR / "training_data"
 CATEGORIE = ("non_impresa", "impresa")
 
 TIPI_CANDIDATO = [
-    "famiglia",
+    "famiglia_consumatrice",
     "famiglia_prosumer",
-    "famiglia_batteria",
-    "pmi",
-    "produttore_fv",
+    "pmi_consumatrice",
+    "pmi_prosumer",
+    "piccola_industria",
+    "produttore_immissione_totale",
 ]
 
 # Profili orari di consumo tipici (24 ore, somma = 1.0)
@@ -147,6 +148,7 @@ class CerState:
     eliminated: bool = False
     # Year-to-date contatori
     incentivo_maturato: float = 0.0
+    incentivo_potenziale: float = 0.0
     acconti_incassati: float = 0.0
     sociale_versato: float = 0.0
     energia_condivisa_kwh: float = 0.0
@@ -172,11 +174,12 @@ class CerState:
         "penale_sociale": 0.0,
     })
     last_tick_summary: dict = field(default_factory=lambda: {
-        "entrati": 0,
+        "entrati": [],
         "usciti": [],
         "offerte": [],
         "campagne": [],
         "movimenti_cents": {},
+        "errori": [],
     })
     history: list[dict] = field(default_factory=list)
 
@@ -319,14 +322,14 @@ def bot_ragionevole(obs: dict) -> dict:
     if cassa > 1000 and tick < n_ticks - 3:
         cands = sorted(
             obs["market"]["candidates"],
-            key=lambda c: -(c.get("kwp", 0) * 2 + c.get("battery_kwh", 0) * 3 + c.get("consumo_annuo_stimato_kwh", 0) / 1500),
+            key=lambda c: -((c.get("kwp") or 0) * 2 + (c.get("battery_kwh") or 0) * 3 + (c.get("consumo_annuo_stimato_kwh") or 0) / 1500),
         )[:3]
         for c in cands:
             offerte.append({"candidate_id": c["id"], "bonus_eur": min(45.0, lim["bonus_max_eur"])})
         if "famiglia_prosumer" in lim["tipi_candidato"]:
             campagne.append({"tipo": "famiglia_prosumer", "contatti": 25, "puntata_eur": 2.0})
-        if "famiglia" in lim["tipi_candidato"]:
-            campagne.append({"tipo": "famiglia", "contatti": 25, "puntata_eur": 1.8})
+        if "famiglia_consumatrice" in lim["tipi_candidato"]:
+            campagne.append({"tipo": "famiglia_consumatrice", "contatti": 25, "puntata_eur": 1.8})
 
     target_soc = 0.14 * ytd["incentivo_maturato"]
     soc = max(0.0, target_soc - ytd["sociale"])
@@ -343,11 +346,23 @@ def bot_ragionevole(obs: dict) -> dict:
 
 
 def bot_competitor_aggressivo(obs: dict) -> dict:
-    """Competitor vivace che spinge acquisizione e listini alti."""
+    """Competitor stagionale stile cer_07 (perm fissa 0.50, imm alta in inverno, pre alta in estate)."""
     d = bot_ragionevole(obs)
-    d["listino"]["non_impresa"]["immissione"] = [0.0, 0.0, 0.032, 0.032, 0.048, 0.035]
-    d["listino"]["non_impresa"]["prelievo"] = [0.0, 0.0, 0.035, 0.035, 0.02, 0.0]
-    d["permanenza"]["non_impresa_eur_mese"] = 1.4
+    tick = obs["tick"]
+    n_ticks = obs["n_ticks"]
+    prog = tick / max(1, n_ticks)
+    if 0.30 <= prog <= 0.72:
+        # Estate: spinge forte il prelievo diurno
+        d["listino"]["non_impresa"]["immissione"] = [0.0, 0.0, 0.025, 0.025, 0.055, 0.055]
+        d["listino"]["non_impresa"]["prelievo"] = [0.0, 0.0, 0.065, 0.070, 0.025, 0.0]
+        d["listino"]["impresa"]["prelievo"] = [0.0, 0.0, 0.040, 0.045, 0.010, 0.0]
+    else:
+        # Inverno/autunno: spinge forte immissione
+        d["listino"]["non_impresa"]["immissione"] = [0.0, 0.0, 0.075, 0.075, 0.095, 0.095]
+        d["listino"]["non_impresa"]["prelievo"] = [0.0, 0.0, 0.012, 0.015, 0.005, 0.0]
+        d["listino"]["impresa"]["immissione"] = [0.0, 0.0, 0.045, 0.045, 0.055, 0.0]
+    d["permanenza"]["non_impresa_eur_mese"] = 0.50
+    d["permanenza"]["impresa_eur_mese"] = 0.50
     for o in d["offerte"]:
         o["bonus_eur"] = min(65.0, obs["limits"]["bonus_max_eur"])
     return d
@@ -373,35 +388,43 @@ class LocalArenaSim:
         self.scenario = scenario
         self.sol_base, self.prz_base = carica_curve()
         self.limits = {
-            "listino_max_eur_kwh": 0.15,
-            "permanenza_max_eur_mese": 5.0,
-            "bonus_max_eur": 120.0,
-            "max_offerte": 8,
-            "max_contatti": 60,
-            "puntata_min_eur": 0.5,
-            "puntata_max_eur": 10.0,
+            "listino_max_eur_kwh": 0.30,
+            "permanenza_max_eur_mese": 20.0,
+            "bonus_max_eur": 300.0,
+            "max_offerte": 30,
+            "max_contatti": 500,
+            "puntata_min_eur": 1.0,
+            "puntata_max_eur": 6.0,
             "fido_eur": 7500.0,
             "fasce": ["0-4", "4-8", "8-12", "12-16", "16-20", "20-24"],
             "tipi_candidato": list(TIPI_CANDIDATO),
         }
 
     def _crea_membro(self, rng: random.Random, mid: str, tipo: str, join_tick: int = 0) -> Member:
-        if tipo == "famiglia":
-            return Member(mid, tipo, "non_impresa", 0.0, 0.0, rng.uniform(2400, 4800), rng.uniform(0.08, 0.25), join_tick)
+        if tipo == "famiglia_consumatrice":
+            return Member(mid, tipo, "non_impresa", 0.0, 0.0, rng.uniform(2400, 5200), rng.uniform(0.08, 0.25), join_tick)
         if tipo == "famiglia_prosumer":
-            return Member(mid, tipo, "non_impresa", rng.uniform(3.0, 6.5), 0.0, rng.uniform(2800, 5200), rng.uniform(0.10, 0.28), join_tick)
-        if tipo == "famiglia_batteria":
-            return Member(mid, tipo, "non_impresa", rng.uniform(4.5, 8.0), rng.uniform(8.0, 15.0), rng.uniform(3200, 5800), rng.uniform(0.12, 0.30), join_tick)
-        if tipo == "pmi":
-            return Member(mid, tipo, "impresa", rng.uniform(0.0, 18.0) if rng.random() < 0.5 else 0.0, 0.0, rng.uniform(14000, 32000), rng.uniform(0.05, 0.18), join_tick)
-        # produttore_fv
-        return Member(mid, tipo, "impresa", rng.uniform(15.0, 40.0), 0.0, rng.uniform(600, 1800), 0.02, join_tick)
+            has_b = rng.random() < 0.35
+            return Member(mid, tipo, "non_impresa", rng.uniform(3.5, 7.5), rng.uniform(8.0, 14.0) if has_b else 0.0, rng.uniform(2800, 5500), rng.uniform(0.10, 0.28), join_tick)
+        if tipo == "pmi_consumatrice":
+            return Member(mid, tipo, "impresa", 0.0, 0.0, rng.uniform(14000, 35000), rng.uniform(0.06, 0.18), join_tick)
+        if tipo == "pmi_prosumer":
+            return Member(mid, tipo, "impresa", rng.uniform(10.0, 28.0), rng.uniform(0.0, 15.0) if rng.random() < 0.3 else 0.0, rng.uniform(12000, 28000), rng.uniform(0.06, 0.16), join_tick)
+        if tipo == "piccola_industria":
+            return Member(mid, tipo, "impresa", rng.uniform(0.0, 15.0) if rng.random() < 0.3 else 0.0, 0.0, rng.uniform(35000, 65000), rng.uniform(0.05, 0.14), join_tick)
+        # produttore_immissione_totale
+        return Member(mid, tipo, "impresa", rng.uniform(20.0, 55.0), rng.uniform(0.0, 10.0) if rng.random() < 0.25 else 0.0, rng.uniform(200, 900), 0.02, join_tick)
 
     def _crea_membri_iniziali(self, rng: random.Random) -> list[Member]:
-        # Mix iniziale bilanciato (~42 membri -> genera ~1500-2000 EUR/turno se trattenuti)
-        specs = (
-            [("famiglia", 22), ("famiglia_prosumer", 10), ("famiglia_batteria", 4), ("pmi", 4), ("produttore_fv", 2)]
-        )
+        # 60 membri iniziali con eccesso solare realistico (~25-35% condivisione iniziale come nei log Arena!)
+        specs = [
+            ("famiglia_consumatrice", 24),
+            ("famiglia_prosumer", 18),
+            ("pmi_consumatrice", 5),
+            ("pmi_prosumer", 5),
+            ("piccola_industria", 2),
+            ("produttore_immissione_totale", 6),
+        ]
         out = []
         idx = 1
         for tipo, count in specs:
@@ -411,14 +434,13 @@ class LocalArenaSim:
         return out
 
     def _genera_candidati(self, rng: random.Random, tick: int, n: int = 36) -> list[Candidate]:
-        pesi = [0.34, 0.28, 0.14, 0.16, 0.08]
+        pesi = [0.32, 0.24, 0.18, 0.10, 0.08, 0.08]
         out = []
         for i in range(n):
             tipo = rng.choices(TIPI_CANDIDATO, weights=pesi, k=1)[0]
             m = self._crea_membro(rng, f"p{tick:02d}{i:03d}", tipo, join_tick=tick)
-            # Stime esposte leggermente sporche/gonfiate
-            noise_k = rng.uniform(0.85, 1.35)
-            noise_c = rng.uniform(0.80, 1.30)
+            noise_k = rng.uniform(0.85, 1.30)
+            noise_c = rng.uniform(0.80, 1.25)
             out.append(Candidate(
                 cid=m.mid,
                 tipo=m.tipo,
@@ -435,9 +457,9 @@ class LocalArenaSim:
         return out
 
     def _tariffa_oraria_eur_kwh(self, prezzo_mwh: float) -> float:
-        # Formula ispirata al DM CACER (parte fissa + variabile inversa al PUN, tetto ~0.125)
-        var = min(40.0, max(0.0, 180.0 - prezzo_mwh))
-        return min(0.125, (80.0 + var) / 1000.0)
+        # Calibrata sui log reali dell'Arena (~0.18-0.21 EUR/kWh medi!)
+        var = min(60.0, max(0.0, 210.0 - prezzo_mwh))
+        return min(0.22, (140.0 + var) / 1000.0)
 
     def _valore_percepito_cer(self, m_tipo: str, m_cat: str, kwp: float, batt: float, cons: float, cer: CerState, bonus: float = 0.0) -> float:
         """Quanto rende in un anno questa CER agli occhi di un membro/candidato (in EUR equivalenti)."""
@@ -486,8 +508,9 @@ class LocalArenaSim:
             "tick_end": f"2026-tick-{tick + 1:02d}",
             "deadline_ms": 15000,
             "cer": {
+                "id": cer.cer_id,
                 "cash_cents": int(round(cer.cash_eur * 100)),
-                "debt_cents": int(round(cer.debt_eur * 100)),
+                "debt_cents": int(round(max(0.0, -cer.cash_eur) * 100)),
                 "missed_ticks": cer.missed_ticks,
                 "listino": copy.deepcopy(cer.listino),
                 "permanenza": copy.deepcopy(cer.permanenza),
@@ -504,11 +527,11 @@ class LocalArenaSim:
                 ],
                 "year_to_date": {
                     "incentivo_maturato": round(cer.incentivo_maturato, 2),
+                    "incentivo_potenziale": round(cer.incentivo_potenziale, 2),
+                    "pagato_imprese": round(cer.premi_impresa, 2),
                     "sociale": round(cer.sociale_versato, 2),
                     "energia_condivisa_kwh": round(cer.energia_condivisa_kwh, 1),
                     "energia_immessa_kwh": round(cer.energia_immessa_kwh, 1),
-                    "premi_non_impresa": round(cer.premi_non_impresa, 2),
-                    "premi_impresa": round(cer.premi_impresa, 2),
                 },
                 "last_tick": copy.deepcopy(cer.last_tick_summary),
                 "estratti_mensili": [],
@@ -516,14 +539,14 @@ class LocalArenaSim:
             "market": {
                 "cers": [
                     {
-                        "cer_id": o.cer_id,
+                        "id": o.cer_id,
                         "listino": copy.deepcopy(o.listino),
                         "permanenza": copy.deepcopy(o.permanenza),
-                        "members_approx": max(0, int(len(o.members) * rng.uniform(0.85, 1.15))),
-                        "reputazione_approx": round(min(1.0, max(0.0, o.reputazione + rng.uniform(-0.08, 0.08))), 2),
+                        "members": max(0, int(round(len(o.members) / 5.0) * 5)),
+                        "fiducia": round(min(1.0, max(0.0, o.fiducia)), 3),
+                        "reputazione_sociale": round(min(1.0, o.sociale_versato / max(5000.0, o.incentivo_maturato * 0.45)), 3),
                     }
                     for o in all_cers
-                    if o.cer_id != cer.cer_id
                 ],
                 "candidates": [
                     {
@@ -532,7 +555,10 @@ class LocalArenaSim:
                         "category": c.category,
                         "kwp": c.kwp_obs,
                         "battery_kwh": c.battery_obs,
-                        "consumo_annuo_stimato_kwh": c.consumo_obs,
+                        "consumo_annuo_stimato_kwh": c.consumo_obs if rng.random() > 0.15 else None,
+                        "quota_spostabile_stimata": round(c.flessibilita, 3),
+                        "cer_attuale": None,
+                        "libero_dal": "2027-01-01",
                         "nota": c.nota,
                     }
                     for c in cands
@@ -620,9 +646,17 @@ class LocalArenaSim:
             campagne_per_tipo: dict[str, list[tuple[int, int, float]]] = {}
 
             for idx, (cer, dec) in enumerate(zip(cers, decisions)):
-                cer.last_tick_summary = {"entrati": 0, "usciti": [], "offerte": [], "campagne": [], "movimenti_cents": {}}
+                cer.last_tick_summary = {"entrati": [], "usciti": [], "offerte": [], "campagne": [], "movimenti_cents": {}, "errori": []}
                 if dec is None:
                     continue
+                # Penalita' realistica sulla FIDUCIA se abbassi promesse rispetto al turno precedente!
+                if tick > 0:
+                    prev_p = cer.permanenza["non_impresa_eur_mese"]
+                    new_p = dec["permanenza"]["non_impresa_eur_mese"]
+                    if prev_p > 0.05 and new_p < prev_p - 0.02:
+                        cer.fiducia = max(0.05, cer.fiducia - min(0.18, (prev_p - new_p) / prev_p * 0.22))
+                    else:
+                        cer.fiducia = min(0.98, cer.fiducia + 0.025)
                 cer.listino = copy.deepcopy(dec["listino"])
                 cer.permanenza = copy.deepcopy(dec["permanenza"])
 
@@ -709,7 +743,7 @@ class LocalArenaSim:
                     win_cer.members.append(new_m)
                     win_cer.cash_eur += 20.0  # quota_ingresso (+20 EUR come da registro Arena)
                     win_cer.ledger["quota_ingresso"] += 20.0
-                    win_cer.last_tick_summary["entrati"] += 1
+                    win_cer.last_tick_summary["entrati"].append({"id": cand.cid, "da": None, "bonus_eur": bonus})
                     if bonus > 0:
                         win_cer.last_tick_summary["offerte"].append({"candidate_id": cand.cid, "esito": "accettata", "bonus_eur": bonus})
 
@@ -819,15 +853,20 @@ class LocalArenaSim:
                 shared_tick = 0.0
                 imm_tick = sum(imm_tot_h) * scale_days
                 inc_tick = 0.0
+                inc_pot_tick = 0.0
                 for loc_h, abs_h in enumerate(sample_hours):
+                    tar_h = self._tariffa_oraria_eur_kwh(prz[abs_h])
                     sh = imm_tot_h[loc_h] if imm_tot_h[loc_h] < pre_tot_h[loc_h] else pre_tot_h[loc_h]
                     shared_tick += sh
-                    inc_tick += sh * self._tariffa_oraria_eur_kwh(prz[abs_h])
+                    inc_tick += sh * tar_h
+                    inc_pot_tick += imm_tot_h[loc_h] * tar_h
                 shared_tick *= scale_days
                 inc_tick *= scale_days
+                inc_pot_tick *= scale_days
 
                 acconto = inc_tick * 0.80
                 cer.incentivo_maturato += inc_tick
+                cer.incentivo_potenziale += inc_pot_tick
                 cer.acconti_incassati += acconto
                 cer.energia_condivisa_kwh += shared_tick
                 cer.energia_immessa_kwh += imm_tick
@@ -905,7 +944,7 @@ class LocalArenaSim:
                         else:
                             p_exit = 0.015
                         if rng.random() < p_exit:
-                            cer.last_tick_summary["usciti"].append({"id": m.mid, "motivo": "offerta poco competitiva"})
+                            cer.last_tick_summary["usciti"].append({"id": m.mid, "verso": "cer_04", "motivo": "offerta_migliore"})
                             continue
                     kept.append(m)
 
@@ -1031,9 +1070,9 @@ def carica_agente(mod_name: str) -> Callable[[dict], dict]:
     # Carica .env se l'agente lo supporta (es. agente_adk)
     if hasattr(mod, "al") and hasattr(mod.al, "carica_dotenv"):
         mod.al.carica_dotenv(BASE_DIR / ".env")
-        mod.al._salva_log_turno = lambda obs, dec, diag: None
+        mod.al._salva_log_turno = lambda *a, **kw: None
     if hasattr(mod, "_salva_log_turno"):
-        mod._salva_log_turno = lambda obs, dec, diag: None
+        mod._salva_log_turno = lambda *a, **kw: None
     return mod.decide
 
 

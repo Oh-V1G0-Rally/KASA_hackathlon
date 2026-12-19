@@ -1,14 +1,10 @@
-"""Logger strutturato per le manche reali in CER Arena.
+"""Logger strutturato per le manche reali in CER Arena (v2).
 
 Salva in logs/<YYYYMMDD_HHMMSS>_<agente>_<match_id>/ tutti i dati in chiaro:
-  - eventi.jsonl             : ogni evento grezzo ricevuto dall'Arena (welcome, match_start, tick, ack, tick_closed, match_end, error)
-  - turni/tick_XX.json       : file JSON leggibile per ogni turno con:
-                                 * obs completo dall'Arena
-                                 * decisione_base_logica e decisione_inviata
-                                 * tempi_ms (motore_logico_ms, modello_gemini_ms, totale_turno_ms)
-                                 * adk: token API (input/output/total), risposta_raw_gemini, proposta parsata, tentativi, payload
-  - riepilogo_manche.json    : riepilogo completo con totali token, tempi aggregati e risposte raw per ogni turno
-  - riepilogo_manche.txt     : tabella leggibile turno per turno + sezione con le risposte raw di Gemini
+  - eventi.jsonl             : ogni evento grezzo ricevuto dall'Arena
+  - turni/tick_XX.json       : JSON leggibile per ogni turno (obs completo, decisioni, token, raw Gemini, tempi)
+  - riepilogo_manche.json    : riepilogo strutturato (incluso confronto con tutte le altre CER!)
+  - riepilogo_manche.txt     : tabella leggibile turno per turno + tabella membri/fiducia di TUTTE le CER + risposte raw Gemini
 """
 from __future__ import annotations
 
@@ -26,11 +22,13 @@ class ArenaMatchLogger:
         self.logs_root = logs_root
         self.agent_name = agent_name
         self.match_id: str | None = None
+        self.our_cer_id: str | None = None
         self.match_dir: Path | None = None
         self.match_start: dict | None = None
         self.acks_by_tick: dict[int, list[dict]] = {}
         self.closed_by_tick: dict[int, dict] = {}
         self.turns_summary: dict[int, dict] = {}
+        self.market_by_tick: dict[int, list[dict]] = {}
         self.total_in_tokens = 0
         self.total_out_tokens = 0
         self.total_all_tokens = 0
@@ -46,16 +44,17 @@ class ArenaMatchLogger:
         return self.match_dir
 
     def on_event(self, msg: dict) -> None:
-        """Hook da passare a ArenaClient(..., on_event=logger.on_event)."""
         if not isinstance(msg, dict):
             return
         typ = msg.get("type")
         mid = msg.get("match_id")
         if typ == "match_start":
             self.match_start = msg
+            self.our_cer_id = msg.get("cer_id")
             self.acks_by_tick.clear()
             self.closed_by_tick.clear()
             self.turns_summary.clear()
+            self.market_by_tick.clear()
             self.total_in_tokens = 0
             self.total_out_tokens = 0
             self.total_all_tokens = 0
@@ -74,13 +73,37 @@ class ArenaMatchLogger:
 
             if typ == "ack":
                 t = int(msg.get("tick", -1))
-                self.acks_by_tick.setdefault(t, []).append({
-                    "accepted": msg.get("accepted"),
-                    "late": msg.get("late"),
-                    "errors": msg.get("errors", []),
-                })
+                accepted = bool(msg.get("accepted"))
+                late = bool(msg.get("late"))
+                errors_raw = msg.get("errors")
+                errors_list = [str(x) for x in errors_raw] if isinstance(errors_raw, list) else []
+                ack_obj = {
+                    "tick": t,
+                    "accepted": accepted,
+                    "late": late,
+                    "errors": errors_list,
+                    "ts_locale": datetime.now().isoformat(timespec="milliseconds"),
+                }
+                # Logging esplicito ACK (Sezione 2.3): info se OK, warning se respinto/tardivo
+                if accepted and not late:
+                    log.info("ACK tick=%d accepted=%s late=%s errors=%s", t, accepted, late, errors_list)
+                else:
+                    log.warning("ACK tick=%d accepted=%s late=%s errors=%s", t, accepted, late, errors_list)
+
+                self.acks_by_tick.setdefault(t, []).append(ack_obj)
                 if t in self.turns_summary:
-                    self.turns_summary[t]["ack"] = self.acks_by_tick[t][-1]
+                    self.turns_summary[t]["ack"] = ack_obj
+                # Salva l'ACK completo anche dentro turni/tick_XX.json corrispondente!
+                if t >= 0 and self.match_dir is not None:
+                    tick_file = self.match_dir / "turni" / f"tick_{t:02d}.json"
+                    if tick_file.is_file():
+                        try:
+                            td = json.loads(tick_file.read_text(encoding="utf-8"))
+                            td["ack"] = ack_obj
+                            td["acks"] = self.acks_by_tick[t]
+                            tick_file.write_text(json.dumps(td, indent=2, ensure_ascii=False), encoding="utf-8")
+                        except Exception as e_t:  # noqa: BLE001
+                            log.warning("Impossibile aggiornare ACK in %s: %r", tick_file.name, e_t)
                 self._scrivi_riepilogo()
             elif typ == "tick_closed":
                 t = int(msg.get("tick", -1))
@@ -106,12 +129,14 @@ class ArenaMatchLogger:
         adk_info: dict | None = None,
         tempi_ms: dict | None = None,
     ) -> None:
-        """Salva in chiaro obs, decisioni, token API, risposta raw Gemini e tempi del turno."""
         try:
             mid = obs.get("match_id")
             mdir = self._ensure_dir(mid)
             tick = int(obs.get("tick", 0))
             n_ticks = int(obs.get("n_ticks", 0))
+            cer = obs.get("cer") or {}
+            if cer.get("id"):
+                self.our_cer_id = cer["id"]
 
             tempi = tempi_ms or {"motore_logico_ms": 0.0, "modello_gemini_ms": 0.0, "totale_turno_ms": 0.0}
             usage = (adk_info or {}).get("usage") or {}
@@ -128,12 +153,7 @@ class ArenaMatchLogger:
                 "tick": tick,
                 "n_ticks": n_ticks,
                 "tempi_ms": tempi,
-                "api_tokens": {
-                    "input": in_tok,
-                    "output": out_tok,
-                    "total": tot_tok,
-                    "model": modello_usato,
-                },
+                "api_tokens": {"input": in_tok, "output": out_tok, "total": tot_tok, "model": modello_usato},
                 "decisione_inviata": decision,
                 "diagnostica": diag or {},
             }
@@ -141,29 +161,58 @@ class ArenaMatchLogger:
                 turn_payload["decisione_base_logica"] = base_decision
             if adk_info is not None:
                 turn_payload["adk"] = adk_info
+            if tick in self.acks_by_tick:
+                turn_payload["ack"] = self.acks_by_tick[tick][-1]
+                turn_payload["acks"] = self.acks_by_tick[tick]
             turn_payload["obs"] = obs
 
             tick_file = mdir / "turni" / f"tick_{tick:02d}.json"
             tick_file.write_text(json.dumps(turn_payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
-            cer = obs.get("cer") or {}
+            # Salva snapshot sintetico di tutte le CER del mercato per confronto tick-by-tick
+            mkt_cers = (obs.get("market") or {}).get("cers") or []
+            snap_cers = []
+            for mc in mkt_cers:
+                if not isinstance(mc, dict):
+                    continue
+                snap_cers.append({
+                    "id": mc.get("id") or mc.get("cer_id") or "?",
+                    "members": int(mc.get("members", mc.get("members_approx", 0)) or 0),
+                    "fiducia": round(float(mc.get("fiducia", 0.0) or 0.0), 3),
+                    "reputazione_sociale": round(float(mc.get("reputazione_sociale", 0.0) or 0.0), 3),
+                    "perm": mc.get("permanenza") or {},
+                    "ni_imm": ((mc.get("listino") or {}).get("non_impresa") or {}).get("immissione", [0] * 6),
+                    "ni_pre": ((mc.get("listino") or {}).get("non_impresa") or {}).get("prelievo", [0] * 6),
+                })
+            self.market_by_tick[tick] = snap_cers
+
             ytd = cer.get("year_to_date") or {}
             last_t = cer.get("last_tick") or {}
-            usciti = last_t.get("usciti")
-            n_usciti = len(usciti) if isinstance(usciti, list) else int(usciti or 0)
+            entrati_raw = last_t.get("entrati")
+            n_entrati = len(entrati_raw) if isinstance(entrati_raw, list) else int(entrati_raw or 0)
+            usc = last_t.get("usciti")
+            n_usciti = len(usc) if isinstance(usc, list) else int(usc or 0)
+
+            cond = float(ytd.get("energia_condivisa_kwh") or 0.0)
+            imm = float(ytd.get("energia_immessa_kwh") or 0.0)
+            sh_pct = round((cond / imm) * 100.0, 1) if imm > 1.0 else 0.0
+
+            our_snap = next((x for x in snap_cers if x["id"] == self.our_cer_id), None)
 
             self.turns_summary[tick] = {
                 "tick": tick,
                 "cassa_eur": round((cer.get("cash_cents") or 0) / 100.0, 2),
                 "debito_eur": round((cer.get("debt_cents") or 0) / 100.0, 2),
                 "membri": len(cer.get("members") or []),
-                "entrati": last_t.get("entrati", 0),
+                "entrati": n_entrati,
                 "usciti": n_usciti,
+                "share_pct": sh_pct,
+                "fiducia": our_snap["fiducia"] if our_snap else 0.0,
                 "inc_ytd_eur": round(float(ytd.get("incentivo_maturato") or 0.0), 2),
                 "soc_ytd_eur": round(float(ytd.get("sociale") or 0.0), 2),
+                "pagato_imprese_eur": round(float(ytd.get("pagato_imprese") or 0.0), 2),
                 "perm_ni": (decision.get("permanenza") or {}).get("non_impresa_eur_mese", 0.0),
-                "imm_8_20": ((decision.get("listino") or {}).get("non_impresa") or {}).get("immissione", [0] * 6)[2:5],
-                "pre_8_20": ((decision.get("listino") or {}).get("non_impresa") or {}).get("prelievo", [0] * 6)[2:5],
+                "perm_imp": (decision.get("permanenza") or {}).get("impresa_eur_mese", 0.0),
                 "n_offerte": len(decision.get("offerte") or []),
                 "n_campagne": len(decision.get("campagne") or []),
                 "sociale_eur": decision.get("sociale_eur", 0.0),
@@ -172,15 +221,18 @@ class ArenaMatchLogger:
                 "out_tokens": out_tok,
                 "total_tokens": tot_tok,
                 "tempo_logico_ms": round(float(tempi.get("motore_logico_ms", 0.0)), 1),
+                "tempo_analista_ms": round(float(tempi.get("analista_gemini_ms", 0.0)), 1),
+                "tempo_stratega_ms": round(float(tempi.get("stratega_gemini_ms", 0.0)), 1),
                 "tempo_modello_ms": round(float(tempi.get("modello_gemini_ms", 0.0)), 1),
                 "tempo_totale_ms": round(float(tempi.get("totale_turno_ms", 0.0)), 1),
+                "valutazione_analista": ((adk_info or {}).get("analista") or {}).get("opinione", {}).get("valutazione_nostra", "") if adk_info else "",
+                "minaccia_analista": ((adk_info or {}).get("analista") or {}).get("opinione", {}).get("minaccia_principale", "") if adk_info else "",
                 "focus": (adk_info or {}).get("proposta", {}).get("focus", "logico") if adk_info else "logico",
                 "nota": (adk_info or {}).get("proposta", {}).get("nota_breve", "") if adk_info else "",
                 "risposta_raw_gemini": raw_gemini,
                 "ack": (self.acks_by_tick.get(tick) or [None])[-1],
                 "tick_closed": self.closed_by_tick.get(tick),
             }
-            # Ricalcola sempre i totali dai turni salvati (evita doppi conteggi su eventuali tick ripetuti)
             self.total_in_tokens = sum(r["in_tokens"] for r in self.turns_summary.values())
             self.total_out_tokens = sum(r["out_tokens"] for r in self.turns_summary.values())
             self.total_all_tokens = sum(r["total_tokens"] for r in self.turns_summary.values())
@@ -208,22 +260,20 @@ class ArenaMatchLogger:
         summary = {
             "agent": self.agent_name,
             "match_id": self.match_id,
+            "our_cer_id": self.our_cer_id,
             "ended": ended,
-            "total_llm_tokens": {
-                "input": self.total_in_tokens,
-                "output": self.total_out_tokens,
-                "total": self.total_all_tokens,
-            },
+            "total_llm_tokens": {"input": self.total_in_tokens, "output": self.total_out_tokens, "total": self.total_all_tokens},
             "tempi_manche_ms": tempi_agg,
             "match_start": self.match_start,
             "turns": turns_list,
+            "market_by_tick": {str(k): self.market_by_tick[k] for k in sorted(self.market_by_tick)},
         }
         (self.match_dir / "riepilogo_manche.json").write_text(
             json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
         )
 
         lines = [
-            f"=== RIEPILOGO MANCHE {self.match_id} ({self.agent_name}) ===",
+            f"=== RIEPILOGO MANCHE {self.match_id} ({self.agent_name} | {self.our_cer_id or '?'}) ===",
             f"Stato: {'CONCLUSA' if ended else 'IN CORSO'}",
             f"Token API totali: input={self.total_in_tokens} | output={self.total_out_tokens} | totale={self.total_all_tokens}",
             (
@@ -236,10 +286,10 @@ class ArenaMatchLogger:
             ),
             "",
             (
-                f"{'Tick':>4} {'Cassa€':>8} {'Memb':>5} {'In/Out':>7} {'IncYTD':>8} {'Perm':>5} "
-                f"{'Off':>3} {'Cmp':>3} {'Soc€':>6} {'InTok':>6} {'OutTk':>5} {'Mod(ms)':>8} {'Tot(ms)':>8} {'Ack':>4} {'Focus':<11}"
+                f"{'Tick':>4} {'Cassa€':>8} {'Memb':>5} {'In/Out':>7} {'Sh%':>5} {'Fid':>4} {'IncYTD':>8} {'Perm':>9} "
+                f"{'Off':>3} {'Cmp':>3} {'Soc€':>6} {'InTk':>5} {'Out':>4} {'Mod(ms)':>7} {'Tot(ms)':>7} {'Ack':>4} {'Focus':<11}"
             ),
-            "-" * 112,
+            "-" * 124,
         ]
         for r in turns_list:
             ack = r.get("ack") or {}
@@ -247,14 +297,44 @@ class ArenaMatchLogger:
             if ack.get("late"):
                 ack_str = "LATE"
             io_str = f"+{r['entrati']}/-{r['usciti']}"
+            perm_str = f"{r['perm_ni']:.2f}/{r['perm_imp']:.2f}"
             lines.append(
-                f"{r['tick']:>4} {r['cassa_eur']:>8.1f} {r['membri']:>5} {io_str:>7} {r['inc_ytd_eur']:>8.1f} "
-                f"{r['perm_ni']:>5.2f} {r['n_offerte']:>3} {r['n_campagne']:>3} {r['sociale_eur']:>6.1f} "
-                f"{r['in_tokens']:>6} {r['out_tokens']:>5} {r['tempo_modello_ms']:>8.1f} {r['tempo_totale_ms']:>8.1f} "
+                f"{r['tick']:>4} {r['cassa_eur']:>8.1f} {r['membri']:>5} {io_str:>7} {r['share_pct']:>4.1f}% {r['fiducia']:>4.2f} "
+                f"{r['inc_ytd_eur']:>8.1f} {perm_str:>9} {r['n_offerte']:>3} {r['n_campagne']:>3} {r['sociale_eur']:>6.1f} "
+                f"{r['in_tokens']:>5} {r['out_tokens']:>4} {r['tempo_modello_ms']:>7.0f} {r['tempo_totale_ms']:>7.0f} "
                 f"{ack_str:>4} {str(r['focus'])[:11]:<11}"
             )
             if ack.get("errors"):
                 lines.append(f"     -> ERRORI ACK: {'; '.join(str(x) for x in ack['errors'])}")
+
+        # Tabella comparativa tick-by-tick di tutte le CER del mercato
+        if self.market_by_tick:
+            first_t = min(self.market_by_tick)
+            cer_ids = [c["id"] for c in self.market_by_tick[first_t]]
+            if cer_ids:
+                lines.append("")
+                lines.append("=== CONFRONTO TUTTE LE CER (MEMBRI PER TURNO, * = NOI) ===")
+                hdr = f"{'Tick':>4} | " + " | ".join(
+                    f"{cid + ('*' if cid == self.our_cer_id else ''):>8}" for cid in cer_ids
+                )
+                lines.append(hdr)
+                lines.append("-" * len(hdr))
+                for t in sorted(self.market_by_tick):
+                    by_id = {c["id"]: c for c in self.market_by_tick[t]}
+                    lines.append(
+                        f"{t:>4} | " + " | ".join(f"{by_id.get(cid, {}).get('members', 0):>8}" for cid in cer_ids)
+                    )
+                last_t = max(self.market_by_tick)
+                lines.append("")
+                lines.append(f"=== STATO FINALE TUTTE LE CER (Tick {last_t}) ===")
+                for c in self.market_by_tick[last_t]:
+                    tag = " <-- NOI" if c["id"] == self.our_cer_id else ""
+                    p = c.get("perm") or {}
+                    lines.append(
+                        f"  {c['id']:<7} memb={c['members']:>3} | fid={c['fiducia']:.2f} | rep_soc={c['reputazione_sociale']:.2f} | "
+                        f"perm=({p.get('non_impresa_eur_mese', 0)},{p.get('impresa_eur_mese', 0)}) | "
+                        f"imm={c['ni_imm'][2:6]} | pre={c['ni_pre'][2:5]}{tag}"
+                    )
 
         raw_entries = [r for r in turns_list if r.get("risposta_raw_gemini")]
         if raw_entries:

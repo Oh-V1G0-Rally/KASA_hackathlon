@@ -29,6 +29,7 @@ class ArenaMatchLogger:
         self.closed_by_tick: dict[int, dict] = {}
         self.turns_summary: dict[int, dict] = {}
         self.market_by_tick: dict[int, list[dict]] = {}
+        self.free_by_tick: dict[int, dict] = {}
         self.total_in_tokens = 0
         self.total_out_tokens = 0
         self.total_all_tokens = 0
@@ -55,6 +56,7 @@ class ArenaMatchLogger:
             self.closed_by_tick.clear()
             self.turns_summary.clear()
             self.market_by_tick.clear()
+            self.free_by_tick.clear()
             self.total_in_tokens = 0
             self.total_out_tokens = 0
             self.total_all_tokens = 0
@@ -146,6 +148,25 @@ class ArenaMatchLogger:
             raw_gemini = (adk_info or {}).get("risposta_raw_gemini", "")
             modello_usato = (adk_info or {}).get("modello_usato") or usage.get("model") or ""
 
+            # Stato esplicito API Gemini vs Fallback (Stratega + Analista)
+            if adk_info is None:
+                esito_strat = "LOGICO"
+                esito_anal = "-"
+                fb_motivo = ""
+            else:
+                esito_strat = str(
+                    adk_info.get("esito_api")
+                    or usage.get("esito_api")
+                    or ("FALLBACK_LOGICO" if adk_info.get("fallback") else "API_OK")
+                )
+                esito_anal = str(
+                    adk_info.get("analista_esito_api")
+                    or ((adk_info.get("analista") or {}).get("esito_api"))
+                    or usage.get("analista_esito_api")
+                    or "-"
+                )
+                fb_motivo = str(adk_info.get("fallback_motivo") or usage.get("fallback_motivo") or "")
+
             turn_payload: dict[str, Any] = {
                 "ts_locale": datetime.now().isoformat(timespec="milliseconds"),
                 "agent": self.agent_name,
@@ -153,6 +174,12 @@ class ArenaMatchLogger:
                 "tick": tick,
                 "n_ticks": n_ticks,
                 "tempi_ms": tempi,
+                "esito_api": {
+                    "stratega": esito_strat,
+                    "analista": esito_anal,
+                    "modello": modello_usato,
+                    "fallback_motivo": fb_motivo,
+                },
                 "api_tokens": {"input": in_tok, "output": out_tok, "total": tot_tok, "model": modello_usato},
                 "decisione_inviata": decision,
                 "diagnostica": diag or {},
@@ -165,6 +192,43 @@ class ArenaMatchLogger:
                 turn_payload["ack"] = self.acks_by_tick[tick][-1]
                 turn_payload["acks"] = self.acks_by_tick[tick]
             turn_payload["obs"] = obs
+
+            # Log dedicato alle persone LIBERE (cer_attuale is None) disponibili in questo round
+            cands = ((obs.get("market") or {}).get("candidates") or []) if isinstance(obs.get("market"), dict) else []
+            offerte_ids = {o.get("candidate_id") for o in (decision.get("offerte") or []) if isinstance(o, dict)}
+            free_cands = [c for c in cands if isinstance(c, dict) and c.get("cer_attuale") is None]
+            free_by_type: dict[str, int] = {}
+            free_kwp = 0.0
+            free_cons_kwh = 0.0
+            free_contattati = 0
+            for fc in free_cands:
+                ft = str(fc.get("type") or "altro")
+                free_by_type[ft] = free_by_type.get(ft, 0) + 1
+                free_kwp += float(fc.get("kwp") or 0.0)
+                free_cons_kwh += float(fc.get("consumo_annuo_stimato_kwh") or 0.0)
+                if fc.get("id") in offerte_ids:
+                    free_contattati += 1
+
+            free_info = {
+                "tot_candidati": len(cands),
+                "n_liberi": len(free_cands),
+                "liberi_con_offerta": free_contattati,
+                "liberi_kwp": round(free_kwp, 1),
+                "liberi_cons_mwh": round(free_cons_kwh / 1000.0, 1),
+                "per_tipo": free_by_type,
+            }
+            self.free_by_tick[tick] = free_info
+            turn_payload["persone_libere"] = free_info
+            log.info(
+                "Persone libere tick=%d: %d/%d (offerte ai liberi=%d | kWp=%.1f | cons=%.1f MWh | tipi=%s)",
+                tick,
+                free_info["n_liberi"],
+                free_info["tot_candidati"],
+                free_info["liberi_con_offerta"],
+                free_info["liberi_kwp"],
+                free_info["liberi_cons_mwh"],
+                free_info["per_tipo"],
+            )
 
             tick_file = mdir / "turni" / f"tick_{tick:02d}.json"
             tick_file.write_text(json.dumps(turn_payload, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -215,8 +279,14 @@ class ArenaMatchLogger:
                 "perm_imp": (decision.get("permanenza") or {}).get("impresa_eur_mese", 0.0),
                 "n_offerte": len(decision.get("offerte") or []),
                 "n_campagne": len(decision.get("campagne") or []),
+                "n_liberi": free_info["n_liberi"],
+                "tot_candidati": free_info["tot_candidati"],
+                "liberi_con_offerta": free_info["liberi_con_offerta"],
                 "sociale_eur": decision.get("sociale_eur", 0.0),
                 "modello": modello_usato,
+                "esito_api": esito_strat,
+                "analista_esito_api": esito_anal,
+                "fallback_motivo": fb_motivo,
                 "in_tokens": in_tok,
                 "out_tokens": out_tok,
                 "total_tokens": tot_tok,
@@ -257,15 +327,27 @@ class ArenaMatchLogger:
             "max_decide_ms": round(max(tot_times), 1) if turns_list else 0.0,
         }
 
+        api_stats = {
+            "stratega_api_ok": sum(1 for r in turns_list if r.get("esito_api") == "API_OK"),
+            "stratega_fallback_model": sum(1 for r in turns_list if r.get("esito_api") == "API_FALLBACK_MODEL"),
+            "stratega_fallback_logico": sum(1 for r in turns_list if r.get("esito_api") == "FALLBACK_LOGICO"),
+            "stratega_logico_puro": sum(1 for r in turns_list if r.get("esito_api") == "LOGICO"),
+            "analista_api_ok": sum(1 for r in turns_list if r.get("analista_esito_api") == "API_OK"),
+            "analista_fallback_model": sum(1 for r in turns_list if r.get("analista_esito_api") == "API_FALLBACK_MODEL"),
+            "analista_fallback_logico": sum(1 for r in turns_list if r.get("analista_esito_api") == "FALLBACK_LOGICO"),
+        }
+
         summary = {
             "agent": self.agent_name,
             "match_id": self.match_id,
             "our_cer_id": self.our_cer_id,
             "ended": ended,
+            "api_stats": api_stats,
             "total_llm_tokens": {"input": self.total_in_tokens, "output": self.total_out_tokens, "total": self.total_all_tokens},
             "tempi_manche_ms": tempi_agg,
             "match_start": self.match_start,
             "turns": turns_list,
+            "persone_libere_by_tick": {str(k): self.free_by_tick[k] for k in sorted(self.free_by_tick)},
             "market_by_tick": {str(k): self.market_by_tick[k] for k in sorted(self.market_by_tick)},
         }
         (self.match_dir / "riepilogo_manche.json").write_text(
@@ -275,6 +357,12 @@ class ArenaMatchLogger:
         lines = [
             f"=== RIEPILOGO MANCHE {self.match_id} ({self.agent_name} | {self.our_cer_id or '?'}) ===",
             f"Stato: {'CONCLUSA' if ended else 'IN CORSO'}",
+            (
+                f"Esito API Gemini: Stratega [API_OK={api_stats['stratega_api_ok']} | "
+                f"ModFB={api_stats['stratega_fallback_model']} | FallbackLogico={api_stats['stratega_fallback_logico']}] | "
+                f"Analista [API_OK={api_stats['analista_api_ok']} | "
+                f"ModFB={api_stats['analista_fallback_model']} | Fallback={api_stats['analista_fallback_logico']}]"
+            ),
             f"Token API totali: input={self.total_in_tokens} | output={self.total_out_tokens} | totale={self.total_all_tokens}",
             (
                 f"Tempi modello Gemini: totale={tempi_agg['totale_modello_ms']}ms | "
@@ -286,26 +374,46 @@ class ArenaMatchLogger:
             ),
             "",
             (
-                f"{'Tick':>4} {'Cassa€':>8} {'Memb':>5} {'In/Out':>7} {'Sh%':>5} {'Fid':>4} {'IncYTD':>8} {'Perm':>9} "
-                f"{'Off':>3} {'Cmp':>3} {'Soc€':>6} {'InTk':>5} {'Out':>4} {'Mod(ms)':>7} {'Tot(ms)':>7} {'Ack':>4} {'Focus':<11}"
+                f"{'Tick':>4} {'Cassa€':>8} {'Memb':>5} {'In/Out':>7} {'Lib/Tot':>7} {'Sh%':>5} {'Fid':>4} {'IncYTD':>8} {'Perm':>9} "
+                f"{'Off':>3} {'Cmp':>3} {'Soc€':>6} {'API':>5} {'AnAPI':>5} {'InTk':>5} {'Out':>4} {'Mod(ms)':>7} {'Tot(ms)':>7} {'Ack':>4} {'Focus':<11}"
             ),
-            "-" * 124,
+            "-" * 144,
         ]
+        _tag_api = {"API_OK": "API", "API_FALLBACK_MODEL": "API2", "FALLBACK_LOGICO": "FB!", "LOGICO": "LOG", "SKIP_T0": "-"}
         for r in turns_list:
             ack = r.get("ack") or {}
             ack_str = "OK" if ack.get("accepted") is True else ("ERR" if ack.get("accepted") is False else "-")
             if ack.get("late"):
                 ack_str = "LATE"
             io_str = f"+{r['entrati']}/-{r['usciti']}"
+            lib_str = f"{r.get('n_liberi', 0)}/{r.get('tot_candidati', 0)}"
             perm_str = f"{r['perm_ni']:.2f}/{r['perm_imp']:.2f}"
+            st_api = _tag_api.get(str(r.get("esito_api", "")), "?")
+            an_api = _tag_api.get(str(r.get("analista_esito_api", "")), "-")
             lines.append(
-                f"{r['tick']:>4} {r['cassa_eur']:>8.1f} {r['membri']:>5} {io_str:>7} {r['share_pct']:>4.1f}% {r['fiducia']:>4.2f} "
+                f"{r['tick']:>4} {r['cassa_eur']:>8.1f} {r['membri']:>5} {io_str:>7} {lib_str:>7} {r['share_pct']:>4.1f}% {r['fiducia']:>4.2f} "
                 f"{r['inc_ytd_eur']:>8.1f} {perm_str:>9} {r['n_offerte']:>3} {r['n_campagne']:>3} {r['sociale_eur']:>6.1f} "
-                f"{r['in_tokens']:>5} {r['out_tokens']:>4} {r['tempo_modello_ms']:>7.0f} {r['tempo_totale_ms']:>7.0f} "
+                f"{st_api:>5} {an_api:>5} {r['in_tokens']:>5} {r['out_tokens']:>4} {r['tempo_modello_ms']:>7.0f} {r['tempo_totale_ms']:>7.0f} "
                 f"{ack_str:>4} {str(r['focus'])[:11]:<11}"
             )
+            if r.get("fallback_motivo"):
+                lines.append(f"     -> FALLBACK ({r.get('esito_api')}/{r.get('analista_esito_api')}): {r['fallback_motivo']}")
             if ack.get("errors"):
                 lines.append(f"     -> ERRORI ACK: {'; '.join(str(x) for x in ack['errors'])}")
+
+        # Sezione dedicata alle persone libere per round
+        if self.free_by_tick:
+            lines.append("")
+            lines.append("=== PERSONE LIBERE PER ROUND (cer_attuale == None) ===")
+            lines.append(f"{'Tick':>4} {'Liberi':>7} {'OffLib':>7} {'kWp':>7} {'ConsMWh':>8}  Tipi")
+            lines.append("-" * 96)
+            for t in sorted(self.free_by_tick):
+                fi = self.free_by_tick[t]
+                lib_ratio_str = f"{fi['n_liberi']}/{fi['tot_candidati']}"
+                lines.append(
+                    f"{t:>4} {lib_ratio_str:>7} {fi['liberi_con_offerta']:>7} "
+                    f"{fi['liberi_kwp']:>7.1f} {fi['liberi_cons_mwh']:>8.1f}  {fi['per_tipo']}"
+                )
 
         # Tabella comparativa tick-by-tick di tutte le CER del mercato
         if self.market_by_tick:

@@ -144,9 +144,16 @@ class ArenaMatchLogger:
             usage = (adk_info or {}).get("usage") or {}
             in_tok = int(usage.get("in_tokens", 0) or 0)
             out_tok = int(usage.get("out_tokens", 0) or 0)
+            th_tok = int(usage.get("thoughts_tokens", 0) or 0)
             tot_tok = int(usage.get("total_tokens", 0) or (in_tok + out_tok))
+            n_calls = int(usage.get("calls", 0) or 0)
             raw_gemini = (adk_info or {}).get("risposta_raw_gemini", "")
             modello_usato = (adk_info or {}).get("modello_usato") or usage.get("model") or ""
+            usage_arena = (adk_info or {}).get("usage_dichiarato_arena") or (
+                {"input_tokens": in_tok, "output_tokens": out_tok, "calls": n_calls, "model": modello_usato}
+                if (in_tok or out_tok or n_calls)
+                else None
+            )
 
             # Stato esplicito API Gemini vs Fallback (Stratega + Analista)
             if adk_info is None:
@@ -180,7 +187,15 @@ class ArenaMatchLogger:
                     "modello": modello_usato,
                     "fallback_motivo": fb_motivo,
                 },
-                "api_tokens": {"input": in_tok, "output": out_tok, "total": tot_tok, "model": modello_usato},
+                "api_tokens": {
+                    "input": in_tok,
+                    "output": out_tok,
+                    "thoughts": th_tok,
+                    "total": tot_tok,
+                    "calls": n_calls,
+                    "model": modello_usato,
+                },
+                "usage_dichiarato_arena": usage_arena,
                 "decisione_inviata": decision,
                 "diagnostica": diag or {},
             }

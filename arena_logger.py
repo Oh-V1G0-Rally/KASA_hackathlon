@@ -25,6 +25,7 @@ class ArenaMatchLogger:
         self.our_cer_id: str | None = None
         self.match_dir: Path | None = None
         self.match_start: dict | None = None
+        self.match_end: dict | None = None
         self.acks_by_tick: dict[int, list[dict]] = {}
         self.closed_by_tick: dict[int, dict] = {}
         self.turns_summary: dict[int, dict] = {}
@@ -51,6 +52,7 @@ class ArenaMatchLogger:
         mid = msg.get("match_id")
         if typ == "match_start":
             self.match_start = msg
+            self.match_end = None
             self.our_cer_id = msg.get("cer_id")
             self.acks_by_tick.clear()
             self.closed_by_tick.clear()
@@ -103,7 +105,10 @@ class ArenaMatchLogger:
                             td = json.loads(tick_file.read_text(encoding="utf-8"))
                             td["ack"] = ack_obj
                             td["acks"] = self.acks_by_tick[t]
-                            tick_file.write_text(json.dumps(td, indent=2, ensure_ascii=False), encoding="utf-8")
+                            tick_file.write_text(
+                                json.dumps(td, ensure_ascii=False, separators=(",", ":")),
+                                encoding="utf-8",
+                            )
                         except Exception as e_t:  # noqa: BLE001
                             log.warning("Impossibile aggiornare ACK in %s: %r", tick_file.name, e_t)
                 self._scrivi_riepilogo()
@@ -118,6 +123,7 @@ class ArenaMatchLogger:
                     self.turns_summary[t]["tick_closed"] = self.closed_by_tick[t]
                 self._scrivi_riepilogo()
             elif typ == "match_end":
+                self.match_end = msg
                 self._scrivi_riepilogo(ended=True)
         except Exception as e:  # noqa: BLE001
             log.warning("Errore salvataggio evento %s: %r", typ, e)
@@ -246,35 +252,107 @@ class ArenaMatchLogger:
             )
 
             tick_file = mdir / "turni" / f"tick_{tick:02d}.json"
-            tick_file.write_text(json.dumps(turn_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+            # JSON compatto su tick_XX.json per mantenere I/O < 15ms anche con 600+ membri!
+            tick_file.write_text(json.dumps(turn_payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
-            # Salva snapshot sintetico di tutte le CER del mercato per confronto tick-by-tick
+            # Salva snapshot sintetico di tutte le CER del mercato (non_impresa + impresa!) per confronto tick-by-tick
             mkt_cers = (obs.get("market") or {}).get("cers") or []
             snap_cers = []
             for mc in mkt_cers:
                 if not isinstance(mc, dict):
                     continue
+                list_mc = mc.get("listino") if isinstance(mc.get("listino"), dict) else {}
+                ni_mc = list_mc.get("non_impresa") if isinstance(list_mc.get("non_impresa"), dict) else {}
+                im_mc = list_mc.get("impresa") if isinstance(list_mc.get("impresa"), dict) else {}
                 snap_cers.append({
                     "id": mc.get("id") or mc.get("cer_id") or "?",
                     "members": int(mc.get("members", mc.get("members_approx", 0)) or 0),
                     "fiducia": round(float(mc.get("fiducia", 0.0) or 0.0), 3),
                     "reputazione_sociale": round(float(mc.get("reputazione_sociale", 0.0) or 0.0), 3),
                     "perm": mc.get("permanenza") or {},
-                    "ni_imm": ((mc.get("listino") or {}).get("non_impresa") or {}).get("immissione", [0] * 6),
-                    "ni_pre": ((mc.get("listino") or {}).get("non_impresa") or {}).get("prelievo", [0] * 6),
+                    "ni_imm": ni_mc.get("immissione", [0] * 6),
+                    "ni_pre": ni_mc.get("prelievo", [0] * 6),
+                    "imp_imm": im_mc.get("immissione", [0] * 6),
+                    "imp_pre": im_mc.get("prelievo", [0] * 6),
                 })
             self.market_by_tick[tick] = snap_cers
 
             ytd = cer.get("year_to_date") or {}
             last_t = cer.get("last_tick") or {}
+            members_list = cer.get("members") if isinstance(cer.get("members"), list) else []
+            n_imp = 0
+            n_prod = 0
+            tot_kwp = 0.0
+            for m in members_list:
+                if not isinstance(m, dict):
+                    continue
+                if str(m.get("category") or "").strip().lower() == "impresa":
+                    n_imp += 1
+                if str(m.get("type") or "").strip().lower() == "produttore_immissione_totale":
+                    n_prod += 1
+                try:
+                    tot_kwp += float(m.get("kwp") or 0.0)
+                except (TypeError, ValueError):
+                    pass
+
             entrati_raw = last_t.get("entrati")
             n_entrati = len(entrati_raw) if isinstance(entrati_raw, list) else int(entrati_raw or 0)
             usc = last_t.get("usciti")
             n_usciti = len(usc) if isinstance(usc, list) else int(usc or 0)
+            u_off = 0
+            if isinstance(usc, list):
+                for u_item in usc:
+                    if isinstance(u_item, dict):
+                        mot = str(u_item.get("motivo") or "").strip().lower()
+                        if "offerta" in mot or "miglior" in mot or "poach" in mot:
+                            u_off += 1
+
+            # Esiti reali offerte & campagne del turno precedente
+            lt_offs = last_t.get("offerte") if isinstance(last_t.get("offerte"), list) else []
+            lt_off_tot = len(lt_offs)
+            lt_off_acc = sum(
+                1 for o in lt_offs if isinstance(o, dict) and str(o.get("esito") or "").strip().lower() == "accettata"
+            )
+            lt_cmps = last_t.get("campagne") if isinstance(last_t.get("campagne"), list) else []
+            lt_cmp_req = 0
+            lt_cmp_eff = 0
+            lt_cmp_rid = 0
+            for cm in lt_cmps:
+                if isinstance(cm, dict):
+                    req_c = int(cm.get("chiesti", cm.get("contatti", 0)) or 0)
+                    eff_c = int(cm.get("contatti_effettivi", req_c) or 0)
+                    lt_cmp_req += req_c
+                    lt_cmp_eff += eff_c
+                    if cm.get("ridotta") or (req_c > 0 and eff_c < req_c):
+                        lt_cmp_rid += 1
+
+            # Movimenti cassa del turno precedente (EUR)
+            mov_raw = last_t.get("movimenti_cents") if isinstance(last_t.get("movimenti_cents"), dict) else {}
+            mov_eur: dict[str, float] = {}
+            for mk, mv in mov_raw.items():
+                try:
+                    mov_eur[str(mk)] = round(float(mv) / 100.0, 2)
+                except (TypeError, ValueError):
+                    pass
+
+            # Metriche opzionali da diag (agente_matematico / agente_logico)
+            d_map = diag if isinstance(diag, dict) else {}
+            ib = d_map.get("imp_budget") if isinstance(d_map.get("imp_budget"), dict) else {}
+            ld = d_map.get("listino_diag") if isinstance(d_map.get("listino_diag"), dict) else {}
+            prof_d = d_map.get("profilo") if isinstance(d_map.get("profilo"), dict) else {}
 
             cond = float(ytd.get("energia_condivisa_kwh") or 0.0)
             imm = float(ytd.get("energia_immessa_kwh") or 0.0)
             sh_pct = round((cond / imm) * 100.0, 1) if imm > 1.0 else 0.0
+            pag_imp_ytd = round(float(ytd.get("pagato_imprese") or 0.0), 2)
+            cap_imp_safe = round(float(ib.get("cap_imp_safe_anno") or 0.0), 1)
+            rho_proj_pct = round(float(ib.get("rho_anno") or 0.0) * 100.0, 1) if ib else 0.0
+            min_pi_f = ld.get("min_profitto_fascia_eur")
+            tariffa_d = d_map.get("tariffa")
+            fc_sol_d = d_map.get("fc_sol_ratio", prof_d.get("fc_sol_ratio"))
+            sample_mult_d = d_map.get("sample_mult", prof_d.get("sample_mult", 1.0))
+            wh_conv = int(d_map.get("righe_convertite_wh", prof_d.get("righe_convertite_wh", 0)) or 0)
+            row_disc = int(d_map.get("righe_scartate", prof_d.get("righe_scartate", 0)) or 0)
 
             our_snap = next((x for x in snap_cers if x["id"] == self.our_cer_id), None)
 
@@ -282,14 +360,32 @@ class ArenaMatchLogger:
                 "tick": tick,
                 "cassa_eur": round((cer.get("cash_cents") or 0) / 100.0, 2),
                 "debito_eur": round((cer.get("debt_cents") or 0) / 100.0, 2),
-                "membri": len(cer.get("members") or []),
+                "membri": len(members_list),
+                "n_impresa": n_imp,
+                "n_produttori": n_prod,
+                "tot_kwp": round(tot_kwp, 1),
                 "entrati": n_entrati,
                 "usciti": n_usciti,
+                "usciti_offerta": u_off,
                 "share_pct": sh_pct,
+                "rho_proj_pct": rho_proj_pct,
                 "fiducia": our_snap["fiducia"] if our_snap else 0.0,
                 "inc_ytd_eur": round(float(ytd.get("incentivo_maturato") or 0.0), 2),
                 "soc_ytd_eur": round(float(ytd.get("sociale") or 0.0), 2),
-                "pagato_imprese_eur": round(float(ytd.get("pagato_imprese") or 0.0), 2),
+                "pagato_imprese_eur": pag_imp_ytd,
+                "cap_imp_safe_eur": cap_imp_safe,
+                "min_pi_fascia_eur": round(float(min_pi_f), 2) if min_pi_f is not None else None,
+                "tariffa": round(float(tariffa_d), 4) if tariffa_d is not None else None,
+                "fc_sol_ratio": round(float(fc_sol_d), 2) if fc_sol_d is not None else None,
+                "sample_mult": round(float(sample_mult_d), 2) if sample_mult_d is not None else 1.0,
+                "wh_convertite": wh_conv,
+                "righe_scartate": row_disc,
+                "lt_off_acc": lt_off_acc,
+                "lt_off_tot": lt_off_tot,
+                "lt_cmp_eff": lt_cmp_eff,
+                "lt_cmp_req": lt_cmp_req,
+                "lt_cmp_ridotte": lt_cmp_rid,
+                "movimenti_eur": mov_eur,
                 "perm_ni": (decision.get("permanenza") or {}).get("non_impresa_eur_mese", 0.0),
                 "perm_imp": (decision.get("permanenza") or {}).get("impresa_eur_mese", 0.0),
                 "n_offerte": len(decision.get("offerte") or []),
@@ -361,6 +457,7 @@ class ArenaMatchLogger:
             "total_llm_tokens": {"input": self.total_in_tokens, "output": self.total_out_tokens, "total": self.total_all_tokens},
             "tempi_manche_ms": tempi_agg,
             "match_start": self.match_start,
+            "match_end": self.match_end,
             "turns": turns_list,
             "persone_libere_by_tick": {str(k): self.free_by_tick[k] for k in sorted(self.free_by_tick)},
             "market_by_tick": {str(k): self.market_by_tick[k] for k in sorted(self.market_by_tick)},
@@ -416,6 +513,37 @@ class ArenaMatchLogger:
             if ack.get("errors"):
                 lines.append(f"     -> ERRORI ACK: {'; '.join(str(x) for x in ack['errors'])}")
 
+        # Nuova sezione: diagnostica 55%, portafoglio, conversioni offerte/campagne, dati sporchi e cassa turno
+        if turns_list:
+            lines.append("")
+            lines.append("=== DIAGNOSTICA 55%, PORTAFOGLIO, OFFERTE/CAMPAGNE, DATI & CASSA ===")
+            lines.append(
+                f"{'Tick':>4} {'Imp(Prd)':>9} {'kWp':>6} {'Sh->rhoP':>11} {'PagImp/Cap':>15} {'minPiF':>7} "
+                f"{'OffAcc':>7} {'CmpEff':>8} {'uOff':>4} {'Tar':>6} {'fcS':>4} {'sM':>4} {'WH/Err':>7}  Movimenti(€)"
+            )
+            lines.append("-" * 144)
+            for r in turns_list:
+                imp_str = f"{r.get('n_impresa', 0)}({r.get('n_produttori', 0)})"
+                rho_s = f"{r.get('share_pct', 0.0):.0f}%->{r.get('rho_proj_pct', 0.0):.0f}%" if r.get("rho_proj_pct") else f"{r.get('share_pct', 0.0):.1f}%"
+                cap_i = float(r.get("cap_imp_safe_eur") or 0.0)
+                pag_i = float(r.get("pagato_imprese_eur") or 0.0)
+                cap_str = f"{pag_i:.0f}/{cap_i:.0f}" if cap_i > 0 else f"{pag_i:.0f}/-"
+                mpf = r.get("min_pi_fascia_eur")
+                mpf_str = f"{mpf:+.0f}€" if mpf is not None else "-"
+                off_s = f"{r.get('lt_off_acc', 0)}/{r.get('lt_off_tot', 0)}"
+                cmp_s = f"{r.get('lt_cmp_eff', 0)}/{r.get('lt_cmp_req', 0)}" + ("!" if r.get("lt_cmp_ridotte") else "")
+                tar_s = f"{r['tariffa']:.3f}" if r.get("tariffa") is not None else "-"
+                fcs_s = f"{r['fc_sol_ratio']:.2f}" if r.get("fc_sol_ratio") is not None else "-"
+                sm_s = f"{r.get('sample_mult', 1.0):.1f}x"
+                wh_s = f"{r.get('wh_convertite', 0)}/{r.get('righe_scartate', 0)}"
+                mov = r.get("movimenti_eur") or {}
+                mov_parts = [f"{k[:4]}={v:+.0f}" for k, v in mov.items() if abs(v) >= 0.5]
+                mov_s = " ".join(mov_parts[:6]) if mov_parts else "-"
+                lines.append(
+                    f"{r['tick']:>4} {imp_str:>9} {r.get('tot_kwp', 0.0):>6.0f} {rho_s:>11} {cap_str:>15} {mpf_str:>7} "
+                    f"{off_s:>7} {cmp_s:>8} {r.get('usciti_offerta', 0):>4} {tar_s:>6} {fcs_s:>4} {sm_s:>4} {wh_s:>7}  {mov_s}"
+                )
+
         # Sezione dedicata alle persone libere per round
         if self.free_by_tick:
             lines.append("")
@@ -453,11 +581,20 @@ class ArenaMatchLogger:
                 for c in self.market_by_tick[last_t]:
                     tag = " <-- NOI" if c["id"] == self.our_cer_id else ""
                     p = c.get("perm") or {}
+                    imp_i = c.get("imp_imm", [0] * 6)
+                    imp_p = c.get("imp_pre", [0] * 6)
                     lines.append(
                         f"  {c['id']:<7} memb={c['members']:>3} | fid={c['fiducia']:.2f} | rep_soc={c['reputazione_sociale']:.2f} | "
                         f"perm=({p.get('non_impresa_eur_mese', 0)},{p.get('impresa_eur_mese', 0)}) | "
-                        f"imm={c['ni_imm'][2:6]} | pre={c['ni_pre'][2:5]}{tag}"
+                        f"NI_imm={c['ni_imm'][2:6]} NI_pre={c['ni_pre'][2:5]} | "
+                        f"IMP_imm={imp_i[2:6]} IMP_pre={imp_p[2:5]}{tag}"
                     )
+
+        # Sezione risultato finale ufficiale ricevuto dall'evento match_end
+        if self.match_end:
+            lines.append("")
+            lines.append("=== RISULTATO FINALE UFFICIALE (match_end) ===")
+            lines.append(json.dumps(self.match_end, indent=2, ensure_ascii=False))
 
         raw_entries = [r for r in turns_list if r.get("risposta_raw_gemini")]
         if raw_entries:

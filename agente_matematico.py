@@ -1615,7 +1615,18 @@ def decide(obs: dict) -> dict:
         MATCH_LOGGER.log_turn(
             obs=obs,
             decision=decisione,
-            diag={"imp_budget": imp_budget, "listino_diag": diag_list, "acq_diag": diag_acq},
+            diag={
+                "imp_budget": imp_budget,
+                "listino_diag": diag_list,
+                "acq_diag": diag_acq,
+                "tariffa": round(tariffa, 4),
+                "eps": round(eps_eff, 4),
+                "fc_sol_ratio": round(al.safe_float(profilo.get("fc_sol_ratio"), 1.0), 3),
+                "sample_mult": round(al.safe_float(profilo.get("sample_mult"), 1.0), 2),
+                "righe_convertite_wh": al.safe_int(profilo.get("righe_convertite_wh"), 0),
+                "righe_scartate": al.safe_int(profilo.get("righe_scartate"), 0),
+                "righe_valide": al.safe_int(profilo.get("righe_valide"), 0),
+            },
             tempi_ms={"motore_logico_ms": tot_ms, "modello_gemini_ms": 0.0, "totale_turno_ms": tot_ms},
         )
     return decisione

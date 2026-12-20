@@ -1,0 +1,97 @@
+=== RIEPILOGO MANCHE m261220-7a0c56 (agente_matematico | cer_02) ===
+Stato: CONCLUSA
+Esito API Gemini: Stratega [API_OK=0 | ModFB=0 | FallbackLogico=0] | Analista [API_OK=0 | ModFB=0 | Fallback=0]
+Token API totali: input=0 | output=0 | totale=0
+Tempi modello Gemini: totale=0.0ms | media=0.0ms | max=0.0ms
+Tempi totali decide(): totale=1597.6ms | media=106.5ms | max=156.9ms
+
+Tick   Cassa€  Memb  In/Out Lib/Tot   Sh%  Fid   IncYTD      Perm Off Cmp   Soc€   API AnAPI  InTk  Out Mod(ms) Tot(ms)  Ack Focus      
+------------------------------------------------------------------------------------------------------------------------------------------------
+   0   2500.0    60   +0/-0   24/24  0.0% 0.49      0.0 1.00/0.60   9   3    0.0   LOG     -     0    0       0       7   OK logico     
+   1   2556.5    63   +3/-0   18/18 74.3% 0.54    811.8 1.00/0.60   3   3   67.0   LOG     -     0    0       0      44   OK logico     
+   2   2768.5    63   +0/-0   42/42 81.0% 0.54   1894.9 1.00/0.60  16   3  183.5   LOG     -     0    0       0      47   OK logico     
+   3   3236.2    76  +13/-0  52/355 66.1% 0.56   4218.5 1.00/0.60  15   2  204.0   LOG     -     0    0       0      62   OK logico     
+   4   2822.3   108  +32/-0  48/325 46.8% 0.57   9006.0 1.00/0.60  13   3  102.7   LOG     -     0    0       0      86   OK logico     
+   5   8031.2   121 +25/-12  40/285 38.4% 0.57  20432.6 1.00/0.60  16   2 1194.3   LOG     -     0    0       0      94   OK logico     
+   6   7160.1   143  +22/-0  25/273 36.8% 0.66  32159.3 1.00/0.60  16   3  860.2   LOG     -     0    0       0     106   OK logico     
+   7  11251.1   155  +13/-1  36/318 39.1% 0.65  45997.2 1.00/0.60  16   3 1959.4   LOG     -     0    0       0     115   OK logico     
+   8  16579.9   174  +19/-0  40/317 37.8% 0.65  65415.3 1.00/0.60  16   3 2369.7   LOG     -     0    0       0     137   OK logico     
+   9  24135.8   186  +12/-0  41/315 38.4% 0.69  79752.5 1.00/0.60  16   3 2633.7   LOG     -     0    0       0     138   OK logico     
+  10  27022.9   198  +13/-1  42/319 34.7% 0.71  96025.3 1.00/0.60  16   3 1899.6   LOG     -     0    0       0     148   OK logico     
+  11  31561.4   213  +15/-0  37/320 36.7% 0.69 109712.9 1.00/0.60  16   3 2828.2   LOG     -     0    0       0     152   OK logico     
+  12  30896.4   219 +19/-13  21/299 38.6% 0.72 122088.7 1.00/0.60   8   0 11666.2   LOG     -     0    0       0     152   OK logico     
+  13  24532.1   222 +14/-11  37/308 39.3% 0.72 126619.7 1.00/0.60  18   0 11027.5   LOG     -     0    0       0     157   OK logico     
+  14  16397.4   217 +21/-26  37/322 39.8% 0.74 129077.3 1.00/0.60  18   0 10215.6   LOG     -     0    0       0     151   OK logico     
+
+=== DIAGNOSTICA 55%, PORTAFOGLIO, OFFERTE/CAMPAGNE, DATI & CASSA ===
+Tick  Imp(Prd)    kWp    Sh->rhoP      PagImp/Cap  minPiF  OffAcc   CmpEff uOff    Tar  fcS   sM  WH/Err  Movimenti(€)
+------------------------------------------------------------------------------------------------------------------------------------------------
+   0     13(4)    483     0%->48%         0/10941     +0€     0/0      0/0    0  0.183 1.00 1.0x     0/0  -
+   1     15(4)    562    74%->64%         0/20155     +0€     3/9   2/135!    0  0.185 1.00 1.0x 608/226  capi=+2500 camp=-4 quot=+60
+   2     15(4)    562    81%->45%        91/11303     +0€     0/3   0/126!    0  0.178 2.65 1.0x 595/208  soci=-67 acco=+731 prem=-122 perm=-57 rata=-20 gest=-252
+   3     16(4)    617    66%->56%       338/12689     +0€    9/16  41/135!    0  0.178 0.97 1.0x 1255/241  soci=-184 camp=-70 quot=+260 acco=+1325 prem=-455 perm=-70
+   4     28(9)   2092    47%->25%      2975/19487     +0€   11/15   81/90!    0  0.170 2.20 1.0x 803/360  soci=-204 camp=-153 quot=+640 acco=+3769 prem=-3897 perm=-97
+   5     34(6)   1788    38%->43%      6005/31710     +0€   11/13  98/109!   10  0.175 0.78 1.0x 1492/407  soci=-103 camp=-176 quot=+500 rece=+1200 acco=+8526 prem=-4064
+   6     44(9)   2044    37%->44%      6005/45830     +0€   10/16   74/90!    0  0.180 1.01 1.0x 1742/526  soci=-1194 camp=-117 quot=+440
+   7     48(9)   2063    39%->47%     10181/51103     +0€   10/16  33/107!    0  0.183 1.24 1.0x 2604/556  soci=-860 camp=-80 quot=+260 acco=+11550 prem=-5942 perm=-137
+   8    62(13)   2852    38%->49%     16368/58026     +0€   13/16   43/95!    0  0.185 0.64 1.0x 1744/613  soci=-1959 camp=-113 quot=+380 acco=+14762 prem=-6883 perm=-149
+   9    67(15)   3055    38%->45%     23611/60124     +0€    7/16   35/95!    0  0.188 1.43 1.0x 2377/652  soci=-2370 camp=-82 quot=+240 acco=+18686 prem=-8098 perm=-159
+  10    71(18)   3325    35%->43%     29982/64800     +0€    7/16   35/90!    0  0.187 0.41 1.0x 1986/704  soci=-2634 camp=-83 quot=+260 acco=+13313 prem=-7237 perm=-170
+  11    79(20)   3442    37%->43%     36492/69293     +0€    8/16   40/97!    0  0.188 1.34 1.0x 2709/779  soci=-1900 camp=-86 quot=+300 acco=+14403 prem=-7471 perm=-181
+  12    70(15)   1846    39%->41%     36492/65078     +0€    8/16   24/85!   10  0.190 0.38 1.0x 2651/773  soci=-2828 camp=-67 rece=+1850 quot=+380
+  13    62(16)   1938    39%->41%     41650/65364     +0€     3/8      0/0    7  0.188 1.34 1.0x 2895/815  soci=-11666 quot=+280 rece=+1350 acco=+11047 prem=-6632 perm=-199
+  14     60(4)    865    40%->40%     43426/62083     +0€   14/18      0/0   17  0.189 0.39 1.0x 2114/792  soci=-11028 rece=+2000 quot=+420 acco=+4037 prem=-2796 perm=-195
+
+=== PERSONE LIBERE PER ROUND (cer_attuale == None) ===
+Tick  Liberi  OffLib     kWp  ConsMWh  Tipi
+------------------------------------------------------------------------------------------------
+   0   24/24       9    79.5    214.0  {'pmi_consumatrice': 4, 'famiglia_consumatrice': 17, 'pmi_prosumer': 2, 'famiglia_prosumer': 1}
+   1   18/18       3     0.0     81.5  {'famiglia_consumatrice': 16, 'pmi_consumatrice': 2}
+   2   42/42      16    64.5    178.8  {'famiglia_consumatrice': 32, 'pmi_consumatrice': 3, 'famiglia_prosumer': 6, 'pmi_prosumer': 1}
+   3  52/355       9    92.0    366.5  {'famiglia_consumatrice': 44, 'pmi_consumatrice': 4, 'piccola_industria': 1, 'famiglia_prosumer': 1, 'produttore_immissione_totale': 2}
+   4  48/325       9   198.5    356.1  {'famiglia_consumatrice': 34, 'pmi_consumatrice': 5, 'famiglia_prosumer': 5, 'produttore_immissione_totale': 3, 'piccola_industria': 1}
+   5  40/285       9   129.5    201.4  {'famiglia_consumatrice': 26, 'famiglia_prosumer': 5, 'pmi_consumatrice': 5, 'produttore_immissione_totale': 3, 'pmi_prosumer': 1}
+   6  25/273       9    39.5     90.4  {'famiglia_consumatrice': 18, 'famiglia_prosumer': 5, 'produttore_immissione_totale': 1, 'pmi_consumatrice': 1}
+   7  36/318       9   404.5    217.9  {'famiglia_consumatrice': 20, 'famiglia_prosumer': 3, 'produttore_immissione_totale': 7, 'pmi_consumatrice': 3, 'pmi_prosumer': 3}
+   8  40/317       9   246.5    219.6  {'famiglia_consumatrice': 27, 'produttore_immissione_totale': 5, 'pmi_consumatrice': 3, 'famiglia_prosumer': 4, 'pmi_prosumer': 1}
+   9  41/315       9   199.0    164.7  {'famiglia_consumatrice': 28, 'produttore_immissione_totale': 3, 'pmi_consumatrice': 5, 'famiglia_prosumer': 5}
+  10  42/319       9   405.5    609.1  {'famiglia_consumatrice': 25, 'famiglia_prosumer': 5, 'pmi_consumatrice': 6, 'piccola_industria': 2, 'pmi_prosumer': 2, 'produttore_immissione_totale': 2}
+  11  37/320       9   130.0    171.5  {'famiglia_consumatrice': 26, 'famiglia_prosumer': 5, 'pmi_consumatrice': 3, 'produttore_immissione_totale': 1, 'pmi_prosumer': 2}
+  12  21/299       8     9.0     73.8  {'famiglia_consumatrice': 16, 'famiglia_prosumer': 2, 'pmi_consumatrice': 3}
+  13  37/308      18    19.0    753.9  {'famiglia_consumatrice': 27, 'pmi_consumatrice': 5, 'famiglia_prosumer': 3, 'piccola_industria': 2}
+  14  37/322      18    14.0    194.0  {'famiglia_consumatrice': 29, 'pmi_consumatrice': 6, 'famiglia_prosumer': 2}
+
+=== CONFRONTO TUTTE LE CER (MEMBRI PER TURNO, * = NOI) ===
+Tick |   cer_00 |   cer_01 |  cer_02* |   cer_03 |   cer_04 |   cer_05
+----------------------------------------------------------------------
+   0 |       60 |       60 |       60 |       60 |       60 |       60
+   1 |       60 |       60 |       65 |       60 |       60 |       60
+   2 |       60 |       60 |       65 |       60 |       60 |       60
+   3 |       60 |       60 |       75 |       60 |       60 |       60
+   4 |       65 |       60 |      110 |       60 |       50 |       50
+   5 |       85 |       65 |      120 |       60 |       45 |       45
+   6 |       80 |       65 |      145 |       60 |       40 |       45
+   7 |       75 |       65 |      155 |       60 |       40 |       45
+   8 |       75 |       65 |      175 |       60 |       40 |       45
+   9 |       75 |       65 |      185 |       60 |       40 |       45
+  10 |       75 |       65 |      200 |       65 |       40 |       45
+  11 |       80 |       70 |      215 |       65 |       45 |       45
+  12 |       75 |       65 |      220 |       85 |       45 |       45
+  13 |       75 |       65 |      220 |       85 |       45 |       40
+  14 |       80 |       60 |      215 |      110 |       45 |       40
+
+=== STATO FINALE TUTTE LE CER (Tick 14) ===
+  cer_00  memb= 80 | fid=0.62 | rep_soc=0.10 | perm=(0.4,0.4) | NI_imm=[0.0, 0.117, 0.117, 0.117] NI_pre=[0.0, 0.0, 0.0] | IMP_imm=[0.0, 0.117, 0.117, 0.117] IMP_pre=[0.0, 0.0, 0.0]
+  cer_01  memb= 60 | fid=0.55 | rep_soc=0.09 | perm=(0.4,0.4) | NI_imm=[0.0, 0.0, 0.117, 0.117] NI_pre=[0.0, 0.0, 0.0] | IMP_imm=[0.0, 0.0, 0.117, 0.117] IMP_pre=[0.0, 0.0, 0.0]
+  cer_02  memb=215 | fid=0.74 | rep_soc=0.79 | perm=(1.0,0.6) | NI_imm=[0.0666, 0.01, 0.0724, 0.1054] NI_pre=[0.0217, 0.048, 0.0078] | IMP_imm=[0.056, 0.0112, 0.056, 0.056] IMP_pre=[0.0195, 0.0432, 0.0039] <-- NOI
+  cer_03  memb=110 | fid=0.64 | rep_soc=0.08 | perm=(0.4,0.4) | NI_imm=[0.0, 0.117, 0.117, 0.117] NI_pre=[0.0, 0.0, 0.0] | IMP_imm=[0.0, 0.117, 0.117, 0.117] IMP_pre=[0.0, 0.0, 0.0]
+  cer_04  memb= 45 | fid=0.75 | rep_soc=0.09 | perm=(0.0,0.0) | NI_imm=[0.0, 0.0, 0.0, 0.0] NI_pre=[0.0, 0.0, 0.0] | IMP_imm=[0.0, 0.0, 0.0, 0.0] IMP_pre=[0.0, 0.0, 0.0]
+  cer_05  memb= 40 | fid=0.77 | rep_soc=0.10 | perm=(0.0,0.0) | NI_imm=[0.0, 0.0, 0.0, 0.0] NI_pre=[0.0, 0.0, 0.0] | IMP_imm=[0.0, 0.0, 0.0, 0.0] IMP_pre=[0.0, 0.0, 0.0]
+
+=== RISULTATO FINALE UFFICIALE (match_end) ===
+{
+  "type": "match_end",
+  "match_id": "m261220-7a0c56",
+  "message": "Manche conclusa. Il report e' disponibile dal portale.",
+  "msg_id": 1485
+}

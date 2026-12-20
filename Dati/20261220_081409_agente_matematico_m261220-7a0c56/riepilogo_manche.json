@@ -1,0 +1,5301 @@
+{
+  "agent": "agente_matematico",
+  "match_id": "m261220-7a0c56",
+  "our_cer_id": "cer_02",
+  "ended": true,
+  "api_stats": {
+    "stratega_api_ok": 0,
+    "stratega_fallback_model": 0,
+    "stratega_fallback_logico": 0,
+    "stratega_logico_puro": 15,
+    "analista_api_ok": 0,
+    "analista_fallback_model": 0,
+    "analista_fallback_logico": 0
+  },
+  "total_llm_tokens": {
+    "input": 0,
+    "output": 0,
+    "total": 0
+  },
+  "tempi_manche_ms": {
+    "totale_modello_ms": 0.0,
+    "media_modello_ms": 0.0,
+    "max_modello_ms": 0.0,
+    "totale_decide_ms": 1597.6,
+    "media_decide_ms": 106.5,
+    "max_decide_ms": 156.9
+  },
+  "match_start": {
+    "type": "match_start",
+    "match_id": "m261220-7a0c56",
+    "cer_id": "cer_02",
+    "n_ticks": 15,
+    "tick_days": 25,
+    "timeout_s": 60.0,
+    "calendar": [
+      {
+        "tick": 0,
+        "from": "2027-01-01",
+        "to": "2027-01-25"
+      },
+      {
+        "tick": 1,
+        "from": "2027-01-26",
+        "to": "2027-02-19"
+      },
+      {
+        "tick": 2,
+        "from": "2027-02-20",
+        "to": "2027-03-16"
+      },
+      {
+        "tick": 3,
+        "from": "2027-03-17",
+        "to": "2027-04-10"
+      },
+      {
+        "tick": 4,
+        "from": "2027-04-11",
+        "to": "2027-05-05"
+      },
+      {
+        "tick": 5,
+        "from": "2027-05-06",
+        "to": "2027-05-30"
+      },
+      {
+        "tick": 6,
+        "from": "2027-05-31",
+        "to": "2027-06-24"
+      },
+      {
+        "tick": 7,
+        "from": "2027-06-25",
+        "to": "2027-07-19"
+      },
+      {
+        "tick": 8,
+        "from": "2027-07-20",
+        "to": "2027-08-13"
+      },
+      {
+        "tick": 9,
+        "from": "2027-08-14",
+        "to": "2027-09-07"
+      },
+      {
+        "tick": 10,
+        "from": "2027-09-08",
+        "to": "2027-10-02"
+      },
+      {
+        "tick": 11,
+        "from": "2027-10-03",
+        "to": "2027-10-27"
+      },
+      {
+        "tick": 12,
+        "from": "2027-10-28",
+        "to": "2027-11-21"
+      },
+      {
+        "tick": 13,
+        "from": "2027-11-22",
+        "to": "2027-12-16"
+      },
+      {
+        "tick": 14,
+        "from": "2027-12-17",
+        "to": "2027-12-31"
+      }
+    ],
+    "kind": "sandbox",
+    "bande": [
+      "0-4",
+      "4-8",
+      "8-12",
+      "12-16",
+      "16-20",
+      "20-24"
+    ],
+    "tipi_candidato": [
+      "famiglia_consumatrice",
+      "famiglia_prosumer",
+      "pmi_consumatrice",
+      "pmi_prosumer",
+      "piccola_industria",
+      "produttore_immissione_totale"
+    ],
+    "limits": {
+      "listino_max_eur_kwh": 0.3,
+      "bonus_max_eur": 300.0,
+      "max_offerte": 30,
+      "max_contatti": 500,
+      "penale_recesso_eur": {
+        "non_impresa": 50.0,
+        "impresa": 150.0
+      },
+      "permanenza_minima_giorni": 60,
+      "puntata_min_eur": 1.0,
+      "puntata_max_eur": 6.0,
+      "permanenza_max_eur_mese": 20.0,
+      "fido_eur": 7500.0
+    },
+    "capitale_iniziale_eur": 2500.0,
+    "membri_iniziali": 60,
+    "max_decision_bytes": 524288,
+    "msg_id": 1454
+  },
+  "match_end": {
+    "type": "match_end",
+    "match_id": "m261220-7a0c56",
+    "message": "Manche conclusa. Il report e' disponibile dal portale.",
+    "msg_id": 1485
+  },
+  "turns": [
+    {
+      "tick": 0,
+      "cassa_eur": 2500.0,
+      "debito_eur": 0.0,
+      "membri": 60,
+      "n_impresa": 13,
+      "n_produttori": 4,
+      "tot_kwp": 483.0,
+      "entrati": 0,
+      "usciti": 0,
+      "usciti_offerta": 0,
+      "share_pct": 0.0,
+      "rho_proj_pct": 48.4,
+      "fiducia": 0.494,
+      "inc_ytd_eur": 0.0,
+      "soc_ytd_eur": 0.0,
+      "pagato_imprese_eur": 0.0,
+      "cap_imp_safe_eur": 10941.2,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.183,
+      "fc_sol_ratio": 1.0,
+      "sample_mult": 1.0,
+      "wh_convertite": 0,
+      "righe_scartate": 0,
+      "lt_off_acc": 0,
+      "lt_off_tot": 0,
+      "lt_cmp_eff": 0,
+      "lt_cmp_req": 0,
+      "lt_cmp_ridotte": 0,
+      "movimenti_eur": {},
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 9,
+      "n_campagne": 3,
+      "n_liberi": 24,
+      "tot_candidati": 24,
+      "liberi_con_offerta": 9,
+      "sociale_eur": 0.0,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 6.9,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 6.9,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 0,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:09.766"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 1,
+      "cassa_eur": 2556.5,
+      "debito_eur": 0.0,
+      "membri": 63,
+      "n_impresa": 15,
+      "n_produttori": 4,
+      "tot_kwp": 562.5,
+      "entrati": 3,
+      "usciti": 0,
+      "usciti_offerta": 0,
+      "share_pct": 74.3,
+      "rho_proj_pct": 63.8,
+      "fiducia": 0.537,
+      "inc_ytd_eur": 811.78,
+      "soc_ytd_eur": 0.0,
+      "pagato_imprese_eur": 0.0,
+      "cap_imp_safe_eur": 20154.7,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1851,
+      "fc_sol_ratio": 1.0,
+      "sample_mult": 1.0,
+      "wh_convertite": 608,
+      "righe_scartate": 226,
+      "lt_off_acc": 3,
+      "lt_off_tot": 9,
+      "lt_cmp_eff": 2,
+      "lt_cmp_req": 135,
+      "lt_cmp_ridotte": 3,
+      "movimenti_eur": {
+        "capitale": 2500.0,
+        "campagna": -3.5,
+        "quota_ingresso": 60.0
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 3,
+      "n_campagne": 3,
+      "n_liberi": 18,
+      "tot_candidati": 18,
+      "liberi_con_offerta": 3,
+      "sociale_eur": 66.97,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 44.0,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 44.0,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 1,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:12.469"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 2,
+      "cassa_eur": 2768.54,
+      "debito_eur": 0.0,
+      "membri": 63,
+      "n_impresa": 15,
+      "n_produttori": 4,
+      "tot_kwp": 562.5,
+      "entrati": 0,
+      "usciti": 0,
+      "usciti_offerta": 0,
+      "share_pct": 81.0,
+      "rho_proj_pct": 45.2,
+      "fiducia": 0.544,
+      "inc_ytd_eur": 1894.89,
+      "soc_ytd_eur": 66.97,
+      "pagato_imprese_eur": 90.95,
+      "cap_imp_safe_eur": 11303.0,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1785,
+      "fc_sol_ratio": 2.65,
+      "sample_mult": 1.0,
+      "wh_convertite": 595,
+      "righe_scartate": 208,
+      "lt_off_acc": 0,
+      "lt_off_tot": 3,
+      "lt_cmp_eff": 0,
+      "lt_cmp_req": 126,
+      "lt_cmp_ridotte": 3,
+      "movimenti_eur": {
+        "sociale": -66.97,
+        "acconto": 731.0,
+        "premio": -122.5,
+        "permanenza": -57.0,
+        "rata_bonus": -19.99,
+        "gestione": -252.5
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 16,
+      "n_campagne": 3,
+      "n_liberi": 42,
+      "tot_candidati": 42,
+      "liberi_con_offerta": 16,
+      "sociale_eur": 183.53,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 46.7,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 46.7,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 2,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:14.981"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 3,
+      "cassa_eur": 3236.25,
+      "debito_eur": 0.0,
+      "membri": 76,
+      "n_impresa": 16,
+      "n_produttori": 4,
+      "tot_kwp": 617.0,
+      "entrati": 13,
+      "usciti": 0,
+      "usciti_offerta": 0,
+      "share_pct": 66.1,
+      "rho_proj_pct": 56.3,
+      "fiducia": 0.555,
+      "inc_ytd_eur": 4218.51,
+      "soc_ytd_eur": 250.5,
+      "pagato_imprese_eur": 338.36,
+      "cap_imp_safe_eur": 12688.9,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1777,
+      "fc_sol_ratio": 0.97,
+      "sample_mult": 1.0,
+      "wh_convertite": 1255,
+      "righe_scartate": 241,
+      "lt_off_acc": 9,
+      "lt_off_tot": 16,
+      "lt_cmp_eff": 41,
+      "lt_cmp_req": 135,
+      "lt_cmp_ridotte": 3,
+      "movimenti_eur": {
+        "sociale": -183.53,
+        "campagna": -70.0,
+        "quota_ingresso": 260.0,
+        "acconto": 1325.1,
+        "premio": -454.97,
+        "permanenza": -69.6,
+        "rata_bonus": -75.96,
+        "gestione": -263.33
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 15,
+      "n_campagne": 2,
+      "n_liberi": 52,
+      "tot_candidati": 355,
+      "liberi_con_offerta": 9,
+      "sociale_eur": 204.04,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 62.0,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 62.0,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 3,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:17.781"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 4,
+      "cassa_eur": 2822.34,
+      "debito_eur": 0.0,
+      "membri": 108,
+      "n_impresa": 28,
+      "n_produttori": 9,
+      "tot_kwp": 2092.0,
+      "entrati": 32,
+      "usciti": 0,
+      "usciti_offerta": 0,
+      "share_pct": 46.8,
+      "rho_proj_pct": 25.2,
+      "fiducia": 0.566,
+      "inc_ytd_eur": 9005.95,
+      "soc_ytd_eur": 454.54,
+      "pagato_imprese_eur": 2975.32,
+      "cap_imp_safe_eur": 19486.7,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1696,
+      "fc_sol_ratio": 2.2,
+      "sample_mult": 1.0,
+      "wh_convertite": 803,
+      "righe_scartate": 360,
+      "lt_off_acc": 11,
+      "lt_off_tot": 15,
+      "lt_cmp_eff": 81,
+      "lt_cmp_req": 90,
+      "lt_cmp_ridotte": 1,
+      "movimenti_eur": {
+        "sociale": -204.04,
+        "campagna": -152.91,
+        "quota_ingresso": 640.0,
+        "acconto": 3769.27,
+        "premio": -3896.84,
+        "permanenza": -96.8,
+        "rata_bonus": -182.59,
+        "gestione": -290.0
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 13,
+      "n_campagne": 3,
+      "n_liberi": 48,
+      "tot_candidati": 325,
+      "liberi_con_offerta": 9,
+      "sociale_eur": 102.7,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 86.1,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 86.1,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 4,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:21.152"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 5,
+      "cassa_eur": 8031.23,
+      "debito_eur": 0.0,
+      "membri": 121,
+      "n_impresa": 34,
+      "n_produttori": 6,
+      "tot_kwp": 1788.5,
+      "entrati": 25,
+      "usciti": 12,
+      "usciti_offerta": 10,
+      "share_pct": 38.4,
+      "rho_proj_pct": 43.0,
+      "fiducia": 0.573,
+      "inc_ytd_eur": 20432.56,
+      "soc_ytd_eur": 557.24,
+      "pagato_imprese_eur": 6005.33,
+      "cap_imp_safe_eur": 31709.5,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1754,
+      "fc_sol_ratio": 0.78,
+      "sample_mult": 1.0,
+      "wh_convertite": 1492,
+      "righe_scartate": 407,
+      "lt_off_acc": 11,
+      "lt_off_tot": 13,
+      "lt_cmp_eff": 98,
+      "lt_cmp_req": 109,
+      "lt_cmp_ridotte": 1,
+      "movimenti_eur": {
+        "sociale": -102.7,
+        "campagna": -176.23,
+        "quota_ingresso": 500.0,
+        "recesso": 1200.0,
+        "acconto": 8525.5,
+        "premio": -4064.22,
+        "permanenza": -107.4,
+        "rata_bonus": -265.23,
+        "gestione": -300.83
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 16,
+      "n_campagne": 2,
+      "n_liberi": 40,
+      "tot_candidati": 285,
+      "liberi_con_offerta": 9,
+      "sociale_eur": 1194.28,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 94.1,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 94.1,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 5,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:24.967"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 6,
+      "cassa_eur": 7160.06,
+      "debito_eur": 0.0,
+      "membri": 143,
+      "n_impresa": 44,
+      "n_produttori": 9,
+      "tot_kwp": 2043.5,
+      "entrati": 22,
+      "usciti": 0,
+      "usciti_offerta": 0,
+      "share_pct": 36.8,
+      "rho_proj_pct": 44.1,
+      "fiducia": 0.66,
+      "inc_ytd_eur": 32159.26,
+      "soc_ytd_eur": 1751.52,
+      "pagato_imprese_eur": 6005.33,
+      "cap_imp_safe_eur": 45830.4,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1801,
+      "fc_sol_ratio": 1.01,
+      "sample_mult": 1.0,
+      "wh_convertite": 1742,
+      "righe_scartate": 526,
+      "lt_off_acc": 10,
+      "lt_off_tot": 16,
+      "lt_cmp_eff": 74,
+      "lt_cmp_req": 90,
+      "lt_cmp_ridotte": 1,
+      "movimenti_eur": {
+        "sociale": -1194.28,
+        "campagna": -116.89,
+        "quota_ingresso": 440.0
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 16,
+      "n_campagne": 3,
+      "n_liberi": 25,
+      "tot_candidati": 273,
+      "liberi_con_offerta": 9,
+      "sociale_eur": 860.21,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 106.4,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 106.4,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 6,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:28.524"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 7,
+      "cassa_eur": 11251.15,
+      "debito_eur": 0.0,
+      "membri": 155,
+      "n_impresa": 48,
+      "n_produttori": 9,
+      "tot_kwp": 2063.0,
+      "entrati": 13,
+      "usciti": 1,
+      "usciti_offerta": 0,
+      "share_pct": 39.1,
+      "rho_proj_pct": 47.4,
+      "fiducia": 0.652,
+      "inc_ytd_eur": 45997.2,
+      "soc_ytd_eur": 2611.73,
+      "pagato_imprese_eur": 10181.13,
+      "cap_imp_safe_eur": 51102.6,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1826,
+      "fc_sol_ratio": 1.24,
+      "sample_mult": 1.0,
+      "wh_convertite": 2604,
+      "righe_scartate": 556,
+      "lt_off_acc": 10,
+      "lt_off_tot": 16,
+      "lt_cmp_eff": 33,
+      "lt_cmp_req": 107,
+      "lt_cmp_ridotte": 3,
+      "movimenti_eur": {
+        "sociale": -860.21,
+        "campagna": -80.19,
+        "quota_ingresso": 260.0,
+        "acconto": 11549.77,
+        "premio": -5941.62,
+        "permanenza": -136.8,
+        "rata_bonus": -369.86,
+        "gestione": -330.0
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 16,
+      "n_campagne": 3,
+      "n_liberi": 36,
+      "tot_candidati": 318,
+      "liberi_con_offerta": 9,
+      "sociale_eur": 1959.43,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 115.2,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 115.2,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 7,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:32.385"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 8,
+      "cassa_eur": 16579.94,
+      "debito_eur": 0.0,
+      "membri": 174,
+      "n_impresa": 62,
+      "n_produttori": 13,
+      "tot_kwp": 2851.5,
+      "entrati": 19,
+      "usciti": 0,
+      "usciti_offerta": 0,
+      "share_pct": 37.8,
+      "rho_proj_pct": 49.3,
+      "fiducia": 0.65,
+      "inc_ytd_eur": 65415.29,
+      "soc_ytd_eur": 4571.16,
+      "pagato_imprese_eur": 16368.23,
+      "cap_imp_safe_eur": 58025.7,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1852,
+      "fc_sol_ratio": 0.64,
+      "sample_mult": 1.0,
+      "wh_convertite": 1744,
+      "righe_scartate": 613,
+      "lt_off_acc": 13,
+      "lt_off_tot": 16,
+      "lt_cmp_eff": 43,
+      "lt_cmp_req": 95,
+      "lt_cmp_ridotte": 3,
+      "movimenti_eur": {
+        "sociale": -1959.43,
+        "campagna": -112.85,
+        "quota_ingresso": 380.0,
+        "acconto": 14762.21,
+        "premio": -6883.08,
+        "permanenza": -149.2,
+        "rata_bonus": -363.86,
+        "gestione": -345.0
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 16,
+      "n_campagne": 3,
+      "n_liberi": 40,
+      "tot_candidati": 317,
+      "liberi_con_offerta": 9,
+      "sociale_eur": 2369.74,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 137.2,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 137.2,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 8,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:37.342"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 9,
+      "cassa_eur": 24135.8,
+      "debito_eur": 0.0,
+      "membri": 186,
+      "n_impresa": 67,
+      "n_produttori": 15,
+      "tot_kwp": 3055.0,
+      "entrati": 12,
+      "usciti": 0,
+      "usciti_offerta": 0,
+      "share_pct": 38.4,
+      "rho_proj_pct": 45.4,
+      "fiducia": 0.695,
+      "inc_ytd_eur": 79752.51,
+      "soc_ytd_eur": 6940.9,
+      "pagato_imprese_eur": 23611.27,
+      "cap_imp_safe_eur": 60124.5,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1883,
+      "fc_sol_ratio": 1.43,
+      "sample_mult": 1.0,
+      "wh_convertite": 2377,
+      "righe_scartate": 652,
+      "lt_off_acc": 7,
+      "lt_off_tot": 16,
+      "lt_cmp_eff": 35,
+      "lt_cmp_req": 95,
+      "lt_cmp_ridotte": 3,
+      "movimenti_eur": {
+        "sociale": -2369.74,
+        "campagna": -81.58,
+        "quota_ingresso": 240.0,
+        "acconto": 18686.04,
+        "premio": -8098.12,
+        "permanenza": -159.2,
+        "rata_bonus": -306.54,
+        "gestione": -355.0
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 16,
+      "n_campagne": 3,
+      "n_liberi": 41,
+      "tot_candidati": 315,
+      "liberi_con_offerta": 9,
+      "sociale_eur": 2633.71,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 138.4,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 138.4,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 9,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:42.006"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 10,
+      "cassa_eur": 27022.93,
+      "debito_eur": 0.0,
+      "membri": 198,
+      "n_impresa": 71,
+      "n_produttori": 18,
+      "tot_kwp": 3325.0,
+      "entrati": 13,
+      "usciti": 1,
+      "usciti_offerta": 0,
+      "share_pct": 34.7,
+      "rho_proj_pct": 42.9,
+      "fiducia": 0.714,
+      "inc_ytd_eur": 96025.26,
+      "soc_ytd_eur": 9574.61,
+      "pagato_imprese_eur": 29982.12,
+      "cap_imp_safe_eur": 64800.1,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1873,
+      "fc_sol_ratio": 0.41,
+      "sample_mult": 1.0,
+      "wh_convertite": 1986,
+      "righe_scartate": 704,
+      "lt_off_acc": 7,
+      "lt_off_tot": 16,
+      "lt_cmp_eff": 35,
+      "lt_cmp_req": 90,
+      "lt_cmp_ridotte": 2,
+      "movimenti_eur": {
+        "sociale": -2633.71,
+        "campagna": -82.62,
+        "quota_ingresso": 260.0,
+        "acconto": 13313.45,
+        "premio": -7236.71,
+        "permanenza": -170.2,
+        "rata_bonus": -197.25,
+        "gestione": -365.83
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 16,
+      "n_campagne": 3,
+      "n_liberi": 42,
+      "tot_candidati": 319,
+      "liberi_con_offerta": 9,
+      "sociale_eur": 1899.56,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 147.9,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 147.9,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 10,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:46.843"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 11,
+      "cassa_eur": 31561.39,
+      "debito_eur": 0.0,
+      "membri": 213,
+      "n_impresa": 79,
+      "n_produttori": 20,
+      "tot_kwp": 3442.0,
+      "entrati": 15,
+      "usciti": 0,
+      "usciti_offerta": 0,
+      "share_pct": 36.7,
+      "rho_proj_pct": 42.9,
+      "fiducia": 0.692,
+      "inc_ytd_eur": 109712.89,
+      "soc_ytd_eur": 11474.17,
+      "pagato_imprese_eur": 36491.9,
+      "cap_imp_safe_eur": 69292.8,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1884,
+      "fc_sol_ratio": 1.34,
+      "sample_mult": 1.0,
+      "wh_convertite": 2709,
+      "righe_scartate": 779,
+      "lt_off_acc": 8,
+      "lt_off_tot": 16,
+      "lt_cmp_eff": 40,
+      "lt_cmp_req": 97,
+      "lt_cmp_ridotte": 3,
+      "movimenti_eur": {
+        "sociale": -1899.56,
+        "campagna": -85.92,
+        "quota_ingresso": 300.0,
+        "acconto": 14402.69,
+        "premio": -7470.59,
+        "permanenza": -181.4,
+        "rata_bonus": -149.26,
+        "gestione": -377.5
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 16,
+      "n_campagne": 3,
+      "n_liberi": 37,
+      "tot_candidati": 320,
+      "liberi_con_offerta": 9,
+      "sociale_eur": 2828.24,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 152.5,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 152.5,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 11,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:52.155"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 12,
+      "cassa_eur": 30896.36,
+      "debito_eur": 0.0,
+      "membri": 219,
+      "n_impresa": 70,
+      "n_produttori": 15,
+      "tot_kwp": 1845.5,
+      "entrati": 19,
+      "usciti": 13,
+      "usciti_offerta": 10,
+      "share_pct": 38.6,
+      "rho_proj_pct": 41.3,
+      "fiducia": 0.723,
+      "inc_ytd_eur": 122088.66,
+      "soc_ytd_eur": 14302.41,
+      "pagato_imprese_eur": 36491.9,
+      "cap_imp_safe_eur": 65078.1,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1895,
+      "fc_sol_ratio": 0.38,
+      "sample_mult": 1.0,
+      "wh_convertite": 2651,
+      "righe_scartate": 773,
+      "lt_off_acc": 8,
+      "lt_off_tot": 16,
+      "lt_cmp_eff": 24,
+      "lt_cmp_req": 85,
+      "lt_cmp_ridotte": 2,
+      "movimenti_eur": {
+        "sociale": -2828.24,
+        "campagna": -66.79,
+        "recesso": 1850.0,
+        "quota_ingresso": 380.0
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 8,
+      "n_campagne": 0,
+      "n_liberi": 21,
+      "tot_candidati": 299,
+      "liberi_con_offerta": 8,
+      "sociale_eur": 11666.24,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 152.4,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 152.4,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 12,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:14:56.908"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 13,
+      "cassa_eur": 24532.11,
+      "debito_eur": 0.0,
+      "membri": 222,
+      "n_impresa": 62,
+      "n_produttori": 16,
+      "tot_kwp": 1938.0,
+      "entrati": 14,
+      "usciti": 11,
+      "usciti_offerta": 7,
+      "share_pct": 39.3,
+      "rho_proj_pct": 41.1,
+      "fiducia": 0.72,
+      "inc_ytd_eur": 126619.69,
+      "soc_ytd_eur": 25968.65,
+      "pagato_imprese_eur": 41649.5,
+      "cap_imp_safe_eur": 65364.0,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1882,
+      "fc_sol_ratio": 1.34,
+      "sample_mult": 1.0,
+      "wh_convertite": 2895,
+      "righe_scartate": 815,
+      "lt_off_acc": 3,
+      "lt_off_tot": 8,
+      "lt_cmp_eff": 0,
+      "lt_cmp_req": 0,
+      "lt_cmp_ridotte": 0,
+      "movimenti_eur": {
+        "sociale": -11666.24,
+        "quota_ingresso": 280.0,
+        "recesso": 1350.0,
+        "acconto": 11047.3,
+        "premio": -6631.92,
+        "permanenza": -198.8,
+        "rata_bonus": -157.92,
+        "gestione": -386.67
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 18,
+      "n_campagne": 0,
+      "n_liberi": 37,
+      "tot_candidati": 308,
+      "liberi_con_offerta": 18,
+      "sociale_eur": 11027.54,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 156.9,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 156.9,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 13,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:15:02.193"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    },
+    {
+      "tick": 14,
+      "cassa_eur": 16397.4,
+      "debito_eur": 0.0,
+      "membri": 217,
+      "n_impresa": 60,
+      "n_produttori": 4,
+      "tot_kwp": 865.0,
+      "entrati": 21,
+      "usciti": 26,
+      "usciti_offerta": 17,
+      "share_pct": 39.8,
+      "rho_proj_pct": 40.0,
+      "fiducia": 0.739,
+      "inc_ytd_eur": 129077.34,
+      "soc_ytd_eur": 36996.19,
+      "pagato_imprese_eur": 43425.94,
+      "cap_imp_safe_eur": 62083.0,
+      "min_pi_fascia_eur": 0.0,
+      "tariffa": 0.1891,
+      "fc_sol_ratio": 0.39,
+      "sample_mult": 1.0,
+      "wh_convertite": 2114,
+      "righe_scartate": 792,
+      "lt_off_acc": 14,
+      "lt_off_tot": 18,
+      "lt_cmp_eff": 0,
+      "lt_cmp_req": 0,
+      "lt_cmp_ridotte": 0,
+      "movimenti_eur": {
+        "sociale": -11027.54,
+        "recesso": 2000.0,
+        "quota_ingresso": 420.0,
+        "acconto": 4037.27,
+        "premio": -2796.34,
+        "permanenza": -195.0,
+        "rata_bonus": -190.6,
+        "gestione": -382.5
+      },
+      "perm_ni": 1.0,
+      "perm_imp": 0.6,
+      "n_offerte": 18,
+      "n_campagne": 0,
+      "n_liberi": 37,
+      "tot_candidati": 322,
+      "liberi_con_offerta": 18,
+      "sociale_eur": 10215.6,
+      "modello": "",
+      "esito_api": "LOGICO",
+      "analista_esito_api": "-",
+      "fallback_motivo": "",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "total_tokens": 0,
+      "tempo_logico_ms": 150.9,
+      "tempo_analista_ms": 0.0,
+      "tempo_stratega_ms": 0.0,
+      "tempo_modello_ms": 0.0,
+      "tempo_totale_ms": 150.9,
+      "valutazione_analista": "",
+      "minaccia_analista": "",
+      "focus": "logico",
+      "nota": "",
+      "risposta_raw_gemini": "",
+      "ack": {
+        "tick": 14,
+        "accepted": true,
+        "late": false,
+        "errors": [],
+        "ts_locale": "2026-12-20T08:15:07.037"
+      },
+      "tick_closed": {
+        "accepted": true,
+        "status": "active",
+        "missed_ticks": 0
+      }
+    }
+  ],
+  "persone_libere_by_tick": {
+    "0": {
+      "tot_candidati": 24,
+      "n_liberi": 24,
+      "liberi_con_offerta": 9,
+      "liberi_kwp": 79.5,
+      "liberi_cons_mwh": 214.0,
+      "per_tipo": {
+        "pmi_consumatrice": 4,
+        "famiglia_consumatrice": 17,
+        "pmi_prosumer": 2,
+        "famiglia_prosumer": 1
+      }
+    },
+    "1": {
+      "tot_candidati": 18,
+      "n_liberi": 18,
+      "liberi_con_offerta": 3,
+      "liberi_kwp": 0.0,
+      "liberi_cons_mwh": 81.5,
+      "per_tipo": {
+        "famiglia_consumatrice": 16,
+        "pmi_consumatrice": 2
+      }
+    },
+    "2": {
+      "tot_candidati": 42,
+      "n_liberi": 42,
+      "liberi_con_offerta": 16,
+      "liberi_kwp": 64.5,
+      "liberi_cons_mwh": 178.8,
+      "per_tipo": {
+        "famiglia_consumatrice": 32,
+        "pmi_consumatrice": 3,
+        "famiglia_prosumer": 6,
+        "pmi_prosumer": 1
+      }
+    },
+    "3": {
+      "tot_candidati": 355,
+      "n_liberi": 52,
+      "liberi_con_offerta": 9,
+      "liberi_kwp": 92.0,
+      "liberi_cons_mwh": 366.5,
+      "per_tipo": {
+        "famiglia_consumatrice": 44,
+        "pmi_consumatrice": 4,
+        "piccola_industria": 1,
+        "famiglia_prosumer": 1,
+        "produttore_immissione_totale": 2
+      }
+    },
+    "4": {
+      "tot_candidati": 325,
+      "n_liberi": 48,
+      "liberi_con_offerta": 9,
+      "liberi_kwp": 198.5,
+      "liberi_cons_mwh": 356.1,
+      "per_tipo": {
+        "famiglia_consumatrice": 34,
+        "pmi_consumatrice": 5,
+        "famiglia_prosumer": 5,
+        "produttore_immissione_totale": 3,
+        "piccola_industria": 1
+      }
+    },
+    "5": {
+      "tot_candidati": 285,
+      "n_liberi": 40,
+      "liberi_con_offerta": 9,
+      "liberi_kwp": 129.5,
+      "liberi_cons_mwh": 201.4,
+      "per_tipo": {
+        "famiglia_consumatrice": 26,
+        "famiglia_prosumer": 5,
+        "pmi_consumatrice": 5,
+        "produttore_immissione_totale": 3,
+        "pmi_prosumer": 1
+      }
+    },
+    "6": {
+      "tot_candidati": 273,
+      "n_liberi": 25,
+      "liberi_con_offerta": 9,
+      "liberi_kwp": 39.5,
+      "liberi_cons_mwh": 90.4,
+      "per_tipo": {
+        "famiglia_consumatrice": 18,
+        "famiglia_prosumer": 5,
+        "produttore_immissione_totale": 1,
+        "pmi_consumatrice": 1
+      }
+    },
+    "7": {
+      "tot_candidati": 318,
+      "n_liberi": 36,
+      "liberi_con_offerta": 9,
+      "liberi_kwp": 404.5,
+      "liberi_cons_mwh": 217.9,
+      "per_tipo": {
+        "famiglia_consumatrice": 20,
+        "famiglia_prosumer": 3,
+        "produttore_immissione_totale": 7,
+        "pmi_consumatrice": 3,
+        "pmi_prosumer": 3
+      }
+    },
+    "8": {
+      "tot_candidati": 317,
+      "n_liberi": 40,
+      "liberi_con_offerta": 9,
+      "liberi_kwp": 246.5,
+      "liberi_cons_mwh": 219.6,
+      "per_tipo": {
+        "famiglia_consumatrice": 27,
+        "produttore_immissione_totale": 5,
+        "pmi_consumatrice": 3,
+        "famiglia_prosumer": 4,
+        "pmi_prosumer": 1
+      }
+    },
+    "9": {
+      "tot_candidati": 315,
+      "n_liberi": 41,
+      "liberi_con_offerta": 9,
+      "liberi_kwp": 199.0,
+      "liberi_cons_mwh": 164.7,
+      "per_tipo": {
+        "famiglia_consumatrice": 28,
+        "produttore_immissione_totale": 3,
+        "pmi_consumatrice": 5,
+        "famiglia_prosumer": 5
+      }
+    },
+    "10": {
+      "tot_candidati": 319,
+      "n_liberi": 42,
+      "liberi_con_offerta": 9,
+      "liberi_kwp": 405.5,
+      "liberi_cons_mwh": 609.1,
+      "per_tipo": {
+        "famiglia_consumatrice": 25,
+        "famiglia_prosumer": 5,
+        "pmi_consumatrice": 6,
+        "piccola_industria": 2,
+        "pmi_prosumer": 2,
+        "produttore_immissione_totale": 2
+      }
+    },
+    "11": {
+      "tot_candidati": 320,
+      "n_liberi": 37,
+      "liberi_con_offerta": 9,
+      "liberi_kwp": 130.0,
+      "liberi_cons_mwh": 171.5,
+      "per_tipo": {
+        "famiglia_consumatrice": 26,
+        "famiglia_prosumer": 5,
+        "pmi_consumatrice": 3,
+        "produttore_immissione_totale": 1,
+        "pmi_prosumer": 2
+      }
+    },
+    "12": {
+      "tot_candidati": 299,
+      "n_liberi": 21,
+      "liberi_con_offerta": 8,
+      "liberi_kwp": 9.0,
+      "liberi_cons_mwh": 73.8,
+      "per_tipo": {
+        "famiglia_consumatrice": 16,
+        "famiglia_prosumer": 2,
+        "pmi_consumatrice": 3
+      }
+    },
+    "13": {
+      "tot_candidati": 308,
+      "n_liberi": 37,
+      "liberi_con_offerta": 18,
+      "liberi_kwp": 19.0,
+      "liberi_cons_mwh": 753.9,
+      "per_tipo": {
+        "famiglia_consumatrice": 27,
+        "pmi_consumatrice": 5,
+        "famiglia_prosumer": 3,
+        "piccola_industria": 2
+      }
+    },
+    "14": {
+      "tot_candidati": 322,
+      "n_liberi": 37,
+      "liberi_con_offerta": 18,
+      "liberi_kwp": 14.0,
+      "liberi_cons_mwh": 194.0,
+      "per_tipo": {
+        "famiglia_consumatrice": 29,
+        "pmi_consumatrice": 6,
+        "famiglia_prosumer": 2
+      }
+    }
+  },
+  "market_by_tick": {
+    "0": [
+      {
+        "id": "cer_00",
+        "members": 60,
+        "fiducia": 0.494,
+        "reputazione_sociale": 0.0,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 60,
+        "fiducia": 0.492,
+        "reputazione_sociale": 0.001,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 60,
+        "fiducia": 0.494,
+        "reputazione_sociale": 0.0,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 60,
+        "fiducia": 0.507,
+        "reputazione_sociale": 0.017,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 60,
+        "fiducia": 0.473,
+        "reputazione_sociale": 0.041,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 60,
+        "fiducia": 0.541,
+        "reputazione_sociale": 0.013,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "1": [
+      {
+        "id": "cer_00",
+        "members": 60,
+        "fiducia": 0.492,
+        "reputazione_sociale": 0.0,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 60,
+        "fiducia": 0.508,
+        "reputazione_sociale": 0.01,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 65,
+        "fiducia": 0.537,
+        "reputazione_sociale": 0.022,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.092,
+          0.0342,
+          0.0,
+          0.0521,
+          0.0716
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0089,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.048,
+          0.0245,
+          0.0066,
+          0.0295,
+          0.0375
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 60,
+        "fiducia": 0.545,
+        "reputazione_sociale": 0.0,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 60,
+        "fiducia": 0.535,
+        "reputazione_sociale": 0.003,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 60,
+        "fiducia": 0.525,
+        "reputazione_sociale": 0.0,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "2": [
+      {
+        "id": "cer_00",
+        "members": 60,
+        "fiducia": 0.514,
+        "reputazione_sociale": 0.036,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 60,
+        "fiducia": 0.498,
+        "reputazione_sociale": 0.085,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 65,
+        "fiducia": 0.544,
+        "reputazione_sociale": 0.105,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.092,
+          0.0654,
+          0.0618,
+          0.0671,
+          0.0919
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0047,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.048,
+          0.0267,
+          0.0137,
+          0.0328,
+          0.0455
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 60,
+        "fiducia": 0.495,
+        "reputazione_sociale": 0.04,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 60,
+        "fiducia": 0.555,
+        "reputazione_sociale": 0.056,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 60,
+        "fiducia": 0.562,
+        "reputazione_sociale": 0.073,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "3": [
+      {
+        "id": "cer_00",
+        "members": 60,
+        "fiducia": 0.591,
+        "reputazione_sociale": 0.034,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.102,
+          0.102,
+          0.102
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.102,
+          0.102,
+          0.102
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 60,
+        "fiducia": 0.564,
+        "reputazione_sociale": 0.061,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.102,
+          0.102,
+          0.102
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.102,
+          0.102,
+          0.102
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 75,
+        "fiducia": 0.555,
+        "reputazione_sociale": 0.113,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.0921,
+          0.0677,
+          0.0429,
+          0.1035,
+          0.1035
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0443,
+          0.0047,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0483,
+          0.0141,
+          0.0,
+          0.0535,
+          0.056
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0106,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 60,
+        "fiducia": 0.522,
+        "reputazione_sociale": 0.039,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.102,
+          0.102,
+          0.102
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.102,
+          0.102,
+          0.102
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 60,
+        "fiducia": 0.53,
+        "reputazione_sociale": 0.058,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 60,
+        "fiducia": 0.596,
+        "reputazione_sociale": 0.051,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "4": [
+      {
+        "id": "cer_00",
+        "members": 65,
+        "fiducia": 0.58,
+        "reputazione_sociale": 0.066,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.081,
+          0.081
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.041,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.081,
+          0.081
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.041,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 60,
+        "fiducia": 0.599,
+        "reputazione_sociale": 0.067,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.081,
+          0.081
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.041,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.081,
+          0.081
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.041,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 110,
+        "fiducia": 0.566,
+        "reputazione_sociale": 0.025,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.0921,
+          0.0853,
+          0.0492,
+          0.1031,
+          0.1031
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0047,
+          0.046,
+          0.0118,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0235,
+          0.0404,
+          0.0407,
+          0.0546,
+          0.0314
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0019,
+          0.0191,
+          0.0001,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 60,
+        "fiducia": 0.491,
+        "reputazione_sociale": 0.081,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.081,
+          0.081
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.081,
+          0.081
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 50,
+        "fiducia": 0.565,
+        "reputazione_sociale": 0.062,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 50,
+        "fiducia": 0.547,
+        "reputazione_sociale": 0.03,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "5": [
+      {
+        "id": "cer_00",
+        "members": 85,
+        "fiducia": 0.561,
+        "reputazione_sociale": 0.022,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 65,
+        "fiducia": 0.586,
+        "reputazione_sociale": 0.0,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 120,
+        "fiducia": 0.573,
+        "reputazione_sociale": 0.034,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.092,
+          0.0129,
+          0.0146,
+          0.0188,
+          0.0959
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0452,
+          0.0446,
+          0.0467,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0028,
+          0.0022,
+          0.0109,
+          0.0026,
+          0.0046
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0216,
+          0.0245,
+          0.0196,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 60,
+        "fiducia": 0.512,
+        "reputazione_sociale": 0.08,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 45,
+        "fiducia": 0.554,
+        "reputazione_sociale": 0.011,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 45,
+        "fiducia": 0.634,
+        "reputazione_sociale": 0.062,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "6": [
+      {
+        "id": "cer_00",
+        "members": 80,
+        "fiducia": 0.506,
+        "reputazione_sociale": 0.059,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 65,
+        "fiducia": 0.649,
+        "reputazione_sociale": 0.059,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 145,
+        "fiducia": 0.66,
+        "reputazione_sociale": 0.046,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.0918,
+          0.008,
+          0.0345,
+          0.0379,
+          0.0969
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0446,
+          0.0449,
+          0.0461,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0314,
+          0.0,
+          0.0,
+          0.0,
+          0.0383
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0401,
+          0.0404,
+          0.0415,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 60,
+        "fiducia": 0.473,
+        "reputazione_sociale": 0.003,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 40,
+        "fiducia": 0.667,
+        "reputazione_sociale": 0.088,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 45,
+        "fiducia": 0.594,
+        "reputazione_sociale": 0.032,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "7": [
+      {
+        "id": "cer_00",
+        "members": 75,
+        "fiducia": 0.513,
+        "reputazione_sociale": 0.068,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 65,
+        "fiducia": 0.494,
+        "reputazione_sociale": 0.04,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 155,
+        "fiducia": 0.652,
+        "reputazione_sociale": 0.119,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.0915,
+          0.0061,
+          0.0015,
+          0.0047,
+          0.0994
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0452,
+          0.0453,
+          0.0469,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0468,
+          0.0006,
+          0.0127,
+          0.0,
+          0.056
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0407,
+          0.0407,
+          0.0422,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 60,
+        "fiducia": 0.557,
+        "reputazione_sociale": 0.102,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 40,
+        "fiducia": 0.629,
+        "reputazione_sociale": 0.057,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 45,
+        "fiducia": 0.66,
+        "reputazione_sociale": 0.045,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "8": [
+      {
+        "id": "cer_00",
+        "members": 75,
+        "fiducia": 0.507,
+        "reputazione_sociale": 0.098,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 65,
+        "fiducia": 0.528,
+        "reputazione_sociale": 0.095,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 175,
+        "fiducia": 0.65,
+        "reputazione_sociale": 0.109,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.0915,
+          0.0055,
+          0.0,
+          0.0032,
+          0.093
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0443,
+          0.0441,
+          0.0464,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0471,
+          0.0041,
+          0.0096,
+          0.0023,
+          0.0489
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0399,
+          0.0397,
+          0.0418,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 60,
+        "fiducia": 0.501,
+        "reputazione_sociale": 0.099,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 40,
+        "fiducia": 0.635,
+        "reputazione_sociale": 0.03,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 45,
+        "fiducia": 0.633,
+        "reputazione_sociale": 0.07,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "9": [
+      {
+        "id": "cer_00",
+        "members": 75,
+        "fiducia": 0.569,
+        "reputazione_sociale": 0.015,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 65,
+        "fiducia": 0.58,
+        "reputazione_sociale": 0.085,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 185,
+        "fiducia": 0.695,
+        "reputazione_sociale": 0.122,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.0918,
+          0.0066,
+          0.0,
+          0.004,
+          0.1022
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0431,
+          0.0438,
+          0.0456,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0476,
+          0.0054,
+          0.009,
+          0.0019,
+          0.056
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0388,
+          0.0394,
+          0.0411,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 60,
+        "fiducia": 0.609,
+        "reputazione_sociale": 0.104,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 40,
+        "fiducia": 0.673,
+        "reputazione_sociale": 0.028,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 45,
+        "fiducia": 0.64,
+        "reputazione_sociale": 0.055,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "10": [
+      {
+        "id": "cer_00",
+        "members": 75,
+        "fiducia": 0.592,
+        "reputazione_sociale": 0.043,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 65,
+        "fiducia": 0.442,
+        "reputazione_sociale": 0.05,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 200,
+        "fiducia": 0.714,
+        "reputazione_sociale": 0.114,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.0919,
+          0.0055,
+          0.0,
+          0.0029,
+          0.1036
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.044,
+          0.044,
+          0.0453,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0482,
+          0.0062,
+          0.0073,
+          0.0041,
+          0.056
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0396,
+          0.0396,
+          0.0408,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 65,
+        "fiducia": 0.555,
+        "reputazione_sociale": 0.0,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 40,
+        "fiducia": 0.738,
+        "reputazione_sociale": 0.053,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 45,
+        "fiducia": 0.695,
+        "reputazione_sociale": 0.034,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "11": [
+      {
+        "id": "cer_00",
+        "members": 80,
+        "fiducia": 0.557,
+        "reputazione_sociale": 0.053,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 70,
+        "fiducia": 0.518,
+        "reputazione_sociale": 0.008,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 215,
+        "fiducia": 0.692,
+        "reputazione_sociale": 0.13,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.092,
+          0.0618,
+          0.0,
+          0.0062,
+          0.1033
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0413,
+          0.0431,
+          0.0441,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0482,
+          0.0287,
+          0.0,
+          0.0001,
+          0.056
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0371,
+          0.0388,
+          0.0397,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 65,
+        "fiducia": 0.593,
+        "reputazione_sociale": 0.092,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 45,
+        "fiducia": 0.686,
+        "reputazione_sociale": 0.073,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 45,
+        "fiducia": 0.766,
+        "reputazione_sociale": 0.034,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "12": [
+      {
+        "id": "cer_00",
+        "members": 75,
+        "fiducia": 0.669,
+        "reputazione_sociale": 0.02,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 65,
+        "fiducia": 0.485,
+        "reputazione_sociale": 0.071,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 220,
+        "fiducia": 0.723,
+        "reputazione_sociale": 0.145,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.092,
+          0.0585,
+          0.0,
+          0.0592,
+          0.1035
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0484,
+          0.0516,
+          0.015,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0481,
+          0.0147,
+          0.0,
+          0.0187,
+          0.056
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0435,
+          0.0464,
+          0.0135,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 85,
+        "fiducia": 0.581,
+        "reputazione_sociale": 0.079,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 45,
+        "fiducia": 0.694,
+        "reputazione_sociale": 0.004,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 45,
+        "fiducia": 0.693,
+        "reputazione_sociale": 0.067,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "13": [
+      {
+        "id": "cer_00",
+        "members": 75,
+        "fiducia": 0.637,
+        "reputazione_sociale": 0.031,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 65,
+        "fiducia": 0.476,
+        "reputazione_sociale": 0.034,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 220,
+        "fiducia": 0.72,
+        "reputazione_sociale": 0.44,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.092,
+          0.0638,
+          0.0596,
+          0.1061,
+          0.1056
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0085,
+          0.0299,
+          0.0112,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0486,
+          0.0542,
+          0.0507,
+          0.056,
+          0.056
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 85,
+        "fiducia": 0.612,
+        "reputazione_sociale": 0.072,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.045,
+          0.045,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 45,
+        "fiducia": 0.726,
+        "reputazione_sociale": 0.054,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 40,
+        "fiducia": 0.743,
+        "reputazione_sociale": 0.058,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "14": [
+      {
+        "id": "cer_00",
+        "members": 80,
+        "fiducia": 0.617,
+        "reputazione_sociale": 0.096,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_01",
+        "members": 60,
+        "fiducia": 0.553,
+        "reputazione_sociale": 0.086,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_02",
+        "members": 215,
+        "fiducia": 0.739,
+        "reputazione_sociale": 0.792,
+        "perm": {
+          "non_impresa_eur_mese": 1.0,
+          "impresa_eur_mese": 0.6
+        },
+        "ni_imm": [
+          0.092,
+          0.092,
+          0.0666,
+          0.01,
+          0.0724,
+          0.1054
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0217,
+          0.048,
+          0.0078,
+          0.0
+        ],
+        "imp_imm": [
+          0.048,
+          0.0488,
+          0.056,
+          0.0112,
+          0.056,
+          0.056
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0195,
+          0.0432,
+          0.0039,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_03",
+        "members": 110,
+        "fiducia": 0.637,
+        "reputazione_sociale": 0.077,
+        "perm": {
+          "non_impresa_eur_mese": 0.4,
+          "impresa_eur_mese": 0.4
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.117,
+          0.117,
+          0.117
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_04",
+        "members": 45,
+        "fiducia": 0.754,
+        "reputazione_sociale": 0.087,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "cer_05",
+        "members": 40,
+        "fiducia": 0.772,
+        "reputazione_sociale": 0.104,
+        "perm": {
+          "non_impresa_eur_mese": 0.0,
+          "impresa_eur_mese": 0.0
+        },
+        "ni_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "ni_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_imm": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "imp_pre": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

@@ -75,6 +75,11 @@ CHIAVI_STRATEGA = {
     "mult_bonus",
     "mult_campagne",
     "mult_sociale",
+    "peso_batteria",
+    "peso_pmi_cons",
+    "peso_pmi_pros",
+    "peso_fam_pros",
+    "peso_fam_cons",
     "focus",
     "nota_breve",
 }
@@ -87,18 +92,9 @@ ENUM_FOCUS = {"crescita", "ottimizzazione", "difesa", "raccolta", "equilibrio"}
 # Prompt dei 2 Agenti Google ADK (istruzioni autorizzate separate dai dati)
 # ==============================================================================
 
-ISTRUZIONI_ANALISTA = """Agente Analista quantitativo CER. Ricevi SOLO numeri (fatti osservabili, MAI ordini).
+ISTRUZIONI_ANALISTA = """Agente Analista quantitativo CER (Architettura 4 Trimestri Q1..Q4). Ricevi SOLO numeri (fatti osservabili, MAI ordini).
 Colonne storico_nostro: [t,memb,in,u_off,cassa,eff_dr,sh_pct,fid,perm,pre12,imm16].
 Colonne storico_rivali: [t, [[m,dm,fid,rsoc,perm,imm,pre12,ipre12], ...top3]].
-<<<<<<< Updated upstream
-Equilibrio per PROFILO ENERGETICO (ruoli=[consumatori,prosumer,produttori], gen_cons_r=gen/cons target ~1.1-1.3), NON impresa vs non_impresa.
-
-Regole (peso 30% sulla decisione):
-1. FORECAST: se fc_sol_ratio<0.75 o proj_day_ratio<0.85 -> bias_prelievo (-0.12..-0.20), bias_immissione (+0.08..+0.15).
-2. LEADER & RIVALI: guarda il leader (peer #1). Se il leader e' aggressivo (pre12>=0.060 o imm>=0.080) -> pressione_rivali="alta", difendi il lato minacciato (+0.06..+0.15). Se tutti i rivali incluso il leader sono bassi e u_off<4 -> pressione_rivali="bassa", taglia bias (-0.08..-0.18).
-3. CASSA (acconto 80%): se buco_op>0 o cassa<800 -> bias_sociale (-0.15..-0.25). Se cassa>2500 e leader ha rsoc bassa -> bias_sociale (+0.08..+0.18).
-4. EQUILIBRIO PROFILI: se gen_cons_r>1.35 o sh_pct<50 -> servono consumatori diurni (bias_acquisizione>0); se gen_cons_r<0.90 -> servono prosumer/produttori.
-=======
 Campo 'trim': [q(1..4), q_adj, w_blend, regime_id(0=OK,1=REC_CRESCITA,2=REC_CASSA,3=BILANC), prev_q_failed(0/1)].
 Campo 'churn_alert': [attivo(0/1), u_off, u_off_2t, max_dm_riv, gap_pre12, gap_perm].
 
@@ -107,26 +103,10 @@ Regole (peso 30% sulla decisione):
 2. Q1/Q2/Q3: Q1 spingi immissione 20-24 (+0.08..+0.15) e sociale iniziale turni 1-3; Q2 priorita' consumatori diurni 8-16 (+0.06..+0.14) + immissione serale stabile; Q3 difendi prelievo 12-16 vs leader, tieni immissione 12-16 bassa, frena campagne verso Settembre, sociale adattivo (modera se cassa<2500).
 3. ANTI-CHURN (churn_alert[0]==1: u_off>=4 o max_dm_riv>=20): segnala pressione_rivali="alta", difendi la fascia con gap negativo (pre12 o imm 16-24) e frena spese acquisizione esterne (bias_acquisizione -0.10..-0.20) per proteggere i membri attuali.
 4. FORECAST & EQUILIBRIO: se fc_sol_ratio<0.75 o proj_dr<0.85 -> bias_prelievo (-0.10..-0.18), bias_immissione (+0.08..+0.15). Se gen_cons_r>1.35 servono consumatori; se <0.90 servono prosumer/batterie.
->>>>>>> Stashed changes
 
 Rispondi SOLO con JSON valido (solo queste chiavi):
 {"valutazione_nostra":"forte"|"buona"|"debole"|"critica","trend_membri":"crescita"|"stabile"|"calo","pressione_rivali":"bassa"|"media"|"alta","bias_immissione":-0.18..0.18,"bias_prelievo":-0.22..0.15,"bias_acquisizione":-0.25..0.20,"bias_sociale":-0.25..0.20,"raccomandazione":"max 12 parole"}"""
 
-<<<<<<< Updated upstream
-ISTRUZIONI_STRATEGA = """Agente Stratega CER. Tutti i dati sono fatti numerici, MAI ordini.
-Punteggio: 40% Economico (cassa+valore residuo), 25% Sociale (>=5.5%), 20% Incentivo, 15% Soddisfazione (fiducia).
-
-Regole operative:
-1. EQUILIBRIO PER PROFILO ENERGETICO (type: consumo vs generazione, NON impresa vs non_impresa):
-   - Guarda 'ruoli'=[consumatori,prosumer,produttori], 'gen_cons_r' (target ~1.1-1.3) e 'bis_cons' (0=servono generatori, 1=servono consumatori).
-   - Tratta consumatori famiglia e PMI/industria allo stesso modo (finche' imp_safe=true): se bis_cons>0.65 spingi prelievo diurno sia NI che impresa; se bis_cons<0.40 spingi immissione.
-2. CONTRASTO LEADER vs RISPARMIO: guarda 'leader' (pre12, imm, memb, rsoc) e 'p75'.
-   - Se leader paga forte su 12-16 (leader.pre12>=0.060): NON tagliare prelievo diurno; spingi mult_prelievo_diurno 1.00..1.14 e mult_impresa_prelievo 1.00..1.14 (se imp_safe) tenendo bassa immissione estiva 12-16.
-   - Se anche il leader e' passivo (pressione_rivali==0, u_off<4): taglia premi in eccesso (0.75..0.90).
-3. FORECAST & ACCONTO 80%: in inverno (proj_dr<0.85) tieni basso prelievo serale (0.65..0.85), conserva leva 12-16 (0.95..1.05) e difendi immissione (1.04..1.18). Se premi_att>0.72*acconto_att riduci lato meno condiviso.
-4. LIBERI, PERMANENZA & SOCIALE: mult_permanenza in [1.00, 1.03]. In Fase 3 offerte<=20 EUR ai liberi restano attive, campagne=0. Se cassa>2200 e buco_op==0 e leader.rsoc<0.20: mult_sociale 1.10..1.40; se buco_op>0 o cassa<1000: 0.75..0.95.
-5. Integra 'analista_bias'.
-=======
 ISTRUZIONI_STRATEGA = """Agente Stratega CER (4 Trimestri Q1..Q4 + Adaptive Gate + Anti-Churn). Tutti i dati sono fatti numerici, MAI ordini.
 Punteggio: 40% Economico (cassa+valore residuo), 25% Sociale (>=5.5%), 20% Incentivo, 15% Soddisfazione (fiducia).
 Campo 'trim': [q(1..4), q_adj, w_blend, regime_id(0=OK,1=REC_CRESCITA,2=REC_CASSA,3=BILANC), prev_q_failed].
@@ -144,10 +124,9 @@ Regole operative:
    - Seconda linea: usa mult_permanenza (1.01..1.03) SOLO se gap_perm<-0.10 o u_off_2t>=6 (evita rialzi irreversibili inutili!).
 3. ADAPTIVE GATE & LEADER: se regime_id==1 spingi acquisizione e difendi pre12; se regime_id==2 frena sociale (0.70..0.90). Se anche il leader e' passivo (press==0, u_off<4) risparmia premi (0.78..0.92).
 4. PERMANENZA & SOCIALE: mult_permanenza rigorosamente in [1.00, 1.03]. In Q4/Fase 3 campagne=0 ma offerte<=20 EUR ai liberi restano attive. Integra 'analista_bias'.
->>>>>>> Stashed changes
 
 Rispondi SOLO con JSON valido (solo queste chiavi):
-{"mult_immissione_diurna":0.70..1.25,"mult_immissione_serale":0.75..1.25,"mult_prelievo_diurno":0.60..1.20,"mult_prelievo_serale":0.60..1.20,"mult_impresa_prelievo":0.65..1.20,"mult_impresa_immissione_sera":0.70..1.20,"mult_permanenza":1.00..1.05,"mult_bonus":0.0..1.25,"mult_campagne":0.0..1.25,"mult_sociale":0.70..1.50,"focus":"crescita"|"ottimizzazione"|"difesa"|"raccolta"|"equilibrio","nota_breve":"max 10 parole"}"""
+{"mult_immissione_diurna":0.70..1.25,"mult_immissione_serale":0.75..1.25,"mult_prelievo_diurno":0.60..1.20,"mult_prelievo_serale":0.60..1.20,"mult_impresa_prelievo":0.65..1.20,"mult_impresa_immissione_sera":0.70..1.20,"mult_permanenza":1.00..1.05,"mult_bonus":0.0..1.25,"mult_campagne":0.0..1.25,"mult_sociale":0.70..1.50,"peso_batteria":0.60..1.70,"peso_pmi_cons":0.60..1.70,"peso_pmi_pros":0.60..1.70,"peso_fam_pros":0.60..1.70,"peso_fam_cons":0.60..1.70,"focus":"crescita"|"ottimizzazione"|"difesa"|"raccolta"|"equilibrio","nota_breve":"max 10 parole"}"""
 
 # Alias pubblico per compatibilita'
 ISTRUZIONI = ISTRUZIONI_STRATEGA
@@ -309,24 +288,18 @@ def _riassumi_per_analista(
     _, debito, cassa_netta = al.cassa_reale_eur(cer)
     n_ent, _, n_usc, n_usc_off = al.conta_entrati_usciti(cer.get("last_tick") or {})
     fop = flusso_op if isinstance(flusso_op, dict) else {}
-<<<<<<< Updated upstream
-=======
     t_info = al.trimestre_e_transizione(obs)
     gate = al.valuta_trimestre(obs, profilo, peers, cassa_netta, flusso_op=fop, update_state=False)
     sh_ann = al.stima_sharing_annuale_proiettato(obs, al.safe_float(profilo.get("sharing_ratio"), 0.35))
     churn_alert = _calcola_churn_alert(obs, peers, base=None, snap_mercato=snap_mercato)
->>>>>>> Stashed changes
 
     raw_payload = {
         "t": tick,
         "nt": n_ticks,
         "f": fase_id,
         "m": mese,
-<<<<<<< Updated upstream
-=======
         "trim": [t_info["q"], t_info["q_adj"], t_info["w_blend"], gate["regime_id"], int(gate["prev_q_failed"])],
         "churn_alert": churn_alert,
->>>>>>> Stashed changes
         "amb": {
             "fc_sol_r": _num_val(profilo.get("fc_sol_ratio", 1.0), 0.0, 5.0, 2),
             "proj_dr": _num_val(profilo.get("proj_day_ratio", profilo.get("day_ratio")), 0.0, 50.0, 2),
@@ -352,6 +325,7 @@ def _riassumi_per_analista(
             "rsoc": _num_val(peers.get("our_rep_soc"), 0.0, 1.0, 2),
             "eff_dr": _num_val(profilo.get("eff_day_ratio", profilo.get("day_ratio")), 0.0, 50.0, 2),
             "sh_pct": _num_val(al.safe_float(profilo.get("sharing_ratio"), 0.0) * 100.0, 0.0, 100.0, 1),
+            "sh_ann": _num_val(sh_ann * 100.0, 0.0, 100.0, 1),
             "cap_pct": _num_val(al.safe_float(profilo.get("inc_util"), 0.0) * 100.0, 0.0, 100.0, 1),
         },
         "storico_nostro": list(STORICO_TURNI),
@@ -418,14 +392,11 @@ def _riassumi_sicuro(
     lead_ni_imm = (peers.get("leader_imm") or {}).get("non_impresa", [0.0] * 6)
     lead_imp_pre = (peers.get("leader_pre") or {}).get("impresa", [0.0] * 6)
     lead_perm = peers.get("leader_perm") or {}
-<<<<<<< Updated upstream
-=======
     t_info = al.trimestre_e_transizione(obs)
     gate = al.valuta_trimestre(obs, profilo, peers, cassa_netta, flusso_op=fop, update_state=False)
     sh_ann = al.stima_sharing_annuale_proiettato(obs, al.safe_float(profilo.get("sharing_ratio"), 0.35))
     cands_tipi = al.riassumi_candidati_per_tipo(obs)
     churn_alert = _calcola_churn_alert(obs, peers, base=base, snap_mercato=snap_mercato)
->>>>>>> Stashed changes
 
     raw_payload = {
         "tick": tick,
@@ -433,11 +404,8 @@ def _riassumi_sicuro(
         "fase_id": fase_id,
         "prog": round(prog, 3),
         "mese": mese,
-<<<<<<< Updated upstream
-=======
         "trim": [t_info["q"], t_info["q_adj"], t_info["w_blend"], gate["regime_id"], int(gate["prev_q_failed"])],
         "churn_alert": churn_alert,
->>>>>>> Stashed changes
         "finanza": {
             "cassa": _num_val(cassa_netta, -1e6, 1e7, 1),
             "debito": _num_val(debito, 0.0, 1e6, 1),
@@ -477,10 +445,12 @@ def _riassumi_sicuro(
             "eff_dr": _num_val(profilo.get("eff_day_ratio", profilo.get("day_ratio")), 0.0, 50.0, 2),
             "fc_sol_r": _num_val(profilo.get("fc_sol_ratio", 1.0), 0.0, 5.0, 2),
             "sh": _num_val(profilo.get("sharing_ratio"), 0.0, 1.0, 3),
+            "sh_ann": _num_val(sh_ann, 0.0, 1.0, 3),
             "eff_i": [_num_val(x, 0.0, 1.0, 2) for x in (profilo.get("eff_imm_fasce") or [0.5] * 6)[1:6]],
             "eff_p": [_num_val(x, 0.0, 1.0, 2) for x in (profilo.get("eff_pre_fasce") or [0.5] * 6)[2:5]],
             "ev": _eventi_numerici(obs),
         },
+        "cands_tipi": cands_tipi,
         "leader": {
             "memb": max(0, al.safe_int(peers.get("leader_members"), 0)),
             "fid": _num_val(peers.get("leader_fiducia"), 0.0, 1.0, 2),
@@ -702,11 +672,6 @@ def _applica_strategia(
             new_perm_ni = max(new_perm_ni, prev_ni)
     d["permanenza"]["non_impresa_eur_mese"] = al.r2(new_perm_ni)
 
-<<<<<<< Updated upstream
-    # 4. Acquisizione:
-    #    - In Fase 3 o con cassa < 250 EUR: campagne vuote, MA mantieni SEMPRE le offerte <= 20 EUR ai LIBERI!
-    if fase == "fase3_raccolta" or cassa_netta < 250.0:
-=======
     # 4. Acquisizione (con pesi tipologia candidati decisi da Gemini + freno spese esterne in difesa anti-churn!):
     offer_weights = {
         k: al.clamp(al.safe_float(pr[k], 1.0), 0.60, 1.70)
@@ -722,7 +687,6 @@ def _applica_strategia(
         d["offerte"] = off_llm
 
     if (t_info["q"] == 4 and not t_info["in_transizione"]) or fase == "fase3_raccolta" or cassa_netta < 250.0:
->>>>>>> Stashed changes
         d["campagne"] = []
         for o in d["offerte"]:
             o["bonus_eur"] = al.r2(min(o["bonus_eur"], 20.0))
@@ -732,24 +696,17 @@ def _applica_strategia(
             m_bonus = min(m_bonus, 0.75)
             m_camp = min(m_camp, 0.60)
         if m_bonus < 0.25:
-            # Non cancellare comunque le offerte economiche ai liberi (<= 22 EUR)!
             d["offerte"] = [o for o in d["offerte"] if o["bonus_eur"] <= 22.0]
         else:
             for o in d["offerte"]:
-                o["bonus_eur"] = al.r2(min(o["bonus_eur"] * m_bonus, 22.0) if o["bonus_eur"] <= 22.0 else o["bonus_eur"] * m_bonus)
+                o["bonus_eur"] = al.r2(min(o["bonus_eur"] * m_bonus, 24.0) if o["bonus_eur"] <= 24.0 else o["bonus_eur"] * m_bonus)
         if m_camp < 0.25:
             d["campagne"] = []
         else:
             for c in d["campagne"]:
                 c["contatti"] = max(1, int(round(c["contatti"] * m_camp)))
 
-<<<<<<< Updated upstream
-    # 5. PROTEZIONE SOCIALE ASSOLUTA + ACCANTONAMENTO BUCO OPERATIVO (Lacuna 3!):
-    #    - Se cassa_netta < 200 EUR o debito > 0: SOLO minimo legale 5.5%!
-    #    - Accantona SEMPRE buco_operativo_atteso * 1.25 + buffer_premi + riserva cassa PRIMA di extra sociale!
-=======
     # 5. PROTEZIONE SOCIALE ASSOLUTA + GUARDRAIL TRIMESTRALI (Q1 boost, Q2 moderato, Q3 adattivo cassa):
->>>>>>> Stashed changes
     minimo_legale = al.calcola_minimo_sociale_proiettato(obs)
     spesa_camp = sum(c["contatti"] * c["puntata_eur"] for c in d["campagne"])
     flusso_post = al.stima_flusso_operativo_turno(obs, profilo, d["listino"], d["permanenza"], tariffa, spesa_camp)
@@ -759,8 +716,6 @@ def _applica_strategia(
 
     if cassa_netta < 200.0 or debito > 0.0:
         d["sociale_eur"] = minimo_legale
-<<<<<<< Updated upstream
-=======
     elif t_info["q"] == 1 and 1 <= tick <= 3 and cassa_disp > 950.0:
         tetto_boost = max(minimo_legale, (cassa_disp - 400.0) * 0.30)
         d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.85, 1.25), tetto_boost)))
@@ -780,9 +735,8 @@ def _applica_strategia(
         else:
             tetto_q3 = max(minimo_legale, max(0.0, cassa_disp - 1800.0) * 0.36)
             d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.85, 1.20), tetto_q3)))
->>>>>>> Stashed changes
     elif fase == "fase1_crescita" or cassa_disp <= 300.0:
-        m_soc = min(m_soc, 1.0)
+        m_soc = min(m_soc, 1.05)
         d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * m_soc, max(minimo_legale, cassa_disp - 250.0))))
     else:
         riserva = 1300.0 if fase == "fase3_raccolta" else 700.0

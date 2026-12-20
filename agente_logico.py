@@ -74,8 +74,6 @@ _FORECAST_STATE: dict[str, Any] = {
     "f_net_imm_ema": 0.58,
     "last_tick": -1,
 }
-<<<<<<< Updated upstream
-=======
 _QUARTER_STATE: dict[str, Any] = {
     "last_q": 1,
     "regime": "CONSOLIDAMENTO_OTTIMALE",
@@ -210,11 +208,10 @@ REGIME_TO_ID: dict[str, int] = {
     "RECUPERO_CASSA": 2,
     "BILANCIAMENTO_ENERGETICO": 3,
 }
->>>>>>> Stashed changes
 
 
 def reset_stato_online(match_id: str | None = None) -> None:
-    """Resetta memoria EMA tariffa, forecast e mediana mobile peer a inizio manche (tick == 0)."""
+    """Resetta memoria EMA tariffa, forecast, stato trimestrale e mediana mobile peer a inizio manche."""
     global _STATE_MATCH_ID
     _STATE_MATCH_ID = match_id
     _TARIFFA_STATE["ema"] = None
@@ -225,6 +222,11 @@ def reset_stato_online(match_id: str | None = None) -> None:
     _FORECAST_STATE["prev_giorni"] = 25
     _FORECAST_STATE["f_net_imm_ema"] = 0.58
     _FORECAST_STATE["last_tick"] = -1
+    _QUARTER_STATE["last_q"] = 1
+    _QUARTER_STATE["regime"] = "CONSOLIDAMENTO_OTTIMALE"
+    _QUARTER_STATE["prev_q_failed"] = False
+    _QUARTER_STATE["fail_reasons"] = []
+    _QUARTER_STATE["last_eval_tick"] = -1
     for cat in CATEGORIE:
         for i in range(6):
             _PEER_HIST_IMM[cat][i].clear()
@@ -435,8 +437,6 @@ def calcola_stagione(obs: dict) -> tuple[str, int, float]:
     return "autunno", mese, 0.90
 
 
-<<<<<<< Updated upstream
-=======
 def trimestre_e_transizione(obs: dict) -> dict:
     """Calcola il trimestre corrente (1..4) e un peso continuo di transizione morbida
     nei turni di confine tra un trimestre e quello adiacente (zero salti a gradino!)."""
@@ -621,7 +621,6 @@ def valuta_trimestre(
     }
 
 
->>>>>>> Stashed changes
 def stima_tariffa_reale(obs: dict, update_state: bool = True) -> float:
     """Stima centralizzata della tariffa incentivante (EUR/kWh):
       - Prior iniziale: clamp(0.237 - 0.00036 * prezzo_mwh, 0.135, 0.215)
@@ -1311,38 +1310,49 @@ def _media_forecast_solare(obs: dict) -> float:
 # ==============================================================================
 
 def calcola_freno_imprese(obs: dict, sharing_ratio: float) -> tuple[bool, float]:
-    """FIX BUG FRENO IMPRESE (Manche 2):
-      - La soglia del 55% si verifica A FINE ANNO: nei primi turni invernali (prog < 0.50 o ytd_imm bassa)
-        un sharing_ratio del 56-70% e' normale (c'e' pochissimo sole!) e NON e' rischio di penale!
-      - Nella prima meta' dell'anno (prog < 0.50) il freno guarda SOLO pagato_imprese / max(inc_ytd, 3000 EUR).
-      - Nella seconda meta' dell'anno (prog >= 0.50 e ytd_imm >= 80.000 kWh), attiva il freno progressivo
-        su sharing_ratio >= 0.52 SOLO se pagato_imprese e' effettivamente significativo (>= 18% dell'incentivo).
+    """Controllo tetto imprese su PROIEZIONE ANNUALE del 55% + compensazione Fondo Sociale:
+      - Il 55% e' una MEDIA ANNUALE, MAI mensile! In Q1 (Gen-Mar) si produce pochissimo sole,
+        quindi un 60-100% mensile NON blocca le aziende (le paghiamo bene fin da subito!).
+      - Usa stima_sharing_annuale_proiettato() e sconta la quota gia' compensabile col Fondo Sociale
+        negli ultimi mesi (Q3-Q4), frenando solo se c'e' un vero rischio annuale di sforamento!
     """
     cer = obs.get("cer") if isinstance(obs.get("cer"), dict) else {}
     ytd = cer.get("year_to_date") if isinstance(cer.get("year_to_date"), dict) else {}
     inc_ytd = max(0.0, safe_float(ytd.get("incentivo_maturato"), 0.0))
     pagato_imp = max(0.0, safe_float(ytd.get("pagato_imprese"), 0.0))
+    soc_ytd = max(0.0, safe_float(ytd.get("sociale"), 0.0))
     ytd_imm = max(0.0, safe_float(ytd.get("energia_immessa_kwh"), 0.0))
+    t_info = trimestre_e_transizione(obs)
+    q_curr = t_info["q"]
     _, prog = fase_manche(obs)
 
-    # 1. Controllo reale su pagato_imprese / inc_ytd (soglia di sicurezza 36%, floor 3000 EUR contro rumore iniziale)
-    soglia_imp = 0.36 * max(inc_ytd, 3000.0)
+    # 1. Controllo reale su pagato_imprese / inc_ytd (piu' elastico in Q1-Q2 per fare massa critica)
+    cap_pct_imp = 0.42 if q_curr == 1 else (0.38 if q_curr == 2 else 0.35)
+    soglia_imp = cap_pct_imp * max(inc_ytd, 3500.0)
     ratio_cap = pagato_imp / max(soglia_imp, 1.0)
-    brake_pag = 1.0 if ratio_cap < 0.78 else clamp(1.0 - (ratio_cap - 0.78) / 0.32, 0.25, 1.0)
+    brake_pag = 1.0 if ratio_cap < 0.80 else clamp(1.0 - (ratio_cap - 0.80) / 0.30, 0.25, 1.0)
 
-    # 2. Controllo soglia 55% SOLO nella seconda meta' dell'anno quando il denominatore estivo e' consolidato!
+    # 2. Proiezione ANNUALE della condivisione (MAI blocco mensile in Q1!)
+    sh_annuo_proj = stima_sharing_annuale_proiettato(obs, sharing_ratio)
     pag_imp_pct = (pagato_imp / inc_ytd) if inc_ytd > 500.0 else 0.0
-    check_55_attivo = (prog >= 0.50) and (ytd_imm >= 80000.0) and (pag_imp_pct >= 0.18)
+    soc_pct = (soc_ytd / inc_ytd) if inc_ytd > 500.0 else 0.0
+    # Il Fondo Sociale alto nei mesi finali compensa parte dell'eccedenza oltre il 55%
+    margine_comp_sociale = clamp(max(0.0, soc_pct - 0.05) * 0.25, 0.0, 0.04)
+    soglia_55_eff = 0.55 + margine_comp_sociale
+
+    check_55_attivo = (q_curr >= 3) and (prog >= 0.52) and (ytd_imm >= 80000.0) and (pag_imp_pct >= 0.18)
     if check_55_attivo:
-        brake_sh = 1.0 if sharing_ratio < 0.51 else clamp(1.0 - (sharing_ratio - 0.51) / 0.08, 0.25, 1.0)
+        brake_sh = 1.0 if sh_annuo_proj < (soglia_55_eff - 0.03) else clamp(
+            1.0 - (sh_annuo_proj - (soglia_55_eff - 0.03)) / 0.08, 0.25, 1.0
+        )
     else:
         brake_sh = 1.0
 
-    # Freno duro solo in reale rischio sforamento
-    if ratio_cap >= 1.08 or (check_55_attivo and sharing_ratio >= 0.55 and pag_imp_pct >= 0.25):
-        return False, 0.22
+    # Freno duro solo in reale rischio annuale
+    if ratio_cap >= 1.10 or (check_55_attivo and sh_annuo_proj >= soglia_55_eff and pag_imp_pct >= 0.26):
+        return False, 0.24
 
-    imp_safe = (ratio_cap < 0.95) and (brake_sh >= 0.65)
+    imp_safe = (ratio_cap < 0.96) and (brake_sh >= 0.65)
     return imp_safe, round(min(brake_sh, brake_pag), 3)
 
 
@@ -1358,15 +1368,14 @@ def calcola_listino_e_permanenza(
     cassa_netta: float,
     margine_fido: float,
     tariffa: float,
+    t_info: dict | None = None,
+    gate: dict | None = None,
 ) -> tuple[dict, dict]:
-    """Listino dinamico basato sull'efficienza marginale per fascia (Sezioni 3.1, 3.2, 3.3):
-      - Interpolazione continua tra deficit (day_ratio < 0.7) e surplus (day_ratio > 1.8)
-      - In surplus solare: taglia l'immissione centrale non condivisa (12-16: 0.005-0.012),
-        spinge forte il prelievo 8-20 (12-16: 0.055-0.085; 8-12 & 16-20: 0.040-0.065) e
-        premia scarica batterie in 20-24 (0.075-0.105) e alba 04-08 (0.030-0.050).
-      - In deficit solare: spinge immissione 8-24 (0.055-0.095), riduce prelievo (0.008-0.018).
-      - Imprese: 75-90% del prelievo NI in 8-20 finche' imp_safe, con freno progressivo.
-      - Permanenza: partenza sostenibile (0.60 NI / 0.45 impresa), ratchet anti-taglio.
+    """Listino dinamico trimestrale (Q1..Q4) con blending sui confini e Adaptive Gate:
+      - Q1: favore forte su immissione 20-24 (batterie in inverno), bluff notturno [0-4]/[4-8],
+        floor prelievo 12-16, aziende pagate bene senza falso freno 55% mensile, permanenza 1.00/0.58 EUR
+        stabile dal Tick 0 con ratchet anti-taglio.
+      - Comportamento sempre dinamico su forecast entrante, leader competitor e Adaptive Gate.
     """
     max_list = lim["listino_max_eur_kwh"]
     max_perm = lim["permanenza_max_eur_mese"]
@@ -1374,6 +1383,25 @@ def calcola_listino_e_permanenza(
     tick = max(0, safe_int(obs.get("tick"), 0))
     fase, _ = fase_manche(obs)
     stagione, _, sol_mult = calcola_stagione(obs)
+    ti = t_info if isinstance(t_info, dict) else trimestre_e_transizione(obs)
+    gt = gate if isinstance(gate, dict) else {}
+    regime = str(gt.get("regime") or "CONSOLIDAMENTO_OTTIMALE")
+    mod_cap_gate = safe_float(gt.get("mod_listino_cap"), 0.0)
+
+    # Parametri trimestrali interpolati morbidamente sui turni di confine!
+    bluff_0_4_ni = _param_trimestrale(ti, "bluff_0_4_ni", 0.090)
+    bluff_4_8_ni = _param_trimestrale(ti, "bluff_4_8_ni", 0.082)
+    bluff_0_4_imp = _param_trimestrale(ti, "bluff_0_4_imp", 0.040)
+    imm_20_24_boost = _param_trimestrale(ti, "imm_20_24_boost", 1.04)
+    imm_16_20_boost = _param_trimestrale(ti, "imm_16_20_boost", 1.00)
+    imm_spalle_boost = _param_trimestrale(ti, "imm_spalle_boost", 1.00)
+    floor_imm3_q = _param_trimestrale(ti, "floor_imm_12_16_ni", 0.010)
+    pre_diurno_boost = _param_trimestrale(ti, "pre_diurno_boost", 1.00)
+    floor_pre3_q = _param_trimestrale(ti, "floor_pre_12_16_ni", 0.042)
+    floor_pre3_imp_q = _param_trimestrale(ti, "floor_pre_12_16_imp", 0.036)
+    margine_cap_q = _param_trimestrale(ti, "margine_cap_mult", 0.58)
+    perm_ni_q = _param_trimestrale(ti, "perm_ni_target", 1.00)
+    perm_imp_q = _param_trimestrale(ti, "perm_imp_target", 0.58)
 
     cer = obs.get("cer") if isinstance(obs.get("cer"), dict) else {}
     last_t = cer.get("last_tick") if isinstance(cer.get("last_tick"), dict) else {}
@@ -1392,12 +1420,16 @@ def calcola_listino_e_permanenza(
     emergenza_fin = (margine_fido < max(1500.0, fido * 0.25)) or (cassa_netta < -2500.0)
     if emergenza_fin:
         cash_mult = 0.78
+    elif regime == "RECUPERO_CASSA":
+        cash_mult = 0.88
     elif cassa_netta < 0.0:
         cash_mult = 0.90
     else:
         cash_mult = 1.0
 
     def_boost = 1.06 if n_usc_off >= 8 else (1.03 if n_usc_off >= 4 else 1.0)
+    if regime == "RECUPERO_CRESCITA" and cassa_netta > 300.0:
+        def_boost = max(def_boost, 1.04)
 
     # Usa eff_day_ratio (75% forecast entrante + 25% passato -> ZERO ritardo stagionale, Lacuna 2!)
     day_ratio = profilo.get("eff_day_ratio", profilo["day_ratio"])
@@ -1415,19 +1447,6 @@ def calcola_listino_e_permanenza(
     t_scale = clamp(tariffa / 0.185, 0.75, 1.18)
 
     # --- Profilo SURPLUS (eff_day_ratio > 1.8) ---
-<<<<<<< Updated upstream
-    # Anti-monopolio + margine su acconto 80%:
-    # * 00-04 e 04-08 immissione alta (0% e 0.4% sole -> costo ~0 EUR, massima attrattivita' batterie/listino!)
-    # * 12-16 immissione minima (0.005-0.010); 20-24 alta (0.078-0.105, scarica batterie 100% condivisa)
-    # * Prelievo 12-16 forte (0.055-0.072 base, fino a 0.078 se leader aggressivo!), 8-12/16-20 piu' snelli
-    surp_imm = [
-        clamp(0.084 * t_scale, 0.070, 0.098),
-        clamp(0.076 * t_scale, 0.062, 0.094),
-        clamp(0.007 + 0.020 * eff_imm[2] * t_scale, 0.007, 0.028),
-        clamp((0.005 + 0.005 * eff_imm[3]) * t_scale, 0.005, 0.010),
-        clamp(0.010 + 0.024 * eff_imm[4] * t_scale, 0.010, 0.034),
-        clamp(0.090 * t_scale * (0.92 + 0.12 * eff_imm[5]), 0.078, 0.105),
-=======
     # * 00-04 e 04-08 bluff notturno guidato dal profilo trimestrale (costo reale ~0 EUR!)
     # * Q2: spalle 8-12/16-20 remunerative (0.022-0.038) + pavimento 12-16 dignitoso (0.010-0.018)
     #   per tenere stabili i produttori mentre spingiamo il prelievo diurno 8-16!
@@ -1440,36 +1459,33 @@ def calcola_listino_e_permanenza(
         clamp(max(floor_imm3_q, (0.006 + 0.007 * eff_imm[3]) * t_scale), floor_imm3_q, imm3_hi),
         clamp((0.013 + 0.024 * eff_imm[4] * t_scale) * imm_16_20_boost * (0.55 + 0.45 * imm_spalle_boost), 0.010, 0.040),
         clamp(0.090 * t_scale * (0.92 + 0.12 * eff_imm[5]) * imm_20_24_boost, 0.080, 0.112),
->>>>>>> Stashed changes
     ]
     surp_pre = [
         0.0,
         0.0,
-        clamp(0.034 * t_scale * (0.88 + 0.22 * eff_pre[2]), 0.026, 0.048),
-        clamp(0.056 * t_scale * (0.90 + 0.20 * eff_pre[3]), 0.046, 0.072),
-        clamp(0.032 * t_scale * (0.85 + 0.22 * eff_pre[4]) * clamp(sol_mult, 0.85, 1.12), 0.024, 0.046),
+        clamp(0.036 * pre_diurno_boost * t_scale * (0.88 + 0.22 * eff_pre[2]), 0.026, 0.060),
+        clamp(max(floor_pre3_q, 0.058 * (0.65 + 0.35 * pre_diurno_boost) * t_scale * (0.90 + 0.20 * eff_pre[3])), floor_pre3_q, 0.082),
+        clamp(0.034 * pre_diurno_boost * t_scale * (0.85 + 0.22 * eff_pre[4]) * clamp(sol_mult, 0.85, 1.12), 0.024, 0.058),
         0.0,
     ]
 
-    # --- Profilo DEFICIT (eff_day_ratio < 0.7 — inverno/autunno!) ---
-    # Leva chirurgica anti-monopolio:
-    # * Prelievo 8-12 e 16-20 quasi a zero (0.004-0.007 -> ZERO spreco su consumi non condivisi!)
-    # * Prelievo SOLO su 12-16 mantenuto a 0.038-0.054 EUR NI (0.028-0.040 impresa!) -> attira e trattiene
-    #   famiglie e PMI consumatrici anche d'inverno (49% del sole cade in 12-16!) spendendo 1/3 del normale!
-    # * Immissione alta su 00-04, 04-08, 8-24 (0.078-0.106 EUR/kWh) per difendere prosumer e batterie!
+    # --- Profilo DEFICIT (eff_day_ratio < 0.7 — Q1 inverno / Q4 autunno!) ---
+    # * Immissione 20-24 (e 16-20) massimizzata per recuperare energia serale dalle BATTERIE!
+    # * Bluff notturno 00-04 / 04-08 per presentare il listino piu' competitivo a costo ~0 EUR!
+    # * Prelievo 12-16 protetto dal floor trimestrale (0.045 EUR in Q1) per attirare consumatori/PMI!
     def_imm = [
-        clamp(0.092 * t_scale, 0.078, 0.105),
-        clamp(0.088 * t_scale, 0.074, 0.102),
+        clamp(bluff_0_4_ni * 1.02 * t_scale, 0.080, 0.106),
+        clamp(bluff_4_8_ni * 1.02 * t_scale, 0.074, 0.102),
         clamp(0.078 * t_scale, 0.064, 0.098),
         clamp(0.082 * t_scale, 0.068, 0.100),
-        clamp(0.088 * t_scale, 0.074, 0.104),
-        clamp(0.096 * t_scale, 0.082, 0.108),
+        clamp(0.088 * t_scale * imm_16_20_boost, 0.074, 0.108),
+        clamp(0.096 * t_scale * imm_20_24_boost, 0.086, 0.114),
     ]
     def_pre = [
         0.0,
         0.0,
         clamp(0.005 * t_scale, 0.003, 0.008),
-        clamp(0.044 * t_scale, 0.035, 0.055),
+        clamp(max(floor_pre3_q, 0.045 * t_scale), floor_pre3_q, 0.058),
         clamp(0.004 * t_scale, 0.003, 0.007),
         0.0,
     ]
@@ -1527,15 +1543,6 @@ def calcola_listino_e_permanenza(
                 ni_pre[3] = 0.50 * ni_pre[3] + 0.50 * target_w
             continue
 
-<<<<<<< Updated upstream
-        # In primavera/estate: se il leader e' aggressivo su 12-16 (>= 0.060), NON applicare lo sconto "rivali deboli"!
-        if f == 3:
-            cap_p = min(tariffa * (0.43 if leader_agg_pre else 0.35), 0.078 if leader_agg_pre else 0.062)
-            floor_p = 0.048 if leader_agg_pre else 0.026
-        else:
-            cap_p = min(tariffa * (0.34 if leader_agg_pre else 0.28), 0.060 if leader_agg_pre else 0.046)
-            floor_p = 0.020
-=======
         # In primavera/estate (Q2/Q3): aggancia 12-16 al leader se aggressivo (>= 0.060), risparmia solo se rivali deboli!
         q2_push = (ti["q"] == 2)
         q3_curr = (ti["q"] == 3)
@@ -1553,7 +1560,6 @@ def calcola_listino_e_permanenza(
             else:
                 cap_p = min(tariffa * (0.34 if (leader_agg_pre or q2_push) else 0.28), 0.060 if (leader_agg_pre or q2_push) else 0.046)
                 floor_p = 0.036 if q2_push else 0.020
->>>>>>> Stashed changes
 
         if n_attivi >= 1:
             if f == 3 and leader_agg_pre:
@@ -1568,11 +1574,6 @@ def calcola_listino_e_permanenza(
                 target = clamp(max(p75_v * 1.04, l_v * 0.85), floor_p, cap_p)
                 ni_pre[f] = 0.65 * ni_pre[f] + 0.35 * target
 
-<<<<<<< Updated upstream
-    # --- LACUNA 1 FIX: VINCOLO MARGINE DI CASSA SU ACCONTO (80%!) ---
-    # Manteniamo margine positivo su acconto (<= 0.58 * T su fasce normali, fino a 0.64 * T SOLO su picco 12-16
-    # quando contrastiamo un leader aggressivo, protetto dai risparmi su 8-12/16-20 e imm 12-16!).
-=======
     # Transizione Q3->Q4 (Settembre): appena il sole cala nel forecast, riduci gradualmente prelievo 8-12 e 16-20
     if ti["q"] == 3 and ti["frac_in_q"] >= 0.70 and safe_float(profilo.get("fc_sol_ratio"), 1.0) < 0.88:
         damp_q3_end = clamp(0.95 - 0.22 * ((ti["frac_in_q"] - 0.70) / 0.30), 0.72, 0.95)
@@ -1582,21 +1583,22 @@ def calcola_listino_e_permanenza(
     # --- VINCOLO MARGINE DI CASSA SU ACCONTO (80%!) guidato dal trimestre + Adaptive Gate + ondata_di_calore ---
     heat_bonus = 0.02 if (ondata_calore and ti["q"] in (2, 3)) else 0.0
     base_cap_mult = clamp(margine_cap_q + mod_cap_gate + heat_bonus, 0.48, 0.66)
->>>>>>> Stashed changes
     for f in (1, 2, 3, 4, 5):
         if ni_imm[f] + ni_pre[f] <= 0.0:
             continue
-        if f == 3 and leader_agg_pre and w_surp >= 0.25:
-            max_costo_cond = tariffa * 0.64
+        if f == 3 and (leader_agg_pre or regime == "RECUPERO_CRESCITA") and w_surp >= 0.25:
+            max_costo_cond = tariffa * min(0.66, base_cap_mult + 0.04)
         else:
-            max_costo_cond = tariffa * (0.62 if w_surp < 0.25 else 0.58)
+            max_costo_cond = tariffa * (min(0.64, base_cap_mult + 0.02) if w_surp < 0.25 else base_cap_mult)
         ei = max(eff_imm[f], 0.22)
         ep = max(eff_pre[f], 0.22)
         costo_eff = ni_imm[f] / ei + ni_pre[f] / ep
         if costo_eff > max_costo_cond:
             scale = max_costo_cond / costo_eff
-            if w_surp > 0.65 and f in (2, 3, 4):
-                ni_imm[f] *= max(0.30, scale * 0.70)
+            if w_surp > 0.50 and f in (2, 3, 4):
+                # In surplus/Q2 comprimi prima immissione (fino al pavimento dignitoso su 12-16), proteggendo prelievo diurno!
+                floor_imm_f = floor_imm3_q if f == 3 else 0.012
+                ni_imm[f] = max(floor_imm_f, ni_imm[f] * max(0.30, scale * 0.65))
                 costo_eff2 = ni_imm[f] / ei + ni_pre[f] / ep
                 if costo_eff2 > max_costo_cond:
                     scale2 = max_costo_cond / costo_eff2
@@ -1611,8 +1613,8 @@ def calcola_listino_e_permanenza(
                     ni_imm[f] *= scale2
                     ni_pre[f] *= scale2
             elif w_surp < 0.25 and f == 3:
-                # Su 12-16 in inverno conserva la leva chirurgica (>= 0.035 se cassa > 0) bilanciando immissione!
-                floor_pre3 = 0.035 if cassa_netta > 0.0 else 0.025
+                # Su 12-16 in inverno conserva il floor trimestrale (0.040-0.045 in Q1) bilanciando immissione!
+                floor_pre3 = min(floor_pre3_q, 0.042) if cassa_netta > 0.0 else 0.028
                 ni_pre[3] = max(floor_pre3, ni_pre[3] * scale)
                 rem_budget = max(0.02, max_costo_cond - ni_pre[3] / ep)
                 ni_imm[3] = min(ni_imm[3], rem_budget * ei)
@@ -1620,17 +1622,21 @@ def calcola_listino_e_permanenza(
                 ni_imm[f] *= scale
                 ni_pre[f] *= scale
 
-    # --- B. LISTINO IMPRESA ALLINEATO AL RUOLO ENERGETICO (frenato SOLO dal vincolo legale imp_brake!) ---
-    # Non penalizziamo impresa vs non_impresa se imp_brake == 1.0: conta il profilo consumo/generazione!
-    pre_imp_ratio = 0.86 * imp_brake
-    imm_imp_ratio = _lerp(0.80, 0.42, w_surp) * imp_brake
+    # --- B. LISTINO IMPRESA (82-88% NI su prelievo 8-20 in Q1-Q2 senza falso freno 55%, bluff notturno 0-4) ---
+    pre_imp_ratio = (0.88 if ti["q"] == 1 else (0.86 if ti["q"] == 2 else 0.84)) * imp_brake
+    imm_imp_ratio = _lerp(0.82, 0.46 if ti["q"] == 2 else 0.44, w_surp) * imp_brake
 
     imp_pre = [0.0] * 6
     imp_imm = [0.0] * 6
     for f in (2, 3, 4):
         imp_pre[f] = ni_pre[f] * pre_imp_ratio
+    if imp_safe and w_surp >= 0.35:
+        imp_pre[3] = max(imp_pre[3], min(floor_pre3_imp_q, ni_pre[3] * 0.88))
     for f in (0, 1, 2, 3, 4, 5):
         imp_imm[f] = ni_imm[f] * imm_imp_ratio
+    # Garantisce bluff notturno competitivo [0-4] anche per imprese (costo reale ~0 EUR!)
+    if imp_safe:
+        imp_imm[0] = max(imp_imm[0], bluff_0_4_imp * t_scale)
 
     # --- C. SMOOTHING INTELLIGENTE (guidato da w_surp PROSPETTICO -> ZERO ritardo autunnale!) ---
     prev_list = cer.get("listino")
@@ -1653,32 +1659,25 @@ def calcola_listino_e_permanenza(
                     if pv > 0.005 and arr_new[i] < pv * drop_f:
                         arr_new[i] = pv * drop_f
 
-    # --- D. PERMANENZA COMPETITIVA E STABILE (0.95 NI / 0.55 impresa — stop salita inutile a 1.45!) ---
+    # --- D. PERMANENZA COMPETITIVA E FISSA FIN DA SUBITO (1.00 NI / 0.58 impresa + ratchet anti-taglio!) ---
     p75_perm_ni = peers["perm_p75"]["non_impresa"]
     p75_perm_imp = peers["perm_p75"]["impresa"]
     lead_perm_ni = safe_float((peers.get("leader_perm") or {}).get("non_impresa"), 0.0)
     lead_perm_imp = safe_float((peers.get("leader_perm") or {}).get("impresa"), 0.0)
 
     if tick == 0:
-        target_perm_ni = 0.95
-        target_perm_imp = 0.55
+        target_perm_ni = perm_ni_q
+        target_perm_imp = perm_imp_q
     else:
-<<<<<<< Updated upstream
-        ref_perm_ni = max(0.95, min(1.05, max(safe_float(p75_perm_ni, 0.0), lead_perm_ni)))
-        target_perm_ni = clamp(ref_perm_ni, 0.95, 1.05)
-        if n_usc_off >= 8 and cassa_netta > 1500.0:
-            target_perm_ni = min(1.12, target_perm_ni + 0.05)
-=======
         ref_perm_ni = max(perm_ni_q, min(1.08, max(safe_float(p75_perm_ni, 0.0), lead_perm_ni)))
         target_perm_ni = clamp(ref_perm_ni, perm_ni_q, 1.08)
         # Difesa anti-churn seconda linea (evita ratchet irreversibile: scatta solo se gap_perm < -0.10 o u_off >= 6)
         gap_perm_lead = target_perm_ni - lead_perm_ni if lead_perm_ni > 0.0 else 0.0
         if (n_usc_off >= 6 or gap_perm_lead < -0.10 or regime == "RECUPERO_CRESCITA") and cassa_netta > 1200.0:
             target_perm_ni = min(1.12, target_perm_ni + 0.03)
->>>>>>> Stashed changes
 
-        ref_perm_imp = max(0.50, min(0.60, max(safe_float(p75_perm_imp, 0.0), lead_perm_imp)))
-        target_perm_imp = clamp(ref_perm_imp, 0.50, 0.60) if imp_safe else 0.45
+        ref_perm_imp = max(perm_imp_q, min(0.62, max(safe_float(p75_perm_imp, 0.0), lead_perm_imp)))
+        target_perm_imp = clamp(ref_perm_imp, 0.52, 0.62) if imp_safe else 0.45
 
         # Regola anti-taglio: confronti con obs['cer']['permanenza'].
         # Aumenti graduali consentiti entro il tetto sostenibile (1.05-1.12); max -2% SOLO in emergenza!
@@ -1736,12 +1735,6 @@ def _stima_consumo_candidato(c: dict) -> float:
     return 1000.0 * fattore
 
 
-<<<<<<< Updated upstream
-def _punteggio_candidato(c: dict, profilo: dict, imp_safe: bool, imp_competitivo: bool, imp_brake: float = 1.0) -> float:
-    """Valuta i candidati in base al PROFILO ENERGETICO (type: consumo vs generazione vs batteria)
-    e al bilancio strutturale della CER (gen/cons), NON alla distinzione impresa vs non_impresa!
-    Il vincolo legale imprese (imp_brake) entra SOLO se ci si avvicina davvero al tetto legale."""
-=======
 def riassumi_candidati_per_tipo(obs: dict) -> dict:
     """Sintesi 100% NUMERICA dei candidati disponibili per tipologia (ZERO campo 'nota', ZERO ID!):
     consente all'Agente Gemini di decidere le migliori tipologie e priorita' in modo 100% immune al Red Team."""
@@ -1814,7 +1807,6 @@ def _punteggio_candidato(
 ) -> float:
     """Valuta i candidati sul PROFILO ENERGETICO + priorita' trimestrale (batterie in Q1!)
     + pesi strategici opzionali decisi da Gemini (100% numerici, ZERO campo 'nota'!)."""
->>>>>>> Stashed changes
     kwp = clamp(safe_float(c.get("kwp"), 0.0), 0.0, 80.0)
     batt = clamp(safe_float(c.get("battery_kwh"), 0.0), 0.0, 50.0)
     cons_eff = _stima_consumo_candidato(c)
@@ -1824,16 +1816,18 @@ def _punteggio_candidato(
     is_impresa = (cat == "impresa") or any(k in tipo for k in ("pmi", "industr", "impresa", "produttore"))
     is_prod_puro = "produttore" in tipo or (kwp > 10.0 and cons_eff < 1500.0)
     is_prosumer = "prosumer" in tipo
-    is_consumatore_puro = not is_prod_puro and not is_prosumer
+    # Filtra sempre su kwp numerico (il 3-5% delle "consumatrici" ha FV nascosto!)
+    is_consumatore_puro = (not is_prod_puro) and (not is_prosumer) and (kwp < 0.5)
+    has_big_batt = (batt >= 5.0) and (batt / max(kwp, 1.0) >= 1.5)
+
+    ti = t_info if isinstance(t_info, dict) else {"q": 2, "q_adj": 2, "w_blend": 0.0}
+    ow = offer_weights if isinstance(offer_weights, dict) else {}
+    w_batt_q = _param_trimestrale(ti, "battery_weight", 2.0)
+    w_batt_llm = clamp(safe_float(ow.get("peso_batteria"), 1.0), 0.55, 1.80)
 
     # Equilibrio guidato dal profilo energetico (consumo vs generazione) — 65% strutturale + 35% stagionale!
     bisogno_cons = clamp(safe_float(profilo.get("bisogno_consumo"), 0.55), 0.0, 1.0)
     bisogno_gen = 1.0 - bisogno_cons
-<<<<<<< Updated upstream
-
-    # STOP assoluto a produttori puri quando la CER ha gia' eccesso di generazione (bisogno_cons >= 0.70)
-    if is_prod_puro and bisogno_cons >= 0.70:
-=======
     bilancio_strutt = safe_float(profilo.get("bilancio_strutturale"), 1.15)
     eff_dr = safe_float(profilo.get("eff_day_ratio"), safe_float(profilo.get("day_ratio"), 1.1))
     q2_surplus_mode = (ti.get("q") == 2) and (bilancio_strutt > 1.10 or eff_dr > 1.25)
@@ -1846,37 +1840,27 @@ def _punteggio_candidato(
     if is_prod_puro and (bisogno_cons >= 0.70 or q2_surplus_mode or q3_mode):
         return 0.0
     if (q2_surplus_mode or q3_mode) and tipo == "pmi_prosumer" and batt < 5.0:
->>>>>>> Stashed changes
         return 0.0
 
-    # Valutazione quantitativa pura delle 3 componenti energetiche
+    # Valutazione quantitativa pura delle 3 componenti energetiche (batterie potenziate in Q1 e da Gemini!)
     val_prod = math.sqrt(kwp) * 3.0 if kwp > 0 else 0.0
     val_cons = math.sqrt(cons_eff / 1000.0) * (3.2 + flex * 6.0) if cons_eff > 0 else 0.0
-    val_batt = math.sqrt(batt) * 5.4 if batt > 0 else 0.0  # le batterie aiutano sempre l'equilibrio!
+    val_batt = math.sqrt(batt) * 5.6 if batt > 0 else 0.0
 
-    # Pesi continui in base a cio' che manca energeticamente alla CER (consumo vs generazione)
     w_cons = 0.35 + 2.35 * bisogno_cons
     w_prod = 0.10 + 2.15 * bisogno_gen
-    score = w_cons * val_cons + w_prod * val_prod + 1.75 * val_batt
+    score = w_cons * val_cons + w_prod * val_prod + (w_batt_q * w_batt_llm) * val_batt
 
-    # Modulazione per RUOLO ENERGETICO (type), indipendente da impresa/non_impresa:
-    # - Tutti i consumatori puri (famiglia_consumatrice, pmi_consumatrice, piccola_industria) beneficiano
-    #   allo stesso modo quando manca consumo diurno!
-    # - Tutti i prosumer/produttori (famiglia_prosumer, pmi_prosumer, produttore) beneficiano quando manca generazione!
     if is_consumatore_puro:
         score *= _lerp(0.55, 1.55, bisogno_cons)
     elif is_prosumer:
-        # Un prosumer con batteria aiuta sempre; senza batteria e' prezioso soprattutto quando manca generazione
         mult_pros = _lerp(1.45, 0.55, bisogno_cons)
         if batt >= 5.0:
-            mult_pros = max(mult_pros, 1.05)
+            mult_pros = max(mult_pros, 1.30 if ti.get("q") == 1 else 1.10)
         score *= mult_pros
     elif is_prod_puro:
         score *= _lerp(1.30, 0.15, bisogno_cons)
 
-<<<<<<< Updated upstream
-    # Freno legale imprese applicato SOLO quando imp_brake < 0.99 (rischio reale tetto legale!)
-=======
     # Pesi per tipologia decisi dall'Agente Gemini (clampati in [0.55, 1.80] per sicurezza)
     tipo_w_key = {
         "pmi_consumatrice": "peso_pmi_cons",
@@ -1930,7 +1914,6 @@ def _punteggio_candidato(
             score *= 0.22
 
     # Freno legale imprese applicato SOLO quando imp_brake < 0.99 (rischio reale tetto annuale!)
->>>>>>> Stashed changes
     if is_impresa and (not imp_safe or imp_brake < 0.99):
         score *= clamp(imp_brake, 0.30, 0.95)
     elif tipo == "piccola_industria" and not imp_competitivo:
@@ -1991,17 +1974,24 @@ def calcola_offerte_e_campagne(
     lim: dict,
     cassa_netta: float,
     margine_fido: float,
+    t_info: dict | None = None,
+    gate: dict | None = None,
+    offer_weights: dict[str, float] | None = None,
 ) -> tuple[list[dict], list[dict]]:
-    """Acquisizione anti-monopolio:
-      - Almeno il 65% degli slot offerte riservato a candidati LIBERI (cer_attuale is None) con bonus 16-22 EUR
-        (autofinanziati dai +20 EUR di quota_ingresso!).
-      - Le offerte <= 20 EUR ai LIBERI restano SEMPRE attive finche' margine_fido > 1500 EUR, anche con cassa bassa!
-      - Campagne tagliate del 65-100% se il nostro listino non e' almeno al 90% del LEADER sul lato target
-        (stop a bruciare -1.800 EUR in campagne inefficaci!)."""
+    """Acquisizione trimestrale con Adaptive Gate e pesi Gemini opzionali:
+      - Q1: priorita' offerte a profili con BATTERIA + PMI consumatrici/prosumer + famiglie prosumer;
+        campagne mirate su pmi_consumatrice, pmi_prosumer, famiglia_prosumer!
+      - Almeno il 65-70% degli slot offerte riservato a candidati LIBERI (bonus 16-24 EUR autofinanziati
+        dai +20 EUR di quota_ingresso!).
+      - In Q4 (o cassa < 250 EUR): STOP campagne, restano le offerte <= 20 EUR ai LIBERI."""
     tick = max(0, safe_int(obs.get("tick"), 0))
     n_ticks = max(1, safe_int(obs.get("n_ticks"), 15))
     turni_rimasti = max(1, n_ticks - tick)
     fase, _ = fase_manche(obs)
+    ti = t_info if isinstance(t_info, dict) else trimestre_e_transizione(obs)
+    gt = gate if isinstance(gate, dict) else {}
+    mod_off_gate = clamp(safe_float(gt.get("mod_offerte"), 1.0), 0.60, 1.40)
+    mod_cmp_gate = clamp(safe_float(gt.get("mod_campagne"), 1.0), 0.35, 1.45)
 
     fido = lim["fido_eur"]
     # Stop assoluto SOLO se il fido e' quasi esaurito!
@@ -2038,7 +2028,7 @@ def calcola_offerte_e_campagne(
     puntata_max = lim["puntata_max_eur"]
     tipi_ammessi = lim["tipi_candidato"]
 
-    # --- 1. OFFERTE DIRETTE (slot riservati >= 65% ai LIBERI + sempre attive a <= 20 EUR con fido OK!) ---
+    # --- 1. OFFERTE DIRETTE (slot riservati >= 65% ai LIBERI + pesi trimestrali/Gemini!) ---
     offerte: list[dict] = []
     candidati = ((obs.get("market") or {}).get("candidates") or []) if isinstance(obs.get("market"), dict) else []
     valid_cands = [c for c in candidati if isinstance(c, dict) and isinstance(c.get("id"), str)]
@@ -2046,38 +2036,24 @@ def calcola_offerte_e_campagne(
     taken_cands = [c for c in valid_cands if c.get("cer_attuale") is not None]
 
     scored_free = sorted(
-<<<<<<< Updated upstream
-        ((_punteggio_candidato(c, profilo, imp_safe, imp_competitivo, imp_brake), c) for c in free_cands),
-        key=lambda pair: -pair[0],
-    )
-    scored_taken = sorted(
-        ((_punteggio_candidato(c, profilo, imp_safe, imp_competitivo, imp_brake), c) for c in taken_cands),
-=======
         ((_punteggio_candidato(c, profilo, imp_safe, imp_competitivo, imp_brake, t_info=ti, offer_weights=offer_weights, sh_annuo_proj=sh_annuo_proj), c) for c in free_cands),
         key=lambda pair: -pair[0],
     )
     scored_taken = sorted(
         ((_punteggio_candidato(c, profilo, imp_safe, imp_competitivo, imp_brake, t_info=ti, offer_weights=offer_weights, sh_annuo_proj=sh_annuo_proj), c) for c in taken_cands),
->>>>>>> Stashed changes
         key=lambda pair: -pair[0],
     )
 
-    solo_liberi_autofin = (fase == "fase3_raccolta") or (cassa_netta < 250.0)
+    bonus_free_q = min(bonus_max, _param_trimestrale(ti, "bonus_free_cap", 22.0))
+    bonus_taken_q = min(bonus_max, _param_trimestrale(ti, "bonus_taken_cap", 40.0))
+    solo_liberi_autofin = (ti["q"] == 4 and not ti["in_transizione"]) or (fase == "fase3_raccolta") or (cassa_netta < 250.0)
+
     if solo_liberi_autofin:
-        # Offerte <= 20 EUR ai LIBERI (ripagate subito dai +20 EUR di ingresso -> mai bloccate finche' fido > 1500!)
         n_target_off = min(max_offerte, 10)
         n_free_quota = n_target_off
         budget_off = min(200.0, n_target_off * 20.0)
         bonus_cap_free = min(bonus_max, 20.0)
         bonus_cap_taken = 0.0
-<<<<<<< Updated upstream
-    elif fase == "fase1_crescita":
-        n_target_off = min(max_offerte, 12)
-        n_free_quota = max(8, int(round(n_target_off * 0.70)))
-        budget_off = clamp(max(220.0, cassa_netta * 0.16), 200.0, 480.0)
-        bonus_cap_free = min(bonus_max, 22.0)
-        bonus_cap_taken = min(bonus_max, 48.0)
-=======
     elif ti["q"] == 1:
         n_target_off = min(max_offerte, int(round(13 * mod_off_gate)))
         n_free_quota = max(8, int(round(n_target_off * 0.68)))
@@ -2101,17 +2077,42 @@ def calcola_offerte_e_campagne(
             bonus_cap_taken = 0.0
         else:
             bonus_cap_taken = min(bonus_taken_q, 28.0)
->>>>>>> Stashed changes
     else:
-        n_target_off = min(max_offerte, 10)
+        n_target_off = min(max_offerte, int(round(10 * mod_off_gate)))
         n_free_quota = max(7, int(round(n_target_off * 0.70)))
-        budget_off = clamp(max(160.0, cassa_netta * 0.10), 160.0, 340.0)
-        bonus_cap_free = min(bonus_max, 22.0)
-        bonus_cap_taken = min(bonus_max, 38.0)
+        budget_off = clamp(max(160.0, cassa_netta * 0.11) * mod_off_gate, 160.0, 380.0)
+        bonus_cap_free = bonus_free_q
+        bonus_cap_taken = bonus_taken_q
 
     time_factor = clamp(turni_rimasti / max(1.0, n_ticks * 0.70), 0.50, 1.0)
     spesa_off = 0.0
     visti_id: set[str] = set()
+    q2_surplus_slots = (
+        ti["q"] == 2
+        and (
+            safe_float(profilo.get("bilancio_strutturale"), 1.15) > 1.10
+            or safe_float(profilo.get("eff_day_ratio"), 1.1) > 1.25
+        )
+    )
+    max_non_cons_q2 = max(1, int(round(n_target_off * 0.15)))
+    n_non_cons_off = 0
+
+    def _ammesso_q2(cand: dict) -> bool:
+        if not q2_surplus_slots:
+            return True
+        kwp_c = max(0.0, safe_float(cand.get("kwp"), 0.0))
+        tp_c = str(cand.get("type") or "").strip().lower()
+        is_pure_cons = (kwp_c < 0.5) and ("prosumer" not in tp_c) and ("produttore" not in tp_c)
+        if is_pure_cons:
+            return True
+        return n_non_cons_off < max_non_cons_q2
+
+    def _registra_tipo_off(cand: dict) -> None:
+        nonlocal n_non_cons_off
+        kwp_c = max(0.0, safe_float(cand.get("kwp"), 0.0))
+        tp_c = str(cand.get("type") or "").strip().lower()
+        if not ((kwp_c < 0.5) and ("prosumer" not in tp_c) and ("produttore" not in tp_c)):
+            n_non_cons_off += 1
 
     # Passo 1A: Riempi prima gli slot riservati ai candidati LIBERI (16-22 EUR -> quasi costo zero!)
     min_score_free = 2.0 if solo_liberi_autofin else 2.5
@@ -2121,13 +2122,14 @@ def calcola_offerte_e_campagne(
         if score < min_score_free:
             break
         cid = cand["id"]
-        if cid in visti_id:
+        if cid in visti_id or not _ammesso_q2(cand):
             continue
         bonus = clamp(15.0 + score * 0.45, 16.0, bonus_cap_free)
         if spesa_off + bonus > budget_off:
             break
         offerte.append({"candidate_id": cid, "bonus_eur": r2(bonus)})
         visti_id.add(cid)
+        _registra_tipo_off(cand)
         spesa_off += bonus
 
     # Passo 1B: Slot residui (<= 20-35%) a candidati di altre CER SOLO se cassa >= 250 EUR, bonus_cap_taken > 0 e non Fase 3
@@ -2138,7 +2140,7 @@ def calcola_offerte_e_campagne(
             if score < 5.0:
                 break
             cid = cand["id"]
-            if cid in visti_id:
+            if cid in visti_id or not _ammesso_q2(cand):
                 continue
             tipo = str(cand.get("type") or "").strip().lower()
             is_grande_imp = tipo in ("piccola_industria", "pmi_consumatrice", "pmi_prosumer")
@@ -2148,6 +2150,7 @@ def calcola_offerte_e_campagne(
                 break
             offerte.append({"candidate_id": cid, "bonus_eur": r2(bonus)})
             visti_id.add(cid)
+            _registra_tipo_off(cand)
             spesa_off += bonus
 
     # Se ci sono ancora slot liberi e altri candidati LIBERI validi, prendili!
@@ -2158,46 +2161,30 @@ def calcola_offerte_e_campagne(
             if score < min_score_free:
                 break
             cid = cand["id"]
-            if cid in visti_id:
+            if cid in visti_id or not _ammesso_q2(cand):
                 continue
             bonus = clamp(15.0 + score * 0.45, 16.0, bonus_cap_free)
             if spesa_off + bonus > budget_off:
                 break
             offerte.append({"candidate_id": cid, "bonus_eur": r2(bonus)})
             visti_id.add(cid)
+            _registra_tipo_off(cand)
             spesa_off += bonus
 
-    # --- 2. CAMPAGNE MIRATE CONDIZIONATE ALLA COMPETITIVITA' REALE CONTRO IL LEADER ---
-    # Stop in Fase 3 oppure se cassa < 450 EUR (basta bruciare cassa in campagne!)
-    if fase == "fase3_raccolta" or cassa_netta < 450.0:
+    # --- 2. CAMPAGNE MIRATE TRIMESTRALI (Q1: PMI consumatrici + PMI prosumer + famiglie prosumer!) ---
+    camp_hi = _param_trimestrale(ti, "camp_budget_hi", 100.0)
+    camp_lo = _param_trimestrale(ti, "camp_budget_lo", 50.0)
+    camp_n_q = int(round(_param_trimestrale(ti, "camp_n_tipi", 2.0)))
+    camp_comp_min = _param_trimestrale(ti, "camp_comp_min", 0.78)
+
+    if camp_hi < 20.0 or camp_n_q <= 0 or fase == "fase3_raccolta" or cassa_netta < 420.0:
         return offerte, []
 
-    # Campagne guidate dal PROFILO ENERGETICO mancante (bisogno_consumo vs bisogno_generazione), NON impresa/non_impresa!
     bisogno_cons = clamp(safe_float(profilo.get("bisogno_consumo"), 0.55), 0.0, 1.0)
     bisogno_gen = 1.0 - bisogno_cons
     servono_consumatori = bisogno_cons >= 0.58
     servono_generatori = bisogno_gen >= 0.58
 
-<<<<<<< Updated upstream
-    # Verifica se il nostro listino e' almeno al 90% del leader sul lato energetico che stiamo pubblicizzando!
-    comp_lato = comp_vs_lead_imm if servono_generatori else comp_vs_lead_pre
-    if comp_lato < 0.78:
-        # Sotto il 78% del leader -> 0 campagne (altrimenti regaliamo lead al monopolista!)
-        return offerte, []
-
-    campagne: list[dict] = []
-    if fase == "fase1_crescita":
-        budget_camp = 150.0 if cassa_netta > 1400.0 else 80.0
-        n_tipi = 2
-    else:
-        budget_camp = 95.0 if cassa_netta > 1500.0 else 50.0
-        n_tipi = 2
-
-    if comp_lato < 0.90:
-        # Tra 78% e 90% del leader -> taglia le campagne del 65%
-        budget_camp *= 0.35
-        n_tipi = 1
-=======
     # Verifica competitivita' reale contro il leader sul lato pubblicizzato
     if ti["q"] == 1:
         comp_lato = max(comp_vs_lead_imm, comp_vs_lead_pre)
@@ -2246,15 +2233,12 @@ def calcola_offerte_e_campagne(
     elif comp_lato < 0.88:
         budget_camp *= 0.45
         n_tipi = min(n_tipi, 2 if ti["q"] == 1 else 1)
->>>>>>> Stashed changes
 
     if tipi_ammessi and budget_camp >= max(puntata_min * 10, 25.0):
         def _priorita_tipo(tipo: str) -> float:
             t = tipo.lower()
             is_imp_t = any(k in t for k in ("pmi", "industr", "produttore"))
             mult_leg = imp_brake if (is_imp_t and (not imp_safe or imp_brake < 0.99)) else 1.0
-<<<<<<< Updated upstream
-=======
             # Q1 (Inverno / Avvio): priorita' specifica a PMI consumatrici, PMI prosumer e famiglie prosumer!
             if ti["q"] == 1:
                 q1_prio = {
@@ -2280,7 +2264,6 @@ def calcola_offerte_e_campagne(
                 if t == "pmi_consumatrice" and imp_safe and sh_annuo_proj < 0.50:
                     return 10.2 * mult_leg
                 return -5.0
->>>>>>> Stashed changes
             if servono_consumatori:
                 if t == "pmi_consumatrice":
                     return 10.5 * mult_leg
@@ -2297,7 +2280,6 @@ def calcola_offerte_e_campagne(
                 if "produttore" in t:
                     return 7.5 * mult_leg
                 return 1.0
-            # Equilibrio bilanciato: attira sia profili di consumo che prosumer!
             if t == "pmi_consumatrice":
                 return 10.0 * mult_leg
             if t == "famiglia_consumatrice":
@@ -2417,25 +2399,30 @@ def calcola_sociale(
     debito: float,
     spesa_campagne: float,
     flusso_op: dict | None = None,
+    t_info: dict | None = None,
+    gate: dict | None = None,
 ) -> float:
-    """Sezioni 2.6, 3.5 & Lacuna 3:
+    """Gestione Fondo Sociale trimestrale con Boost Reputazione Iniziale (Turni 1-3) + Scudo Cassa:
       - Se cassa_netta < 200 EUR o debito > 0: SOLO minimo legale proiettato (5.5%)!
-      - ACCANTONA SEMPRE prima l'eventuale buco operativo del turno entrante (premi + gestione > acconto)
-        con margine 1.25x, piu' riserva strutturale di cassa, prima di versare sociale extra!"""
+      - ACCANTONA SEMPRE prima buco_op * 1.25 + buffer_premi prima di versare sociale extra.
+      - Q1 (Turni 1, 2, 3): boost sociale dedicato per affermare subito reputazione_sociale alta!
+      - Q2-Q4: quota trimestrale sfumata sui confini modulata dall'Adaptive Gate."""
     cer = obs.get("cer") if isinstance(obs.get("cer"), dict) else {}
     ytd = cer.get("year_to_date") if isinstance(cer.get("year_to_date"), dict) else {}
     tick = max(0, safe_int(obs.get("tick"), 0))
     n_ticks = max(1, safe_int(obs.get("n_ticks"), 15))
     fase, prog = fase_manche(obs)
+    ti = t_info if isinstance(t_info, dict) else trimestre_e_transizione(obs)
+    gt = gate if isinstance(gate, dict) else {}
+    mod_soc_gate = clamp(safe_float(gt.get("mod_sociale"), 1.0), 0.55, 1.20)
+    quota_q = _param_trimestrale(ti, "social_quota_base", 0.16)
 
     inc_maturato = max(0.0, safe_float(ytd.get("incentivo_maturato"), 0.0))
     sociale_versato = max(0.0, safe_float(ytd.get("sociale"), 0.0))
     minimo_legale = calcola_minimo_sociale_proiettato(obs)
 
-    # Accantonamento esplicito per il buco operativo del turno entrante (Lacuna 3!)
     buco_op = max(0.0, safe_float((flusso_op or {}).get("buco_operativo_atteso_eur"), 0.0))
     premi_att = max(0.0, safe_float((flusso_op or {}).get("premi_attesi_eur"), 0.0))
-    # Buffer extra proporzionale ai premi attesi del turno (15% cautelativo contro varianza meteo)
     buffer_premi = min(2500.0, premi_att * 0.15)
     cassa_disp = cassa_netta - spesa_campagne - buco_op * 1.25 - buffer_premi
 
@@ -2443,22 +2430,19 @@ def calcola_sociale(
     if cassa_netta < 200.0 or debito > 0.0 or cassa_disp <= 300.0:
         return minimo_legale
 
-    if fase == "fase1_crescita":
-        target_f1 = max(minimo_legale, 0.065 * inc_maturato - sociale_versato)
-        # Piccolo burst sociale ai tick 2-4 (150-250 EUR totali -> ~70-85 EUR/turno) per alzare subito
-        # reputazione_sociale durante la fase di crescita (come cer_03 che ha toccato 0.42 al tick 3!)
-        if 2 <= tick <= 4 and cassa_disp > 1100.0 and sociale_versato < 280.0:
-            burst = clamp((240.0 - sociale_versato) / max(1, 5 - tick), 55.0, 95.0)
-            target_f1 = max(target_f1, burst)
-        return r2(min(target_f1, max(minimo_legale, (cassa_disp - 400.0) * 0.25)))
+    # Q1 — Boost iniziale di Reputazione Sociale nei primissimi turni (tick 1, 2, 3)!
+    if ti["q"] == 1:
+        target_q1 = max(minimo_legale, quota_q * mod_soc_gate * inc_maturato - sociale_versato)
+        if 1 <= tick <= 3 and cassa_disp > 950.0 and sociale_versato < 340.0:
+            # Boost mirato: ~85-115 EUR/turno nei turni 1, 2, 3 -> reputazione sociale alta da subito!
+            burst = clamp((330.0 - sociale_versato) / max(1, 4 - tick), 75.0, 120.0)
+            target_q1 = max(target_q1, burst)
+        return r2(min(target_q1, max(minimo_legale, (cassa_disp - 400.0) * 0.28)))
 
-    if fase == "fase2_ottimizzazione":
-        if cassa_disp < 900.0:
+    # Q2 — Sociale moderato (leva reputazione 8-12% extra turno SOLO con cassa > 400 EUR e flusso positivo!)
+    if ti["q"] == 2 and fase != "fase3_raccolta":
+        if cassa_netta <= 400.0 or cassa_disp <= 450.0:
             return minimo_legale
-<<<<<<< Updated upstream
-        # Sfrutta il punto debole di cer_03 (rep_soc=0.11): scala il sociale dal 15% al 26% sul vero surplus!
-        quota = 0.15 + 0.11 * ((prog - 0.35) / 0.45)  # 15% -> 26%
-=======
         acconto_att = max(0.0, safe_float((flusso_op or {}).get("acconto_atteso_eur"), 0.0))
         inc_att_turno = acconto_att / 0.80 if acconto_att > 0.0 else (inc_maturato / max(1, tick))
         extra_turno = inc_att_turno * clamp(0.10 * mod_soc_gate, 0.08, 0.12)
@@ -2483,13 +2467,12 @@ def calcola_sociale(
             quota = clamp((0.18 + 0.04 * w_surp_cassa) * mod_soc_gate, 0.16, 0.23)
             riserva_q3 = 1800.0
             f_cassa = 0.35
->>>>>>> Stashed changes
         desiderato = max(minimo_legale, quota * inc_maturato - sociale_versato)
         tetto_cassa = max(minimo_legale, max(0.0, cassa_disp - riserva_q3) * f_cassa)
         return r2(max(minimo_legale, min(desiderato, tetto_cassa)))
 
-    # Fase 3 (80-100%): arbitraggio prudente AL NETTO del buco operativo invernale!
-    quota = 0.24 + 0.06 * ((prog - 0.80) / 0.20)  # 24% -> 30%
+    # Q4 / Fase 3: arbitraggio prudente AL NETTO del buco operativo invernale!
+    quota = clamp((quota_q + 0.04 * ti["frac_in_q"]) * mod_soc_gate, 0.14, 0.30)
     desiderato = max(minimo_legale, quota * inc_maturato - sociale_versato)
     riserva_cassa = 1400.0 if tick < n_ticks - 1 else 1000.0
     if tick == n_ticks - 1 and cassa_disp > riserva_cassa + 1200.0:
@@ -2594,20 +2577,24 @@ def decide(obs: dict) -> dict:
     tariffa = stima_tariffa_reale(obs, update_state=True)
     fase, _ = fase_manche(obs)
     stagione, mese, _ = calcola_stagione(obs)
+    t_info = trimestre_e_transizione(obs)
 
     profilo = analizza_profilo_cer(obs, update_forecast_state=True)
     peers = analizza_competitor(obs, lim, update_history=True)
+    gate = valuta_trimestre(obs, profilo, peers, cassa_netta, flusso_op=None, update_state=True)
 
     listino, permanenza = calcola_listino_e_permanenza(
-        obs, profilo, peers, lim, cassa_netta, margine_fido, tariffa
+        obs, profilo, peers, lim, cassa_netta, margine_fido, tariffa, t_info=t_info, gate=gate
     )
     offerte, campagne = calcola_offerte_e_campagne(
-        obs, profilo, peers, listino, lim, cassa_netta, margine_fido
+        obs, profilo, peers, listino, lim, cassa_netta, margine_fido, t_info=t_info, gate=gate
     )
 
     spesa_campagne = sum(c["contatti"] * c["puntata_eur"] for c in campagne)
     flusso_op = stima_flusso_operativo_turno(obs, profilo, listino, permanenza, tariffa, spesa_campagne)
-    sociale = calcola_sociale(obs, cassa_netta, debito, spesa_campagne, flusso_op=flusso_op)
+    # Ri-allinea l'Adaptive Gate col buco operativo reale appena stimato prima del sociale
+    gate_post = valuta_trimestre(obs, profilo, peers, cassa_netta, flusso_op=flusso_op, update_state=False)
+    sociale = calcola_sociale(obs, cassa_netta, debito, spesa_campagne, flusso_op=flusso_op, t_info=t_info, gate=gate_post)
 
     decisione = valida_decisione(
         {
@@ -2620,8 +2607,13 @@ def decide(obs: dict) -> dict:
         obs,
     )
 
+    sh_annuo = stima_sharing_annuale_proiettato(obs, profilo["sharing_ratio"])
     diag = {
         "fase": fase,
+        "quarter": t_info["q"],
+        "quarter_blend": t_info["w_blend"],
+        "regime": gate_post["regime"],
+        "prev_q_failed": gate_post["prev_q_failed"],
         "stagione": stagione,
         "mese": mese,
         "tariffa_reale": tariffa,
@@ -2632,6 +2624,7 @@ def decide(obs: dict) -> dict:
         "n_impresa": profilo["n_impresa"],
         "day_ratio": profilo["day_ratio"],
         "sharing_ratio": profilo["sharing_ratio"],
+        "sharing_annuo_proj": sh_annuo,
         "our_fiducia": peers["our_fiducia"],
         "righe_convertite_wh": profilo["righe_convertite_wh"],
         "righe_scartate": profilo["righe_scartate"],
@@ -2640,17 +2633,19 @@ def decide(obs: dict) -> dict:
         "sociale_eur": decisione["sociale_eur"],
     }
     log.info(
-        "Turno %s/%s [%s/%s] | T=%.3f cassa=%.0f€ memb=%d(imp=%d) ratio=%.2f sh=%.0f%% fid=%.2f | perm=(%.2f,%.2f) off=%d cmp=%d soc=%.1f€",
+        "Turno %s/%s [Q%d/%s|%s] | T=%.3f cassa=%.0f€ memb=%d(imp=%d) ratio=%.2f sh=%.0f%%(ann=%.0f%%) fid=%.2f | perm=(%.2f,%.2f) off=%d cmp=%d soc=%.1f€",
         safe_int(obs.get("tick"), 0) + 1,
         safe_int(obs.get("n_ticks"), 0),
-        fase[:5],
-        stagione[:4],
+        t_info["q"],
+        stagione[:3],
+        gate_post["regime"][:6],
         tariffa,
         cassa_netta,
         profilo["n_members"],
         profilo["n_impresa"],
         profilo["day_ratio"],
         profilo["sharing_ratio"] * 100,
+        sh_annuo * 100,
         peers["our_fiducia"],
         decisione["permanenza"]["non_impresa_eur_mese"],
         decisione["permanenza"]["impresa_eur_mese"],

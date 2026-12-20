@@ -1,0 +1,820 @@
+=== RIEPILOGO MANCHE m261219-db1ed7 (agente_adk | cer_08) ===
+Stato: CONCLUSA
+Esito API Gemini: Stratega [API_OK=25 | ModFB=0 | FallbackLogico=0] | Analista [API_OK=24 | ModFB=0 | Fallback=0]
+Token API totali: input=206410 | output=8151 | totale=214561
+Tempi modello Gemini: totale=82831.2ms | media=3313.2ms | max=6055.1ms
+Tempi totali decide(): totale=92256.5ms | media=3690.3ms | max=6081.2ms
+
+Tick   Cassa€  Memb  In/Out Lib/Tot   Sh%  Fid   IncYTD      Perm Off Cmp   Soc€   API AnAPI  InTk  Out Mod(ms) Tot(ms)  Ack Focus      
+------------------------------------------------------------------------------------------------------------------------------------------------
+   0   2500.0    60   +0/-0   36/36  0.0% 0.50      0.0 0.62/0.45   8   3    0.0   API     -  2634  200    6055    6081   OK difesa     
+   1   2492.5    60   +0/-0   20/20 56.7% 0.50    608.3 0.72/0.44  11   3   50.2   API   API  4927  329    3378    3887   OK crescita   
+   2   2392.3    60   +0/-0  11/507 66.1% 0.52   1166.0 0.83/0.43   6   2   30.0   API   API  5529  336    3007    3361   OK crescita   
+   3   2507.8    61   +8/-7  47/471 70.1% 0.58   1680.9 0.95/0.42   7   2   27.7   API   API  6128  333    2974    3418   OK difesa     
+   4   2473.7    64   +8/-5  60/520 68.5% 0.60   2137.9 1.07/0.41   6   2   24.7   API   API  6736  336    3134    3661   OK crescita   
+   5   2364.0    67   +4/-1  35/512 68.8% 0.58   2540.3 1.12/0.40   7   3   23.6   API   API  7341  330    3464    3897   OK ottimizzazi
+   6   1655.5    67   +3/-3  61/551 63.1% 0.65   3002.5 1.14/0.40   6   2   27.4   API   API  7947  332    3441    3784   OK ottimizzazi
+   7   1488.0    65   +2/-4  26/535 60.1% 0.67   3370.1 1.17/0.40   4   2   23.6   API   API  8554  331    3603    4114   OK difesa     
+   8    907.4    65   +0/-0  58/596 57.6% 0.65   3833.5 1.19/0.40   5   2   26.4   API   API  9142  332    3074    3351   OK ottimizzazi
+   9    871.0    64   +1/-2  28/562 53.8% 0.67   4364.9 1.22/0.40   3   2   19.8   API   API  9171  333    3697    4081   OK ottimizzazi
+  10    836.2    65   +2/-1  17/596 45.3% 0.67   4993.9 1.24/0.45   3   2   35.0   API   API  9189  332    3328    3768   OK crescita   
+  11    546.5    65   +0/-0  45/623 44.4% 0.69   5578.2 1.29/0.50   3   2   32.4   API   API  9208  332    3464    3837   OK crescita   
+  12    504.2    67   +3/-1  11/587 44.5% 0.73   6120.1 1.34/0.50   3   2   29.9   API   API  9208  328    3335    3755   OK crescita   
+  13    400.5    66   +1/-2  44/677 43.8% 0.75   6660.4 1.39/0.50   5   2   29.8   API   API  9216  328    2914    3322   OK crescita   
+  14    335.7    61   +2/-7  14/635 41.5% 0.75   7369.3 1.45/0.50   3   2   39.4   API   API  9220  330    3221    3641   OK crescita   
+  15    236.2    60   +1/-2  40/705 41.2% 0.80   7919.6 1.45/0.50   3   2   30.3   API   API  9220  328    3314    3585   OK crescita   
+  16    130.9    60   +0/-0  11/679 40.1% 0.82   8388.1 1.45/0.50   3   2   25.7   API   API  9224  332    2788    3084   OK crescita   
+  17     48.8    59   +1/-2  42/740 41.6% 0.85   9273.7 1.45/0.50   0   0   49.3   API   API  9222  331    3192    3633   OK difesa     
+  18    119.5    64   +6/-1  15/700 42.4% 0.89  10309.7 1.45/0.50   5   2   57.7   API   API  9234  329    2907    3191   OK difesa     
+  19    119.5    70   +6/-0  46/732 42.6% 0.90  10933.9 1.45/0.50   5   2   34.4   API   API  9235  335    2750    3140   OK difesa     
+  20     60.1    65   +2/-7  24/734 42.8% 0.90  11787.1 1.45/0.50   0   0   47.3   API   API  9225  333    3239    3620   OK difesa     
+  21   -139.6    63   +1/-3  49/795 43.5% 0.91  12408.6 1.45/0.50   0   0   34.2   API   API  9220  333    2818    3217   OK difesa     
+  22   -113.8    66   +3/-0  35/798 43.7% 0.91  12926.0 1.45/0.50   0   0   28.4   API   API  9229  327    3608    3925   OK difesa     
+  23   -266.0    69   +5/-2  56/810 44.4% 0.96  13863.0 1.45/0.50   0   0  111.6   API   API  9230  324    3119    3492   OK difesa     
+  24   -197.6    77   +9/-1  31/793 44.0% 0.98  14625.3 1.45/0.50   0   0    4.2   API   API  9221  337    3008    3413   OK difesa     
+
+=== PERSONE LIBERE PER ROUND (cer_attuale == None) ===
+Tick  Liberi  OffLib     kWp  ConsMWh  Tipi
+------------------------------------------------------------------------------------------------
+   0   36/36       8    64.5    233.5  {'famiglia_consumatrice': 28, 'piccola_industria': 1, 'pmi_consumatrice': 2, 'famiglia_prosumer': 4, 'produttore_immissione_totale': 1}
+   1   20/20      11     0.0     71.6  {'famiglia_consumatrice': 20}
+   2  11/507       0     0.0     36.8  {'famiglia_consumatrice': 11}
+   3  47/471       1   411.5    769.8  {'famiglia_consumatrice': 32, 'pmi_prosumer': 3, 'pmi_consumatrice': 4, 'piccola_industria': 4, 'produttore_immissione_totale': 2, 'famiglia_prosumer': 2}
+   4  60/520       0   198.0    477.3  {'famiglia_consumatrice': 49, 'pmi_consumatrice': 3, 'produttore_immissione_totale': 5, 'pmi_prosumer': 2, 'piccola_industria': 1}
+   5  35/512       0    24.0    162.9  {'famiglia_consumatrice': 32, 'pmi_consumatrice': 2, 'pmi_prosumer': 1}
+   6  61/551       5   145.5    421.9  {'famiglia_consumatrice': 42, 'pmi_prosumer': 3, 'pmi_consumatrice': 6, 'famiglia_prosumer': 7, 'produttore_immissione_totale': 2, 'piccola_industria': 1}
+   7  26/535       1    27.0    100.4  {'famiglia_consumatrice': 23, 'pmi_prosumer': 1, 'pmi_consumatrice': 1, 'famiglia_prosumer': 1}
+   8  58/596       4   339.5    212.6  {'famiglia_consumatrice': 42, 'pmi_prosumer': 2, 'famiglia_prosumer': 6, 'produttore_immissione_totale': 7, 'pmi_consumatrice': 1}
+   9  28/562       0   100.5     81.9  {'famiglia_consumatrice': 21, 'pmi_prosumer': 1, 'famiglia_prosumer': 2, 'produttore_immissione_totale': 4}
+  10  17/596       0    21.5     37.9  {'famiglia_consumatrice': 14, 'famiglia_prosumer': 2, 'produttore_immissione_totale': 1}
+  11  45/623       0   318.0    200.4  {'famiglia_prosumer': 9, 'famiglia_consumatrice': 25, 'produttore_immissione_totale': 7, 'pmi_consumatrice': 2, 'pmi_prosumer': 2}
+  12  11/587       0     6.5     26.1  {'famiglia_prosumer': 2, 'famiglia_consumatrice': 9}
+  13  44/677       2   114.0    217.8  {'famiglia_consumatrice': 33, 'famiglia_prosumer': 5, 'pmi_consumatrice': 5, 'pmi_prosumer': 1}
+  14  14/635       0     3.5     38.5  {'famiglia_consumatrice': 13, 'famiglia_prosumer': 1}
+  15  40/705       0   495.0    690.0  {'famiglia_prosumer': 7, 'famiglia_consumatrice': 24, 'produttore_immissione_totale': 3, 'piccola_industria': 4, 'pmi_consumatrice': 2}
+  16  11/679       0     3.5     34.1  {'famiglia_prosumer': 1, 'famiglia_consumatrice': 10}
+  17  42/740       0   268.5    605.5  {'famiglia_consumatrice': 31, 'piccola_industria': 3, 'produttore_immissione_totale': 3, 'famiglia_prosumer': 5}
+  18  15/700       0     0.0    153.2  {'famiglia_consumatrice': 14, 'piccola_industria': 1}
+  19  46/732       2   326.5    424.2  {'famiglia_consumatrice': 34, 'produttore_immissione_totale': 1, 'pmi_consumatrice': 8, 'pmi_prosumer': 1, 'piccola_industria': 1, 'famiglia_prosumer': 1}
+  20  24/734       0     0.0     94.3  {'famiglia_consumatrice': 21, 'pmi_consumatrice': 3}
+  21  49/795       0   377.5    304.0  {'famiglia_consumatrice': 39, 'pmi_consumatrice': 4, 'piccola_industria': 1, 'famiglia_prosumer': 3, 'produttore_immissione_totale': 2}
+  22  35/798       0    62.0    161.0  {'famiglia_consumatrice': 28, 'pmi_consumatrice': 4, 'famiglia_prosumer': 1, 'produttore_immissione_totale': 2}
+  23  56/810       0   497.5    642.3  {'famiglia_consumatrice': 41, 'pmi_consumatrice': 6, 'produttore_immissione_totale': 3, 'famiglia_prosumer': 2, 'piccola_industria': 3, 'pmi_prosumer': 1}
+  24  31/793       0    39.5    131.3  {'famiglia_consumatrice': 25, 'pmi_consumatrice': 3, 'produttore_immissione_totale': 2, 'famiglia_prosumer': 1}
+
+=== CONFRONTO TUTTE LE CER (MEMBRI PER TURNO, * = NOI) ===
+Tick |   cer_00 |   cer_01 |   cer_02 |   cer_03 |   cer_04 |   cer_05 |   cer_06 |   cer_07 |  cer_08*
+-------------------------------------------------------------------------------------------------------
+   0 |       60 |       60 |       60 |       60 |       60 |       60 |       60 |       60 |       60
+   1 |       60 |       65 |       65 |       65 |       60 |       65 |       60 |       60 |       60
+   2 |       60 |       65 |       65 |       65 |       60 |       65 |       65 |       60 |       60
+   3 |       75 |       60 |       70 |       75 |       45 |       55 |       60 |       60 |       60
+   4 |       70 |       55 |       80 |       95 |       35 |       50 |       70 |       75 |       65
+   5 |       55 |       60 |       75 |      110 |       30 |       50 |       75 |       90 |       65
+   6 |       55 |       50 |       70 |      140 |       30 |       45 |       70 |       90 |       65
+   7 |       40 |       50 |       75 |      170 |       30 |       45 |       60 |      110 |       65
+   8 |       35 |       55 |       75 |      200 |       30 |       40 |       50 |      105 |       65
+   9 |       25 |       50 |       95 |      225 |       25 |       40 |       50 |       95 |       65
+  10 |       25 |       45 |      110 |      245 |       25 |       40 |       50 |       80 |       65
+  11 |       20 |       45 |      125 |      250 |       25 |       35 |       45 |       70 |       65
+  12 |       20 |       40 |      120 |      265 |       25 |       35 |       55 |       85 |       65
+  13 |       20 |       40 |      115 |      270 |       25 |       35 |       55 |       85 |       65
+  14 |       20 |       45 |      110 |      285 |       25 |       35 |       65 |       95 |       60
+  15 |       20 |       45 |      110 |      290 |       20 |       40 |       70 |       90 |       60
+  16 |       25 |       50 |      110 |      300 |       20 |       45 |       75 |       90 |       60
+  17 |       25 |       50 |      115 |      310 |       20 |       45 |       65 |       90 |       60
+  18 |       25 |       50 |      105 |      330 |       20 |       50 |       65 |       90 |       65
+  19 |       20 |       40 |       95 |      365 |       20 |       50 |       65 |       75 |       70
+  20 |       20 |       45 |       90 |      400 |       20 |       50 |       65 |       70 |       65
+  21 |       35 |       45 |       90 |      400 |       20 |       45 |       65 |       70 |       65
+  22 |       35 |       45 |       90 |      405 |       20 |       50 |       65 |       75 |       65
+  23 |       30 |       45 |       85 |      395 |       20 |       50 |       85 |       75 |       70
+  24 |       25 |       55 |       90 |      390 |       20 |       50 |       90 |       80 |       75
+
+=== STATO FINALE TUTTE LE CER (Tick 24) ===
+  cer_00  memb= 25 | fid=0.62 | rep_soc=0.08 | perm=(0.0,0.0) | imm=[0.0, 0.0, 0.0, 0.0] | pre=[0.0, 0.0, 0.0]
+  cer_01  memb= 55 | fid=0.96 | rep_soc=0.12 | perm=(0.5,0.5) | imm=[0.0004, 0.0003, 0.0004, 0.0014] | pre=[0.0003, 0.0007, 0.0001]
+  cer_02  memb= 90 | fid=0.95 | rep_soc=0.04 | perm=(1.0,0.4) | imm=[0.1263, 0.115, 0.1243, 0.1247] | pre=[0.0, 0.0, 0.0]
+  cer_03  memb=390 | fid=0.95 | rep_soc=0.11 | perm=(1.0,0.6) | imm=[0.0995, 0.0995, 0.0995, 0.1072] | pre=[0.0118, 0.0454, 0.0149]
+  cer_04  memb= 20 | fid=0.96 | rep_soc=0.07 | perm=(0.0,0.0) | imm=[0.0, 0.0, 0.0, 0.0] | pre=[0.0, 0.0, 0.0]
+  cer_05  memb= 50 | fid=0.87 | rep_soc=0.13 | perm=(0.4,0.0) | imm=[0.0, 0.0, 0.012, 0.02] | pre=[0.012, 0.012, 0.006]
+  cer_06  memb= 90 | fid=0.97 | rep_soc=0.13 | perm=(1.0,0.7) | imm=[0.0656, 0.0567, 0.075, 0.0807] | pre=[0.0084, 0.022, 0.0028]
+  cer_07  memb= 80 | fid=1.00 | rep_soc=0.47 | perm=(1.0,0.2) | imm=[0.01, 0.0, 0.015, 0.04] | pre=[0.01, 0.015, 0.0]
+  cer_08  memb= 75 | fid=0.98 | rep_soc=0.06 | perm=(1.45,0.5) | imm=[0.0889, 0.0802, 0.0985, 0.1012] | pre=[0.0026, 0.0012, 0.0026] <-- NOI
+
+=== RISPOSTE RAW GEMINI PER TURNO ===
+
+--- Tick 0 | modello=gemini-3.1-flash-lite | tok=2634/200 (tot 2834) | mod=6055.1ms tot=6081.2ms ---
+[STRATEGA | API_OK | 6055.1ms | tok=2634/200]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.10,
+  "mult_prelievo_diurno": 0.75,
+  "mult_prelievo_serale": 0.72,
+  "mult_impresa_prelievo": 0.80,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.15,
+  "mult_sociale": 1.00,
+  "focus": "difesa",
+  "nota_breve": "Difesa immissione e acquisizione prosumer causa basso proj_day_ratio iniziale."
+}
+
+--- Tick 1 | modello=gemini-3.1-flash-lite | tok=4927/329 (tot 5256) | mod=3377.9ms tot=3887.1ms ---
+[ANALISTA | API_OK | 1624.7ms | tok=2051/131]
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "stabile",
+  "pressione_rivali": "media",
+  "bias_immissione": -0.05,
+  "bias_prelievo": -0.12,
+  "bias_acquisizione": -0.05,
+  "bias_sociale": 0.05,
+  "raccomandazione": "Mantenere cassa solida riducendo i costi, monitorando attentamente la crescita aggressiva dei competitor."
+}
+
+[STRATEGA | API_OK | 1753.2ms | tok=2876/198]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.15,
+  "mult_prelievo_diurno": 0.85,
+  "mult_prelievo_serale": 0.80,
+  "mult_impresa_prelievo": 0.95,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.15,
+  "mult_sociale": 1.10,
+  "focus": "crescita",
+  "nota_breve": "Cassa solida, spingo acquisizione e ottimizzazione sharing in fase iniziale."
+}
+
+--- Tick 2 | modello=gemini-3.1-flash-lite | tok=5529/336 (tot 5865) | mod=3006.6ms tot=3360.8ms ---
+[ANALISTA | API_OK | 1532.1ms | tok=2501/133]
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "stabile",
+  "pressione_rivali": "bassa",
+  "bias_immissione": -0.12,
+  "bias_prelievo": -0.16,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.0,
+  "raccomandazione": "Sole in calo, ridurre bias prelievo e massimizzare riserve cautelativamente per mantenere solidità finanziaria."
+}
+
+[STRATEGA | API_OK | 1474.5ms | tok=3028/203]
+{
+  "mult_immissione_diurna": 1.08,
+  "mult_immissione_serale": 1.05,
+  "mult_prelievo_diurno": 0.78,
+  "mult_prelievo_serale": 0.72,
+  "mult_impresa_prelievo": 0.80,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.15,
+  "mult_sociale": 1.20,
+  "focus": "crescita",
+  "nota_breve": "Cassa solida, spingo acquisizione candidati liberi e difendo immissione in inverno."
+}
+
+--- Tick 3 | modello=gemini-3.1-flash-lite | tok=6128/333 (tot 6461) | mod=2973.7ms tot=3418.0ms ---
+[ANALISTA | API_OK | 1339.6ms | tok=2954/135]
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "stabile",
+  "pressione_rivali": "media",
+  "bias_immissione": 0.09,
+  "bias_prelievo": -0.18,
+  "bias_acquisizione": -0.05,
+  "bias_sociale": 0.05,
+  "raccomandazione": "Sole critico: alzare immissione, abbassare prelievo. Focus su ritenzione membri, sharing già ottimale."
+}
+
+[STRATEGA | API_OK | 1634.1ms | tok=3174/198]
+{
+  "mult_immissione_diurna": 1.12,
+  "mult_immissione_serale": 1.15,
+  "mult_prelievo_diurno": 0.72,
+  "mult_prelievo_serale": 0.70,
+  "mult_impresa_prelievo": 0.75,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.05,
+  "mult_campagne": 1.10,
+  "mult_sociale": 1.25,
+  "focus": "difesa",
+  "nota_breve": "Difesa immissioni invernali e consolidamento cassa sociale per stabilità operativa."
+}
+
+--- Tick 4 | modello=gemini-3.1-flash-lite | tok=6736/336 (tot 7072) | mod=3134.2ms tot=3661.4ms ---
+[ANALISTA | API_OK | 1612.9ms | tok=3414/133]
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "stabile",
+  "pressione_rivali": "media",
+  "bias_immissione": 0.05,
+  "bias_prelievo": -0.08,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": -0.05,
+  "raccomandazione": "Mantenere liquidità, rafforzare immissione per competere con i rivali e stabilizzare la base membri."
+}
+
+[STRATEGA | API_OK | 1521.3ms | tok=3322/203]
+{
+  "mult_immissione_diurna": 1.12,
+  "mult_immissione_serale": 1.08,
+  "mult_prelievo_diurno": 0.85,
+  "mult_prelievo_serale": 0.80,
+  "mult_impresa_prelievo": 0.90,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.15,
+  "mult_sociale": 1.05,
+  "focus": "crescita",
+  "nota_breve": "Espansione aggressiva grazie a cassa solida, puntando ad acquisire candidati liberi."
+}
+
+--- Tick 5 | modello=gemini-3.1-flash-lite | tok=7341/330 (tot 7671) | mod=3463.9ms tot=3896.9ms ---
+[ANALISTA | API_OK | 1743.9ms | tok=3870/130]
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "crescita",
+  "pressione_rivali": "alta",
+  "bias_immissione": 0.12,
+  "bias_prelievo": -0.12,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": 0.05,
+  "raccomandazione": "Aumentare competitività immissione e acquisizione per contrastare la forte crescita aggressiva dei competitor."
+}
+
+[STRATEGA | API_OK | 1720.0ms | tok=3471/200]
+{
+  "mult_immissione_diurna": 1.12,
+  "mult_immissione_serale": 1.15,
+  "mult_prelievo_diurno": 0.85,
+  "mult_prelievo_serale": 0.80,
+  "mult_impresa_prelievo": 0.85,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.90,
+  "mult_campagne": 0.85,
+  "mult_sociale": 0.90,
+  "focus": "ottimizzazione",
+  "nota_breve": "Consolidamento margini e protezione cassa mantenendo alta la condivisione energetica."
+}
+
+--- Tick 6 | modello=gemini-3.1-flash-lite | tok=7947/332 (tot 8279) | mod=3441.1ms tot=3784.3ms ---
+[ANALISTA | API_OK | 1545.3ms | tok=4325/134]
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "stabile",
+  "pressione_rivali": "media",
+  "bias_immissione": 0.05,
+  "bias_prelievo": -0.08,
+  "bias_acquisizione": 0.12,
+  "bias_sociale": -0.10,
+  "raccomandazione": "Mantenere cassa solida, ottimizzare sharing e stimolare acquisizione consumatori diurni contro la concorrenza crescente."
+}
+
+[STRATEGA | API_OK | 1895.8ms | tok=3622/198]
+{
+  "mult_immissione_diurna": 1.12,
+  "mult_immissione_serale": 1.08,
+  "mult_prelievo_diurno": 0.82,
+  "mult_prelievo_serale": 0.80,
+  "mult_impresa_prelievo": 0.85,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.02,
+  "mult_bonus": 0.95,
+  "mult_campagne": 0.80,
+  "mult_sociale": 0.92,
+  "focus": "ottimizzazione",
+  "nota_breve": "Consolidamento cassa e protezione marginalità per coprire saldo operativo negativo attuale."
+}
+
+--- Tick 7 | modello=gemini-3.1-flash-lite | tok=8554/331 (tot 8885) | mod=3603.1ms tot=4113.6ms ---
+[ANALISTA | API_OK | 2014.2ms | tok=4785/131]
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "stabile",
+  "pressione_rivali": "alta",
+  "bias_immissione": 0.12,
+  "bias_prelievo": -0.05,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": 0.05,
+  "raccomandazione": "Contrastare offerta aggressiva competitor aumentando immissione; focus su acquisizione consumatori per bilanciare sharing."
+}
+
+[STRATEGA | API_OK | 1588.9ms | tok=3769/200]
+{
+  "mult_immissione_diurna": 1.12,
+  "mult_immissione_serale": 1.15,
+  "mult_prelievo_diurno": 0.78,
+  "mult_prelievo_serale": 0.75,
+  "mult_impresa_prelievo": 0.82,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.02,
+  "mult_bonus": 0.95,
+  "mult_campagne": 0.85,
+  "mult_sociale": 0.88,
+  "focus": "difesa",
+  "nota_breve": "Difendo immissione, riduco costi operativi per proteggere la cassa e margine."
+}
+
+--- Tick 8 | modello=gemini-3.1-flash-lite | tok=9142/332 (tot 9474) | mod=3073.5ms tot=3351.2ms ---
+[ANALISTA | API_OK | 1343.4ms | tok=5241/133]
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "stabile",
+  "pressione_rivali": "alta",
+  "bias_immissione": 0.08,
+  "bias_prelievo": 0.06,
+  "bias_acquisizione": 0.12,
+  "bias_sociale": -0.10,
+  "raccomandazione": "Pressione alta da peer_1. Rialziamo immissione e prelievo per difendere quota e marginalità."
+}
+
+[STRATEGA | API_OK | 1730.1ms | tok=3901/199]
+{
+  "mult_immissione_diurna": 0.85,
+  "mult_immissione_serale": 0.82,
+  "mult_prelievo_diurno": 0.78,
+  "mult_prelievo_serale": 0.75,
+  "mult_impresa_prelievo": 0.72,
+  "mult_impresa_immissione_sera": 0.75,
+  "mult_permanenza": 1.02,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 0.85,
+  "focus": "ottimizzazione",
+  "nota_breve": "Consolidamento cassa, protezione margini operativi riducendo premi e costi non necessari."
+}
+
+--- Tick 9 | modello=gemini-3.1-flash-lite | tok=9171/333 (tot 9504) | mod=3697.4ms tot=4081.0ms ---
+[ANALISTA | API_OK | 1951.3ms | tok=5265/131]
+```json
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "stabile",
+  "pressione_rivali": "alta",
+  "bias_immissione": 0.12,
+  "bias_prelievo": 0.08,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": 0.05,
+  "raccomandazione": "Alzare premi per contrastare la pressione aggressiva dei competitor e difendere la base membri."
+}
+```
+
+[STRATEGA | API_OK | 1746.1ms | tok=3906/202]
+{
+  "mult_immissione_diurna": 1.05,
+  "mult_immissione_serale": 1.10,
+  "mult_prelievo_diurno": 0.85,
+  "mult_prelievo_serale": 0.82,
+  "mult_impresa_prelievo": 0.88,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.02,
+  "mult_bonus": 0.85,
+  "mult_campagne": 0.80,
+  "mult_sociale": 0.90,
+  "focus": "ottimizzazione",
+  "nota_breve": "Consolido cassa proteggendo immissioni e riducendo incentivi in eccesso."
+}
+
+--- Tick 10 | modello=gemini-3.1-flash-lite | tok=9189/332 (tot 9521) | mod=3328.0ms tot=3768.0ms ---
+[ANALISTA | API_OK | 1714.5ms | tok=5286/133]
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "stabile",
+  "pressione_rivali": "media",
+  "bias_immissione": 0.04,
+  "bias_prelievo": -0.05,
+  "bias_acquisizione": 0.12,
+  "bias_sociale": 0.05,
+  "raccomandazione": "Mantenere cassa solida, spingere acquisizione consumatori diurni per migliorare la percentuale di condivisione."
+}
+
+[STRATEGA | API_OK | 1613.5ms | tok=3903/199]
+{
+  "mult_immissione_diurna": 1.12,
+  "mult_immissione_serale": 1.05,
+  "mult_prelievo_diurno": 0.85,
+  "mult_prelievo_serale": 0.82,
+  "mult_impresa_prelievo": 0.88,
+  "mult_impresa_immissione_sera": 1.02,
+  "mult_permanenza": 1.02,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.15,
+  "mult_sociale": 0.85,
+  "focus": "crescita",
+  "nota_breve": "Focus su acquisizione candidati e spinta condivisione per migliorare cassa operativa."
+}
+
+--- Tick 11 | modello=gemini-3.1-flash-lite | tok=9208/332 (tot 9540) | mod=3464.0ms tot=3836.7ms ---
+[ANALISTA | API_OK | 1620.1ms | tok=5301/131]
+{
+  "valutazione_nostra": "debole",
+  "trend_membri": "stabile",
+  "pressione_rivali": "media",
+  "bias_immissione": 0.06,
+  "bias_prelievo": -0.12,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.10,
+  "raccomandazione": "Pressione alta su immissione per competitività; spingere acquisizione per recuperare sharing e cassa."
+}
+
+[STRATEGA | API_OK | 1843.9ms | tok=3907/201]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.10,
+  "mult_prelievo_diurno": 0.85,
+  "mult_prelievo_serale": 0.80,
+  "mult_impresa_prelievo": 0.95,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.10,
+  "mult_sociale": 0.85,
+  "focus": "crescita",
+  "nota_breve": "Spinta aggressiva su acquisizione prosumer e difesa immissione per sharing ottimale."
+}
+
+--- Tick 12 | modello=gemini-3.1-flash-lite | tok=9208/328 (tot 9536) | mod=3334.8ms tot=3754.8ms ---
+[ANALISTA | API_OK | 1400.3ms | tok=5307/130]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "stabile",
+  "pressione_rivali": "media",
+  "bias_immissione": -0.12,
+  "bias_prelievo": -0.18,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.20,
+  "raccomandazione": "Cassa bassa e sharing sotto target: priorità a conservazione liquidità e attrazione consumatori diurni."
+}
+
+[STRATEGA | API_OK | 1934.5ms | tok=3901/198]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.10,
+  "mult_prelievo_diurno": 0.85,
+  "mult_prelievo_serale": 0.80,
+  "mult_impresa_prelievo": 0.90,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.15,
+  "mult_sociale": 0.85,
+  "focus": "crescita",
+  "nota_breve": "Focus crescita sharing, prudenza su cassa e margini di prelievo."
+}
+
+--- Tick 13 | modello=gemini-3.1-flash-lite | tok=9216/328 (tot 9544) | mod=2914.1ms tot=3321.6ms ---
+[ANALISTA | API_OK | 1271.9ms | tok=5309/129]
+{
+  "valutazione_nostra": "debole",
+  "trend_membri": "stabile",
+  "pressione_rivali": "media",
+  "bias_immissione": -0.12,
+  "bias_prelievo": -0.18,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.20,
+  "raccomandazione": "Ridurre bias per conservare cassa e stimolare acquisizione consumatori diurni, condividendo poco."
+}
+
+[STRATEGA | API_OK | 1642.2ms | tok=3907/199]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.10,
+  "mult_prelievo_diurno": 0.85,
+  "mult_prelievo_serale": 0.80,
+  "mult_impresa_prelievo": 0.95,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.15,
+  "mult_sociale": 0.85,
+  "focus": "crescita",
+  "nota_breve": "Spinta acquisizione e sharing, difesa cassa prioritaria data scarsa liquidità."
+}
+
+--- Tick 14 | modello=gemini-3.1-flash-lite | tok=9220/330 (tot 9550) | mod=3221.4ms tot=3641.2ms ---
+[ANALISTA | API_OK | 1325.2ms | tok=5314/127]
+{
+  "valutazione_nostra": "debole",
+  "trend_membri": "calo",
+  "pressione_rivali": "alta",
+  "bias_immissione": 0.08,
+  "bias_prelievo": -0.12,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.20,
+  "raccomandazione": "Difendere base sociale e liquidità; bilanciare prezzi vista l'aggressività dei competitor."
+}
+
+[STRATEGA | API_OK | 1896.2ms | tok=3906/203]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.10,
+  "mult_prelievo_diurno": 0.85,
+  "mult_prelievo_serale": 0.80,
+  "mult_impresa_prelievo": 0.95,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.15,
+  "mult_sociale": 0.80,
+  "focus": "crescita",
+  "nota_breve": "Cassa critica: spinta su condivisione e acquisizione per risollevare margini operativi."
+}
+
+--- Tick 15 | modello=gemini-3.1-flash-lite | tok=9220/328 (tot 9548) | mod=3313.9ms tot=3585.0ms ---
+[ANALISTA | API_OK | 1557.0ms | tok=5317/132]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "calo",
+  "pressione_rivali": "alta",
+  "bias_immissione": 0.12,
+  "bias_prelievo": -0.18,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.20,
+  "raccomandazione": "Frenare emorragia membri aumentando premi immissione; priorità assoluta alla liquidità e cassa netta."
+}
+
+[STRATEGA | API_OK | 1756.9ms | tok=3903/196]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.15,
+  "mult_prelievo_diurno": 0.75,
+  "mult_prelievo_serale": 0.75,
+  "mult_impresa_prelievo": 0.80,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.15,
+  "mult_sociale": 0.85,
+  "focus": "crescita",
+  "nota_breve": "Focus crescita e incentivi per recuperare sharing e stabilità finanziaria."
+}
+
+--- Tick 16 | modello=gemini-3.1-flash-lite | tok=9224/332 (tot 9556) | mod=2788.3ms tot=3083.8ms ---
+[ANALISTA | API_OK | 1232.2ms | tok=5319/133]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "calo",
+  "pressione_rivali": "media",
+  "bias_immissione": 0.06,
+  "bias_prelievo": -0.18,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.20,
+  "raccomandazione": "Proteggere cassa e membri: ridurre prelievo, alzare immissione e incentivare acquisizione consumatori diurni."
+}
+
+[STRATEGA | API_OK | 1556.1ms | tok=3905/199]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.12,
+  "mult_prelievo_diurno": 0.85,
+  "mult_prelievo_serale": 0.82,
+  "mult_impresa_prelievo": 0.95,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.10,
+  "mult_sociale": 0.85,
+  "focus": "crescita",
+  "nota_breve": "Focus su sharing e acquisizione per risollevare cassa e bilancio energetico."
+}
+
+--- Tick 17 | modello=gemini-3.1-flash-lite | tok=9222/331 (tot 9553) | mod=3192.1ms tot=3632.8ms ---
+[ANALISTA | API_OK | 1402.9ms | tok=5319/131]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "stabile",
+  "pressione_rivali": "bassa",
+  "bias_immissione": -0.12,
+  "bias_prelievo": -0.18,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.20,
+  "raccomandazione": "Priorità alla liquidità: ridurre costi operativi e stimolare acquisizione consumatori per bilanciare sharing."
+}
+
+[STRATEGA | API_OK | 1789.2ms | tok=3903/200]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.12,
+  "mult_prelievo_diurno": 0.72,
+  "mult_prelievo_serale": 0.70,
+  "mult_impresa_prelievo": 0.75,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 0.75,
+  "focus": "difesa",
+  "nota_breve": "Cassa critica, ridotto prelievo, difesa immissione per proteggere marginalità stagionale."
+}
+
+--- Tick 18 | modello=gemini-3.1-flash-lite | tok=9234/329 (tot 9563) | mod=2906.6ms tot=3191.1ms ---
+[ANALISTA | API_OK | 1389.6ms | tok=5322/133]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "calo",
+  "pressione_rivali": "media",
+  "bias_immissione": 0.12,
+  "bias_prelievo": -0.20,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.20,
+  "raccomandazione": "Deficit solare imminente, cassa bassa: ottimizzare margini, attrarre consumatori diurni per boost sharing."
+}
+
+[STRATEGA | API_OK | 1517.0ms | tok=3912/196]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.15,
+  "mult_prelievo_diurno": 0.68,
+  "mult_prelievo_serale": 0.68,
+  "mult_impresa_prelievo": 0.70,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.5,
+  "mult_campagne": 0.4,
+  "mult_sociale": 0.75,
+  "focus": "difesa",
+  "nota_breve": "Protezione cassa e difesa immissione per bassa produzione solare imminente."
+}
+
+--- Tick 19 | modello=gemini-3.1-flash-lite | tok=9235/335 (tot 9570) | mod=2749.8ms tot=3139.7ms ---
+[ANALISTA | API_OK | 1256.7ms | tok=5318/134]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "crescita",
+  "pressione_rivali": "bassa",
+  "bias_immissione": -0.12,
+  "bias_prelievo": -0.18,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.20,
+  "raccomandazione": "Proteggere cassa operativa riducendo bias, puntare all'aumento sharing con acquisizione consumatori diurni."
+}
+
+[STRATEGA | API_OK | 1493.1ms | tok=3917/201]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.15,
+  "mult_prelievo_diurno": 0.75,
+  "mult_prelievo_serale": 0.75,
+  "mult_impresa_prelievo": 0.80,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.95,
+  "mult_campagne": 0.90,
+  "mult_sociale": 0.75,
+  "focus": "difesa",
+  "nota_breve": "Difesa cassa prioritaria. Ottimizzazione margini in attesa di conguaglio positivo."
+}
+
+--- Tick 20 | modello=gemini-3.1-flash-lite | tok=9225/333 (tot 9558) | mod=3238.9ms tot=3619.6ms ---
+[ANALISTA | API_OK | 1600.2ms | tok=5314/133]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "crescita",
+  "pressione_rivali": "alta",
+  "bias_immissione": 0.12,
+  "bias_prelievo": -0.05,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.20,
+  "raccomandazione": "Priorità alla liquidità: proteggere cassa riducendo bias sociale e spingendo immissione competitiva."
+}
+
+[STRATEGA | API_OK | 1638.7ms | tok=3911/200]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.18,
+  "mult_prelievo_diurno": 0.78,
+  "mult_prelievo_serale": 0.75,
+  "mult_impresa_prelievo": 0.85,
+  "mult_impresa_immissione_sera": 1.12,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.40,
+  "mult_campagne": 0.30,
+  "mult_sociale": 0.80,
+  "focus": "difesa",
+  "nota_breve": "Cassa critica: difesa immissione, taglio costi prelievo e bonus per stabilità."
+}
+
+--- Tick 21 | modello=gemini-3.1-flash-lite | tok=9220/333 (tot 9553) | mod=2818.1ms tot=3217.1ms ---
+[ANALISTA | API_OK | 1309.3ms | tok=5314/132]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "calo",
+  "pressione_rivali": "media",
+  "bias_immissione": -0.05,
+  "bias_prelievo": -0.15,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.20,
+  "raccomandazione": "Proteggere cassa negativa riducendo costi, spingere acquisizione diurni per migliorare sharing e solidità finanziaria."
+}
+
+[STRATEGA | API_OK | 1508.8ms | tok=3906/201]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.15,
+  "mult_prelievo_diurno": 0.68,
+  "mult_prelievo_serale": 0.65,
+  "mult_impresa_prelievo": 0.65,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.5,
+  "mult_campagne": 0.2,
+  "mult_sociale": 0.75,
+  "focus": "difesa",
+  "nota_breve": "Difesa cassa prioritaria: taglio prelievi, alta immissione, protezione margini invernali."
+}
+
+--- Tick 22 | modello=gemini-3.1-flash-lite | tok=9229/327 (tot 9556) | mod=3608.2ms tot=3924.7ms ---
+[ANALISTA | API_OK | 1702.0ms | tok=5313/134]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "calo",
+  "pressione_rivali": "media",
+  "bias_immissione": 0.08,
+  "bias_prelievo": -0.18,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.22,
+  "raccomandazione": "Priorità risanamento cassa: ridurre prelievo e massimizzare incentivi, proteggere margini con bias prudente."
+}
+
+[STRATEGA | API_OK | 1906.2ms | tok=3916/193]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.15,
+  "mult_prelievo_diurno": 0.70,
+  "mult_prelievo_serale": 0.70,
+  "mult_impresa_prelievo": 0.70,
+  "mult_impresa_immissione_sera": 1.15,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 0.75,
+  "focus": "difesa",
+  "nota_breve": "Focus su difesa immissione per proteggere marginalità in fase critica."
+}
+
+--- Tick 23 | modello=gemini-3.1-flash-lite | tok=9230/324 (tot 9554) | mod=3118.6ms tot=3492.3ms ---
+[ANALISTA | API_OK | 1778.5ms | tok=5312/127]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "stabile",
+  "pressione_rivali": "media",
+  "bias_immissione": -0.12,
+  "bias_prelievo": -0.20,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.25,
+  "raccomandazione": "Cassa negativa: ridurre costi sociali e premialità per risanare il saldo operativo immediatamente."
+}
+
+[STRATEGA | API_OK | 1340.1ms | tok=3918/197]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.18,
+  "mult_prelievo_diurno": 0.65,
+  "mult_prelievo_serale": 0.65,
+  "mult_impresa_prelievo": 0.65,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.00,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 0.75,
+  "focus": "difesa",
+  "nota_breve": "Difesa cassa e massimizzazione immissione in inverno; protezione liquidità operativa."
+}
+
+--- Tick 24 | modello=gemini-3.1-flash-lite | tok=9221/337 (tot 9558) | mod=3007.9ms tot=3412.6ms ---
+[ANALISTA | API_OK | 1384.2ms | tok=5309/138]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "crescita",
+  "pressione_rivali": "media",
+  "bias_immissione": 0.08,
+  "bias_prelievo": -0.15,
+  "bias_acquisizione": 0.15,
+  "bias_sociale": -0.25,
+  "raccomandazione": "Cassa negativa critica: tagliare sociale, incentivare acquisizione diurna, migliorare margini su immissione/prelievo subito."
+}
+
+[STRATEGA | API_OK | 1623.7ms | tok=3912/199]
+{
+  "mult_immissione_diurna": 1.15,
+  "mult_immissione_serale": 1.18,
+  "mult_prelievo_diurno": 0.65,
+  "mult_prelievo_serale": 0.65,
+  "mult_impresa_prelievo": 0.65,
+  "mult_impresa_immissione_sera": 1.15,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 0.75,
+  "focus": "difesa",
+  "nota_breve": "Difesa cassa prioritaria, protezione immissione invernale, minimizzazione costi prelievo."
+}

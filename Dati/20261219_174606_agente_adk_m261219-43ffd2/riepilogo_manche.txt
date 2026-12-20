@@ -1,0 +1,205 @@
+=== RIEPILOGO MANCHE m261219-43ffd2 (agente_adk) ===
+Stato: CONCLUSA
+Token API totali: input=24658 | output=1843 | totale=26501
+Tempi modello Gemini: totale=26951.5ms | media=1796.8ms | max=4652.4ms
+Tempi totali decide(): totale=32444.6ms | media=2163.0ms | max=4658.0ms
+
+Tick   Cassa€  Memb  In/Out   IncYTD  Perm Off Cmp   Soc€  InTok OutTk  Mod(ms)  Tot(ms)  Ack Focus      
+----------------------------------------------------------------------------------------------------------------
+   0   2500.0    60  +[]/-0      0.0  1.52   4   2    0.0   1431   124   4652.4   4658.0   OK crescita   
+   1   2651.1    69 +[{'id': 'p1600', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1330', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1487', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1003', 'da': None, 'bonus_eur': 50.4}, {'id': 'p1443', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1543', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1392', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1457', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1347', 'da': None, 'bonus_eur': 0.0}]/-0    632.7  0.82   1   2  249.2   1496   126   1369.0   1549.4   OK crescita   
+   2   2276.3    69  +[]/-0   2196.3  0.83   4   2  496.4   1564   122   1557.4   1777.4   OK crescita   
+   3   2891.8    79 +[{'id': 'p1068', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1312', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1540', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1191', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1296', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1054', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1282', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1064', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1255', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1609', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1585', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1584', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1056', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1043', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1081', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1260', 'da': None, 'bonus_eur': 50.4}, {'id': 'p1158', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1211', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1395', 'da': None, 'bonus_eur': 50.4}]/-9   3752.7  0.86   4   2  438.2   1621   124   1190.9   1432.6   OK crescita   
+   4   4200.8   100 +[{'id': 'p1295', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1150', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1523', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1516', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1568', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1561', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1203', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1417', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1147', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1323', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1479', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1630', 'da': 'cer_04', 'bonus_eur': 52.8}, {'id': 'p1326', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1193', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1314', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1622', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1522', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1125', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1490', 'da': None, 'bonus_eur': 52.8}, {'id': 'p1489', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1172', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1478', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1510', 'da': None, 'bonus_eur': 0.0}]/-2   6630.6  0.85   4   2  926.2   1683   127   1176.4   1348.4   OK crescita   
+   5   5383.5   123 +[{'id': 'p1508', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1186', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1451', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1316', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1328', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1612', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1090', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1317', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1520', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1576', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1032', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1458', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1137', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1131', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1206', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1626', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1545', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1067', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1245', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1488', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1327', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1416', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1406', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1099', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1105', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1249', 'da': None, 'bonus_eur': 50.4}, {'id': 'p1128', 'da': None, 'bonus_eur': 50.4}, {'id': 'p1199', 'da': None, 'bonus_eur': 0.0}]/-5  12109.0  0.85   4   2 2114.6   1683   127   3689.7   3946.1   OK equilibrio 
+   6   4014.2   164 +[{'id': 'p1358', 'da': 'cer_02', 'bonus_eur': 43.2}, {'id': 'p1435', 'da': 'cer_01', 'bonus_eur': 43.2}, {'id': 'p1288', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1618', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1341', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1155', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1381', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1168', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1113', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1130', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1362', 'da': 'cer_02', 'bonus_eur': 43.2}, {'id': 'p1167', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1475', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1051', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1454', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1248', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1012', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1256', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1237', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1019', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1629', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1289', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1003', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1246', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1538', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1055', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1557', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1119', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1207', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1149', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1187', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1078', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1250', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1241', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1001', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1275', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1197', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1503', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1278', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1085', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1123', 'da': None, 'bonus_eur': 0.0}]/-0  21566.3  0.74   4   2 2956.2   1683   124   1736.7   2102.8   OK sociale    
+   7   5824.8   183 +[{'id': 'p1402', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1157', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1127', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1366', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1421', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1303', 'da': 'cer_02', 'bonus_eur': 40.8}, {'id': 'p1124', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1035', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1252', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1585', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1066', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1462', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1471', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1498', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1354', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1260', 'da': 'cer_04', 'bonus_eur': 40.8}, {'id': 'p1436', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1274', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1396', 'da': None, 'bonus_eur': 0.0}]/-0  39077.2  0.75   4   2 3589.9   1678   127   1145.4   1623.8   OK sociale    
+   8  12227.6   195 +[{'id': 'p1240', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1291', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1558', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1569', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1386', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1502', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1162', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1086', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1447', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1337', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1529', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1491', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1044', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1345', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1624', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1379', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1470', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1531', 'da': None, 'bonus_eur': 0.0}]/-6  53002.2  0.85   4   2 5828.5   1686   123   1283.2   1794.8   OK sociale    
+   9  11044.6   203 +[{'id': 'p1142', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1364', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1264', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1132', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1201', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1440', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1020', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1092', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1221', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1217', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1638', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1343', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1453', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1121', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1047', 'da': None, 'bonus_eur': 0.0}]/-7  60619.2  0.85   4   2 5423.9   1689   122   1243.1   1744.5   OK sociale    
+  10   6523.3   220 +[{'id': 'p1258', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1467', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1053', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1643', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1061', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1058', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1644', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1215', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1294', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1181', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1351', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1200', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1645', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1397', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1031', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1560', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1640', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1552', 'da': None, 'bonus_eur': 43.2}, {'id': 'p1499', 'da': None, 'bonus_eur': 0.0}]/-2  67083.4  0.84   2   2 1163.0   1687   127   1025.9   1485.6   OK sociale    
+  11   8908.6   247 +[{'id': 'p1348', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1265', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1075', 'da': 'cer_01', 'bonus_eur': 0.0}, {'id': 'p1423', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1476', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1050', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1164', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1138', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1260', 'da': 'cer_00', 'bonus_eur': 24.0}, {'id': 'p1472', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1556', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1084', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1426', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1625', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1059', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1293', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1229', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1418', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1301', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1535', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1637', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1071', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1239', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1210', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1074', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1452', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1518', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1391', 'da': None, 'bonus_eur': 0.0}]/-1  74461.0  0.89   0   0 4693.0   1688   120   2031.2   2592.4   OK sociale    
+  12   4995.6   240 +[{'id': 'p1103', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1045', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1435', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1288', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1168', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1180', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1108', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1421', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1605', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1303', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1243', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1602', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1504', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1006', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1225', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1152', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1375', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1193', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1236', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1149', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1250', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1632', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1123', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1044', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1029', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1385', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1146', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1024', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1497', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1357', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1564', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1262', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1588', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1268', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1403', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1286', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1544', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1114', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1439', 'da': None, 'bonus_eur': 0.0}]/-46  77860.4  0.92   0   0  407.0   1687   117   1407.2   1954.6   OK sociale    
+  13   5329.6   225 +[{'id': 'p1611', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1372', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1344', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1298', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1218', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1242', 'da': None, 'bonus_eur': 0.0}]/-21  78878.3  0.92   0   0 3440.4   1690   116   1433.3   1934.8   OK sociale    
+  14   1429.3   246 +[{'id': 'p1400', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1380', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1523', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1008', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1226', 'da': 'cer_00', 'bonus_eur': 0.0}, {'id': 'p1341', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1048', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1458', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1492', 'da': 'cer_04', 'bonus_eur': 0.0}, {'id': 'p1585', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1537', 'da': 'cer_05', 'bonus_eur': 0.0}, {'id': 'p1545', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1354', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1490', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1215', 'da': 'cer_02', 'bonus_eur': 0.0}, {'id': 'p1579', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1469', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1233', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1313', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1271', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1076', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1485', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1171', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1037', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1230', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1382', 'da': None, 'bonus_eur': 0.0}, {'id': 'p1116', 'da': None, 'bonus_eur': 0.0}]/-6  79839.5  0.92   0   0 2075.3   1692   117   2009.7   2499.4   OK sociale    
+
+=== RISPOSTE RAW GEMINI PER TURNO ===
+
+--- Tick 0 | modello=gemini-3.1-flash-lite | tok=1431/124 (tot 1555) | mod=4652.4ms tot=4658.0ms ---
+{
+  "mult_immissione": 1.02,
+  "mult_prelievo": 0.98,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.05,
+  "mult_campagne": 1.05,
+  "mult_sociale": 0.95,
+  "focus": "crescita",
+  "nota_breve": "Avvio bilanciato per consolidare la base membri e stabilizzare il flusso energetico."
+}
+
+--- Tick 1 | modello=gemini-3.1-flash-lite | tok=1496/126 (tot 1622) | mod=1369.0ms tot=1549.4ms ---
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.98,
+  "mult_permanenza": 1.02,
+  "mult_bonus": 1.05,
+  "mult_campagne": 1.05,
+  "mult_sociale": 1.10,
+  "focus": "crescita",
+  "nota_breve": "Fase iniziale, spinta su acquisizione membri e leggero incentivo immissione solare."
+}
+
+--- Tick 2 | modello=gemini-3.1-flash-lite | tok=1564/122 (tot 1686) | mod=1557.4ms tot=1777.4ms ---
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.96,
+  "mult_permanenza": 1.04,
+  "mult_bonus": 1.05,
+  "mult_campagne": 1.05,
+  "mult_sociale": 1.15,
+  "focus": "crescita",
+  "nota_breve": "Day ratio basso: incentivo immissioni e crescita per consolidare la rete."
+}
+
+--- Tick 3 | modello=gemini-3.1-flash-lite | tok=1621/124 (tot 1745) | mod=1190.9ms tot=1432.6ms ---
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.96,
+  "mult_permanenza": 1.08,
+  "mult_bonus": 1.10,
+  "mult_campagne": 1.10,
+  "mult_sociale": 1.15,
+  "focus": "crescita",
+  "nota_breve": "Alta uscita membri: necessario spingere acquisizione e permanenza per invertire il trend."
+}
+
+--- Tick 4 | modello=gemini-3.1-flash-lite | tok=1683/127 (tot 1810) | mod=1176.4ms tot=1348.4ms ---
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.98,
+  "mult_permanenza": 1.06,
+  "mult_bonus": 1.05,
+  "mult_campagne": 1.10,
+  "mult_sociale": 1.15,
+  "focus": "crescita",
+  "nota_breve": "Day ratio basso: incentivo immissioni, aumento acquisizione per contrastare defezioni recenti."
+}
+
+--- Tick 5 | modello=gemini-3.1-flash-lite | tok=1683/127 (tot 1810) | mod=3689.7ms tot=3946.1ms ---
+{
+  "mult_immissione": 0.94,
+  "mult_prelievo": 1.07,
+  "mult_permanenza": 1.06,
+  "mult_bonus": 0.90,
+  "mult_campagne": 0.90,
+  "mult_sociale": 1.35,
+  "focus": "equilibrio",
+  "nota_breve": "Bilancio solare eccedente, spinta su prelievo e sociale per massimizzare punteggio."
+}
+
+--- Tick 6 | modello=gemini-3.1-flash-lite | tok=1683/124 (tot 1807) | mod=1736.7ms tot=2102.8ms ---
+{
+  "mult_immissione": 0.95,
+  "mult_prelievo": 1.06,
+  "mult_permanenza": 1.02,
+  "mult_bonus": 0.85,
+  "mult_campagne": 0.85,
+  "mult_sociale": 1.45,
+  "focus": "sociale",
+  "nota_breve": "Sfrutto eccesso solare e alta liquidità per massimizzare il punteggio sociale."
+}
+
+--- Tick 7 | modello=gemini-3.1-flash-lite | tok=1678/127 (tot 1805) | mod=1145.4ms tot=1623.8ms ---
+{
+  "mult_immissione": 0.94,
+  "mult_prelievo": 1.07,
+  "mult_permanenza": 1.03,
+  "mult_bonus": 0.85,
+  "mult_campagne": 0.85,
+  "mult_sociale": 1.65,
+  "focus": "sociale",
+  "nota_breve": "Focus sociale massimo e ribilanciamento per eccesso solare (day_ratio 2.88)."
+}
+
+--- Tick 8 | modello=gemini-3.1-flash-lite | tok=1686/123 (tot 1809) | mod=1283.2ms tot=1794.8ms ---
+{
+  "mult_immissione": 0.94,
+  "mult_prelievo": 1.08,
+  "mult_permanenza": 1.06,
+  "mult_bonus": 0.90,
+  "mult_campagne": 0.90,
+  "mult_sociale": 1.65,
+  "focus": "sociale",
+  "nota_breve": "Eccesso solare alto, spingo sociale per punti e stabilizzo membri in uscita."
+}
+
+--- Tick 9 | modello=gemini-3.1-flash-lite | tok=1689/122 (tot 1811) | mod=1243.1ms tot=1744.5ms ---
+{
+  "mult_immissione": 0.94,
+  "mult_prelievo": 1.08,
+  "mult_permanenza": 1.06,
+  "mult_bonus": 0.90,
+  "mult_campagne": 0.90,
+  "mult_sociale": 1.65,
+  "focus": "sociale",
+  "nota_breve": "Focus sociale massimo e riequilibrio incentivi causa forte eccesso solare registrato."
+}
+
+--- Tick 10 | modello=gemini-3.1-flash-lite | tok=1687/127 (tot 1814) | mod=1025.9ms tot=1485.6ms ---
+{
+  "mult_immissione": 0.94,
+  "mult_prelievo": 1.08,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.50,
+  "mult_campagne": 0.50,
+  "mult_sociale": 1.65,
+  "focus": "sociale",
+  "nota_breve": "Saturazione sociale massimizzata; ottimizzazione prelievo per eccesso solare e ritenzione membri."
+}
+
+--- Tick 11 | modello=gemini-3.1-flash-lite | tok=1688/120 (tot 1808) | mod=2031.2ms tot=2592.4ms ---
+{
+  "mult_immissione": 0.94,
+  "mult_prelievo": 1.07,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 1.85,
+  "focus": "sociale",
+  "nota_breve": "Massimizzazione punteggio sociale e bilanciamento eccesso solare in fase finale."
+}
+
+--- Tick 12 | modello=gemini-3.1-flash-lite | tok=1687/117 (tot 1804) | mod=1407.2ms tot=1954.6ms ---
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.96,
+  "mult_permanenza": 1.08,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 1.85,
+  "focus": "sociale",
+  "nota_breve": "Massima leva sociale e protezione permanenza per chiudere in vantaggio competitivo."
+}
+
+--- Tick 13 | modello=gemini-3.1-flash-lite | tok=1690/116 (tot 1806) | mod=1433.3ms tot=1934.8ms ---
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.95,
+  "mult_permanenza": 1.08,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 1.85,
+  "focus": "sociale",
+  "nota_breve": "Massimizzazione punteggio sociale e difesa membri nel turno conclusivo."
+}
+
+--- Tick 14 | modello=gemini-3.1-flash-lite | tok=1692/117 (tot 1809) | mod=2009.7ms tot=2499.4ms ---
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.95,
+  "mult_permanenza": 1.08,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 1.85,
+  "focus": "sociale",
+  "nota_breve": "Massimizzazione fondo sociale e protezione membri nell'ultimo turno di gara."
+}

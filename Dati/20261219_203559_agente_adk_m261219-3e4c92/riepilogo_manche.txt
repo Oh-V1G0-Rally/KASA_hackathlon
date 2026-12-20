@@ -1,0 +1,417 @@
+=== RIEPILOGO MANCHE m261219-3e4c92 (agente_adk | cer_01) ===
+Stato: CONCLUSA
+Token API totali: input=82377 | output=3835 | totale=86212
+Tempi modello Gemini: totale=44038.0ms | media=2935.9ms | max=4560.3ms
+Tempi totali decide(): totale=63671.6ms | media=4244.8ms | max=5326.9ms
+
+Tick   Cassa€  Memb  In/Out   Sh%  Fid   IncYTD      Perm Off Cmp   Soc€  InTk  Out Mod(ms) Tot(ms)  Ack Focus      
+----------------------------------------------------------------------------------------------------------------------------
+   0   2500.0    60   +0/-0  0.0% 0.52      0.0 0.61/0.45   5   3    0.0  1742  158    4560    4573   OK crescita   
+   1   2707.5    73  +13/-0 100.0% 0.51    593.8 0.64/0.44   1   2   49.0  3228  265    2398    2826   OK crescita   
+   2   1331.9    73   +0/-0 94.3% 0.53   2744.8 0.66/0.43   3   2  139.7  3739  266    2501    2944   OK crescita   
+   3   1976.6    99  +31/-5 93.3% 0.60   5664.3 0.68/0.42   4   2  174.8  4239  263    2880    3561   OK crescita   
+   4   3264.0   121  +25/-3 89.2% 0.63   8568.2 0.70/0.41   8   2  167.8  4753  263    2828    3740   OK crescita   
+   5   5802.5   144  +25/-2 65.1% 0.64  17052.1 0.72/0.40   7   3  526.0  5254  259    3210    4168   OK crescita   
+   6   5861.5   182  +38/-0 62.3% 0.67  27830.2 0.74/0.40   6   2 2181.9  5749  257    2853    4173   OK crescita   
+   7   9795.0   196  +14/-0 63.1% 0.67  36645.1 0.76/0.40   6   2 2556.3  6243  264    2781    3998   OK crescita   
+   8  12183.4   225  +30/-1 45.8% 0.62  51875.2 0.79/0.40   6   2 3096.1  6744  263    2699    4063   OK crescita   
+   9  16514.5   279  +55/-1 41.7% 0.65  73164.4 0.82/0.40   6   2 4941.1  6753  263    2895    4544   OK crescita   
+  10  17397.0   311  +33/-1 39.4% 0.73  89272.2 0.85/0.40   6   2 4308.4  6772  265    2818    4680   OK crescita   
+  11  18038.7   337  +26/-0 39.3% 0.75 110368.9 0.89/0.40   6   2 5631.3  6772  263    3056    5224   OK crescita   
+  12  12762.5   359  +22/-0 41.9% 0.71 127484.7 0.93/0.40   0   0 6851.9  6780  265    3114    5327   OK raccolta   
+  13   7327.4   370  +14/-3 43.0% 0.80 138225.5 0.97/0.40   0   0 4919.1  6795  264    2764    4962   OK raccolta   
+  14  -3814.4   351 +16/-35 43.6% 0.81 141281.0 1.00/0.40   0   0    0.0  6814  257    2682    4888   OK raccolta   
+
+=== CONFRONTO TUTTE LE CER (MEMBRI PER TURNO, * = NOI) ===
+Tick |   cer_00 |  cer_01* |   cer_02 |   cer_03 |   cer_04 |   cer_05
+----------------------------------------------------------------------
+   0 |       60 |       60 |       60 |       60 |       60 |       60
+   1 |       60 |       75 |       60 |       60 |       60 |       60
+   2 |       60 |       75 |       60 |       60 |       60 |       60
+   3 |       55 |      100 |       60 |       85 |       45 |       40
+   4 |       60 |      120 |       50 |       70 |       45 |       40
+   5 |       60 |      145 |       65 |       45 |       45 |       40
+   6 |       60 |      180 |       60 |       40 |       45 |       35
+   7 |       60 |      195 |       60 |       40 |       45 |       35
+   8 |       50 |      225 |       55 |       35 |       40 |       35
+   9 |       40 |      280 |       55 |       30 |       35 |       25
+  10 |       40 |      310 |       45 |       25 |       30 |       20
+  11 |       45 |      335 |       45 |       25 |       25 |       25
+  12 |       45 |      360 |       40 |       25 |       25 |       25
+  13 |       45 |      370 |       35 |       25 |       25 |       20
+  14 |       40 |      350 |       75 |       20 |       25 |       20
+
+=== STATO FINALE TUTTE LE CER (Tick 14) ===
+  cer_00  memb= 40 | fid=0.71 | rep_soc=0.05 | perm=(0.4,0.4) | imm=[0.0, 0.0, 0.117, 0.117] | pre=[0.0, 0.045, 0.0]
+  cer_01  memb=350 | fid=0.81 | rep_soc=0.37 | perm=(0.97,0.4) | imm=[0.0628, 0.0739, 0.0554, 0.0941] | pre=[0.0286, 0.0518, 0.0235] <-- NOI
+  cer_02  memb= 75 | fid=0.61 | rep_soc=0.04 | perm=(0.4,0.4) | imm=[0.0, 0.117, 0.117, 0.117] | pre=[0.0, 0.0, 0.0]
+  cer_03  memb= 20 | fid=0.64 | rep_soc=0.07 | perm=(0.0,0.0) | imm=[0.0, 0.0, 0.0, 0.0] | pre=[0.0, 0.0, 0.0]
+  cer_04  memb= 25 | fid=0.73 | rep_soc=0.12 | perm=(0.0,0.0) | imm=[0.0, 0.0, 0.0, 0.0] | pre=[0.0, 0.0, 0.0]
+  cer_05  memb= 20 | fid=0.79 | rep_soc=0.04 | perm=(0.0,0.0) | imm=[0.0, 0.0, 0.0, 0.0] | pre=[0.0, 0.0, 0.0]
+
+=== RISPOSTE RAW GEMINI PER TURNO ===
+
+--- Tick 0 | modello=gemini-3.1-flash-lite | tok=1742/158 (tot 1900) | mod=4560.3ms tot=4573.3ms ---
+[STRATEGA | 4560.3ms | tok=1742/158]
+{
+  "mult_immissione": 1.02,
+  "mult_prelievo": 1.05,
+  "mult_impresa_prelievo": 1.08,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.03,
+  "mult_bonus": 1.05,
+  "mult_campagne": 1.05,
+  "mult_sociale": 1.10,
+  "focus": "crescita",
+  "nota_breve": "Fase iniziale, solido capitale, spinta su acquisizione imprese e impegno sociale."
+}
+
+--- Tick 1 | modello=gemini-3.1-flash-lite | tok=3228/265 (tot 3493) | mod=2397.9ms tot=2825.8ms ---
+[ANALISTA | 1007.6ms | tok=1329/106]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": 0.02,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.15,
+  "raccomandazione": "Sfruttare l'alta liquidità per potenziare l'impatto sociale e consolidare la crescita dei membri."
+}
+
+[STRATEGA | 1390.3ms | tok=1899/159]
+{
+  "mult_immissione": 0.98,
+  "mult_prelievo": 1.05,
+  "mult_impresa_prelievo": 1.05,
+  "mult_impresa_immissione_sera": 1.02,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.10,
+  "mult_campagne": 1.10,
+  "mult_sociale": 1.20,
+  "focus": "crescita",
+  "nota_breve": "Fase iniziale, massimizzo acquisizione e reputazione con cassa solida disponibile."
+}
+
+--- Tick 2 | modello=gemini-3.1-flash-lite | tok=3739/266 (tot 4005) | mod=2501.0ms tot=2944.1ms ---
+[ANALISTA | 1033.9ms | tok=1726/102]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": -0.02,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.10,
+  "raccomandazione": "Sfruttare la solida cassa per incrementare il welfare sociale e consolidare la base membri."
+}
+
+[STRATEGA | 1467.1ms | tok=2013/164]
+{
+  "mult_immissione": 1.08,
+  "mult_prelievo": 0.95,
+  "mult_impresa_prelievo": 0.98,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.10,
+  "mult_campagne": 1.10,
+  "mult_sociale": 1.15,
+  "focus": "crescita",
+  "nota_breve": "Deficit energetico rilevato: massimizzare immissione e potenziare acquisizione con cassa solida."
+}
+
+--- Tick 3 | modello=gemini-3.1-flash-lite | tok=4239/263 (tot 4502) | mod=2879.5ms tot=3561.1ms ---
+[ANALISTA | 1626.1ms | tok=2125/108]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": -0.02,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.1,
+  "raccomandazione": "Mantenere cassa solida, capitalizzare l'espansione dei membri e ottimizzare l'incentivo per consolidare fiducia."
+}
+
+[STRATEGA | 1253.4ms | tok=2114/155]
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.95,
+  "mult_impresa_prelievo": 0.92,
+  "mult_impresa_immissione_sera": 1.02,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.10,
+  "mult_campagne": 1.10,
+  "mult_sociale": 1.30,
+  "focus": "crescita",
+  "nota_breve": "Cassa solida, incentivo crescita membri per consolidare leadership mercato."
+}
+
+--- Tick 4 | modello=gemini-3.1-flash-lite | tok=4753/263 (tot 5016) | mod=2828.1ms tot=3739.9ms ---
+[ANALISTA | 1357.9ms | tok=2528/104]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": 0.02,
+  "bias_acquisizione": 0.1,
+  "bias_sociale": 0.15,
+  "raccomandazione": "Mantenere espansione aggressiva e consolidare la cassa tramite prezzi competitivi e investimenti sociali mirati."
+}
+
+[STRATEGA | 1470.2ms | tok=2225/159]
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 1.02,
+  "mult_impresa_prelievo": 0.98,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.04,
+  "mult_bonus": 1.05,
+  "mult_campagne": 1.10,
+  "mult_sociale": 1.45,
+  "focus": "crescita",
+  "nota_breve": "Deficit solare, spingo immissione e rafforzo sociale per reputazione."
+}
+
+--- Tick 5 | modello=gemini-3.1-flash-lite | tok=5254/259 (tot 5513) | mod=3210.1ms tot=4167.7ms ---
+[ANALISTA | 1611.6ms | tok=2925/103]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": -0.02,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.1,
+  "raccomandazione": "Consolidare il vantaggio competitivo sfruttando l'elevata liquidità per incrementare gli investimenti sociali mirati."
+}
+
+[STRATEGA | 1598.5ms | tok=2329/156]
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 1.02,
+  "mult_impresa_prelievo": 1.08,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.04,
+  "mult_bonus": 1.05,
+  "mult_campagne": 1.05,
+  "mult_sociale": 1.25,
+  "focus": "crescita",
+  "nota_breve": "Cassa solida, aumento incentivi e focus crescita PMI per scalabilità."
+}
+
+--- Tick 6 | modello=gemini-3.1-flash-lite | tok=5749/257 (tot 6006) | mod=2853.1ms tot=4173.2ms ---
+[ANALISTA | 1238.2ms | tok=3315/99]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": -0.02,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.1,
+  "raccomandazione": "Mantenere cassa alta, incrementare il sociale per consolidare la posizione dominante sul mercato."
+}
+
+[STRATEGA | 1614.9ms | tok=2434/158]
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 1.08,
+  "mult_impresa_prelievo": 1.05,
+  "mult_impresa_immissione_sera": 1.02,
+  "mult_permanenza": 1.04,
+  "mult_bonus": 1.05,
+  "mult_campagne": 1.05,
+  "mult_sociale": 1.25,
+  "focus": "crescita",
+  "nota_breve": "Cassa solida, aumento acquisizione e rafforzamento fondo sociale per prestigio CER."
+}
+
+--- Tick 7 | modello=gemini-3.1-flash-lite | tok=6243/264 (tot 6507) | mod=2781.4ms tot=3997.5ms ---
+[ANALISTA | 1340.8ms | tok=3705/104]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": 0.02,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.1,
+  "raccomandazione": "Mantenere espansione aggressiva e consolidare la cassa tramite lievi aggiustamenti tariffari di mercato."
+}
+
+[STRATEGA | 1440.6ms | tok=2538/160]
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.95,
+  "mult_impresa_prelievo": 0.95,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.03,
+  "mult_bonus": 1.05,
+  "mult_campagne": 1.05,
+  "mult_sociale": 1.25,
+  "focus": "crescita",
+  "nota_breve": "Deficit solare, spinta a immissione e consolidamento membri in crescita rapida."
+}
+
+--- Tick 8 | modello=gemini-3.1-flash-lite | tok=6744/263 (tot 7007) | mod=2698.9ms tot=4063.3ms ---
+[ANALISTA | 1348.2ms | tok=4099/103]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": 0.02,
+  "bias_acquisizione": 0.08,
+  "bias_sociale": 0.12,
+  "raccomandazione": "Mantenere cassa solida, capitalizzare la crescita acquisendo nuovi membri con incentivi sociali mirati."
+}
+
+[STRATEGA | 1350.7ms | tok=2645/160]
+{
+  "mult_immissione": 0.94,
+  "mult_prelievo": 1.08,
+  "mult_impresa_prelievo": 1.05,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.04,
+  "mult_bonus": 1.10,
+  "mult_campagne": 1.10,
+  "mult_sociale": 1.25,
+  "focus": "crescita",
+  "nota_breve": "Massimizzare condivisione solare e acquisizione PMI sfruttando surplus cassa elevato."
+}
+
+--- Tick 9 | modello=gemini-3.1-flash-lite | tok=6753/263 (tot 7016) | mod=2895.1ms tot=4544.4ms ---
+[ANALISTA | 1592.5ms | tok=4106/103]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": -0.02,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.10,
+  "raccomandazione": "Consolidare il vantaggio competitivo espandendo il bacino membri tramite incentivi mirati e investimenti sociali."
+}
+
+[STRATEGA | 1302.6ms | tok=2647/160]
+{
+  "mult_immissione": 0.94,
+  "mult_prelievo": 1.12,
+  "mult_impresa_prelievo": 1.15,
+  "mult_impresa_immissione_sera": 1.12,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.15,
+  "mult_campagne": 1.15,
+  "mult_sociale": 1.30,
+  "focus": "crescita",
+  "nota_breve": "Massimizzare consumo diurno imprese sfruttando surplus solare elevato, consolidare la crescita."
+}
+
+--- Tick 10 | modello=gemini-3.1-flash-lite | tok=6772/265 (tot 7037) | mod=2818.0ms tot=4679.9ms ---
+[ANALISTA | 1448.7ms | tok=4119/103]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": 0.02,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.10,
+  "raccomandazione": "Mantenere cassa solida, capitalizzare il vantaggio competitivo e incrementare gli investimenti sociali mirati."
+}
+
+[STRATEGA | 1369.3ms | tok=2653/162]
+{
+  "mult_immissione": 0.95,
+  "mult_prelievo": 1.10,
+  "mult_impresa_prelievo": 1.12,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 1.05,
+  "mult_campagne": 1.05,
+  "mult_sociale": 1.45,
+  "focus": "crescita",
+  "nota_breve": "Surplus solare elevato: massimizzo prelievo diurno e investo in crescita sociale."
+}
+
+--- Tick 11 | modello=gemini-3.1-flash-lite | tok=6772/263 (tot 7035) | mod=3055.8ms tot=5223.6ms ---
+[ANALISTA | 1616.3ms | tok=4124/104]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": 0.02,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.10,
+  "raccomandazione": "Mantenere espansione aggressiva, la cassa solida permette di incrementare investimenti nel settore sociale."
+}
+
+[STRATEGA | 1439.5ms | tok=2648/159]
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 1.08,
+  "mult_impresa_prelievo": 1.12,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.95,
+  "mult_campagne": 0.95,
+  "mult_sociale": 1.30,
+  "focus": "crescita",
+  "nota_breve": "Massimizzare efficienza solare, consolidare imprese e sostenere fondo sociale solido."
+}
+
+--- Tick 12 | modello=gemini-3.1-flash-lite | tok=6780/265 (tot 7045) | mod=3113.6ms tot=5326.9ms ---
+[ANALISTA | 1705.3ms | tok=4128/108]
+{
+  "valutazione_nostra": "forte",
+  "trend_membri": "crescita",
+  "bias_prezzi": 0.02,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.1,
+  "raccomandazione": "Mantenere espansione aggressiva, consolidare liquidità e incrementare investimenti sociali vista l'ottima cassa netta."
+}
+
+[STRATEGA | 1408.3ms | tok=2652/157]
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.95,
+  "mult_impresa_prelievo": 0.95,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 1.25,
+  "focus": "raccolta",
+  "nota_breve": "Fase raccolta: azzerati bonus, massimizzato sociale, difesa membri in deficit."
+}
+
+--- Tick 13 | modello=gemini-3.1-flash-lite | tok=6795/264 (tot 7059) | mod=2763.7ms tot=4962.5ms ---
+[ANALISTA | 1304.6ms | tok=4136/106]
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "crescita",
+  "bias_prezzi": 0.02,
+  "bias_acquisizione": 0.05,
+  "bias_sociale": 0.08,
+  "raccomandazione": "Mantenere espansione aggressiva, consolidare la cassa e ottimizzare il ritorno per i membri attuali."
+}
+
+[STRATEGA | 1459.1ms | tok=2659/158]
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.98,
+  "mult_impresa_prelievo": 0.95,
+  "mult_impresa_immissione_sera": 1.05,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 1.45,
+  "focus": "raccolta",
+  "nota_breve": "Fase raccolta: difesa membri, massimizzazione fondo sociale, bilancio energetico critico."
+}
+
+--- Tick 14 | modello=gemini-3.1-flash-lite | tok=6814/257 (tot 7071) | mod=2681.5ms tot=4888.4ms ---
+[ANALISTA | 1350.3ms | tok=4147/100]
+{
+  "valutazione_nostra": "critica",
+  "trend_membri": "calo",
+  "bias_prezzi": 0.05,
+  "bias_acquisizione": -0.12,
+  "bias_sociale": -0.15,
+  "raccomandazione": "Tagliare spese sociali e acquisizione per risanare la cassa negativa con urgenza massima."
+}
+
+[STRATEGA | 1331.2ms | tok=2667/157]
+{
+  "mult_immissione": 1.05,
+  "mult_prelievo": 0.95,
+  "mult_impresa_prelievo": 0.92,
+  "mult_impresa_immissione_sera": 1.10,
+  "mult_permanenza": 1.05,
+  "mult_bonus": 0.0,
+  "mult_campagne": 0.0,
+  "mult_sociale": 0.85,
+  "focus": "raccolta",
+  "nota_breve": "Difesa cassa e permanenza, azzeramento acquisizione finale in chiusura ciclo."
+}

@@ -32,6 +32,24 @@ Tutti i team giocano nello **stesso anno** (stesso meteo, stessi prezzi, stessi 
 | `requirements.txt` | Dipendenze (`websockets`, `httpx`; `google-adk` solo per l'esempio con Gemini) |
 | `.env.example` | Variabili da compilare (`ARENA_URL`, `ARENA_TOKEN`) |
 
+## 🧠 Agente MPC quantitativo
+
+`agente_mpc.py` usa `agente_logico.py` come baseline valida e valuta varianti locali su scenari di sole, prezzo, acquisizione e concorrenza. Il modello è deliberatamente conservativo: una penalità di incertezza evita di sostituire una policy annuale collaudata con un vantaggio locale non supportato da dati storici. Ogni risultato passa comunque dalla validazione Arena.
+
+Per l'acquisizione, l'MPC riusa il ranking deterministico `analizza_mix_candidati`: genera poche varianti sostituendo al massimo due offerte con candidati top-K non ancora selezionati, dopo filtri su VCR, rischio imprese, provenienza e limiti Arena. Non usa mai testo libero dei candidati.
+
+```bash
+python agente_mpc.py
+```
+
+Configurazione opzionale: `ARENA_USE_MPC=0` ripristina esattamente la baseline; `ARENA_MPC_CANDIDATES` (8–1200), `ARENA_MPC_SCENARIOS` (3–125), `ARENA_MPC_TIME_BUDGET_S`, `ARENA_MPC_RISK_AVERSION` e `ARENA_MPC_LLM_RISK_DISCOUNT` regolano ricerca e prudenza. In `agente_adk.py` Gemini è disattivato di default: con `ARENA_USE_GEMINI=1` genera fino a quattro suggerimenti strutturati, guidati dalle policy Q1–Q4, che l'MPC tratta come candidate e può ignorare; non corregge mai direttamente una decisione. Il suggeritore può inoltre proporre focus portfolio/campagna, profondità top-K e ripartizione bonus-campagne, sempre come enum validati. `ARENA_USE_ANALYST=1` (predefinito) riattiva l'analista dal secondo tick; `ARENA_ANALYST_EVERY_TICKS=3` e `ARENA_STRATEGIST_EVERY_TICKS=3` riusano la proposta valida nei tick intermedi e forzano una nuova chiamata a cambio trimestre o rischio.
+
+Per una deadline Arena di 25 secondi, il profilo finale consigliato è `ARENA_MPC_CANDIDATES=1200`, `ARENA_MPC_SCENARIOS=125`, `ARENA_MPC_TIME_BUDGET_S=5.5`, `ARENA_TICK_GUARD_S=1.5`, `ARENA_USE_GEMINI=1`, `ARENA_USE_ANALYST=1`. Nel percorso ADK il motore logico genera la baseline, i due LLM usano la loro finestra e l'MPC è eseguito una sola volta: riceve fino al proprio budget configurato, ma si accorcia automaticamente se il tempo rimasto prima della deadline è inferiore. Restano sempre 1.5 s per invio e jitter.
+
+### Gemini
+
+Copia `.env.example` in `.env` e scegli una sola autenticazione. Per Gemini Developer API: `GOOGLE_GENAI_USE_VERTEXAI=0`, `GOOGLE_API_KEY=...` e `ARENA_USE_GEMINI=1`. Per Vertex AI: imposta `GOOGLE_GENAI_USE_VERTEXAI=1`, progetto, location `global` e Application Default Credentials o un service account. L'agente esegue un preflight senza mai scrivere chiavi nei log e usa la baseline MPC se la configurazione è incompleta.
+
 ## 🚀 Partire in 10 minuti
 
 1. La regia vi consegna **indirizzo dell'arena**, **email e password del portale** e il **token dell'agente**. Il token è personale: chi lo ha gioca al posto vostro, non condividetelo.

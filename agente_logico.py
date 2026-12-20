@@ -158,6 +158,9 @@ PROFILI_TRIMESTRI: dict[int, dict[str, Any]] = {
         "camp_comp_min": 0.70,          # In Q1 spinge campagne anche con gap moderato per crescere
         "social_quota_base": 0.09,
         "social_boost_active": 1.0,     # Boost reputazione sociale nei turni 1-3
+        "opening_off_mult": 1.38,
+        "opening_camp_mult": 1.42,
+        "opening_soc_mult": 1.25,
         "target_membri_fine": 135,
     },
     2: {  # Q2 — Primavera / Acquisizione Consumatori Diurni + Ritenzione Produttori Stabili
@@ -184,6 +187,9 @@ PROFILI_TRIMESTRI: dict[int, dict[str, Any]] = {
         "camp_comp_min": 0.70,          # Evita spegnimento campagne con cassa abbondante
         "social_quota_base": 0.145,     # Sociale Q2 progressivo (evita accumulo arretrato -> no scogliera Q3)
         "social_boost_active": 0.0,
+        "opening_off_mult": 1.20,
+        "opening_camp_mult": 1.22,
+        "opening_soc_mult": 1.12,
         "target_membri_fine": 260,
     },
     3: {  # Q3 — Estate / Surplus Estivo, Difesa Anti-Churn, Decalage Campagne & Polmone Cassa Q4
@@ -210,6 +216,9 @@ PROFILI_TRIMESTRI: dict[int, dict[str, Any]] = {
         "camp_comp_min": 0.80,
         "social_quota_base": 0.18,      # Adattivo: spalmato su Q2-Q3 per alzare RepSoc in anticipo!
         "social_boost_active": 0.0,
+        "opening_off_mult": 1.16,
+        "opening_camp_mult": 1.18,
+        "opening_soc_mult": 1.10,
         "target_membri_fine": 265,
     },
     4: {  # Q4 — Autunno-Inverno / Difesa Valore Residuo, Liberi Gratis & Arbitraggio Sociale Finale
@@ -236,6 +245,9 @@ PROFILI_TRIMESTRI: dict[int, dict[str, Any]] = {
         "camp_comp_min": 1.00,
         "social_quota_base": 0.25,      # Progressivo 22-28% + arbitraggio chirurgico ultimi 2 turni
         "social_boost_active": 0.0,
+        "opening_off_mult": 1.12,
+        "opening_camp_mult": 1.00,
+        "opening_soc_mult": 1.10,
         "target_membri_fine": 265,
     },
 }
@@ -662,6 +674,19 @@ def valuta_trimestre(
     else:
         mod_cap, mod_off, mod_cmp, mod_soc = 0.00, 1.00, 1.00, 1.05
 
+    # Apertura di trimestre: due tick circa per imprimere una discontinuità
+    # osservabile al mercato. Non scavalca mai il regime RECUPERO_CASSA.
+    # In Q1 è il launch burst: crescita, campagne e sociale sono più aggressivi
+    # per provare a entrare subito nelle prime posizioni di reputazione.
+    opening_quarter = t_info["frac_in_q"] <= 0.30
+    opening_safe = opening_quarter and cassa_netta >= 700.0 and buco_op <= 500.0 and regime != "RECUPERO_CASSA"
+    if opening_safe:
+        profile_q = PROFILI_TRIMESTRI[q]
+        mod_off *= safe_float(profile_q.get("opening_off_mult"), 1.0)
+        if q < 4:
+            mod_cmp *= safe_float(profile_q.get("opening_camp_mult"), 1.0)
+        mod_soc *= safe_float(profile_q.get("opening_soc_mult"), 1.0)
+
     return {
         "q": q,
         "q_adj": t_info["q_adj"],
@@ -679,6 +704,7 @@ def valuta_trimestre(
         "mod_offerte": mod_off,
         "mod_campagne": mod_cmp,
         "mod_sociale": mod_soc,
+        "opening_quarter": opening_safe,
     }
 
 
@@ -1817,6 +1843,9 @@ def calcola_listino_e_permanenza(
     # Peso morbido Q2 (evita scalini secchi ai confini Q1<->Q2 e Q2<->Q3!)
     w_q2 = 1.0 if ti["q"] == 2 else (safe_float(ti.get("w_blend"), 0.0) if ti.get("q_adj") == 2 else 0.0)
     q2_push = (w_q2 >= 0.35)
+    # Finestra commerciale estesa: da metà Q2 a metà Q3 la fascia 16-20 è
+    # trattata come diurna per catturare consumatori al rientro serale.
+    day_16_20 = (ti["q"] == 2 and ti["frac_in_q"] >= 0.45) or (ti["q"] == 3 and ti["frac_in_q"] <= 0.50)
     cassa_forte = (cassa_netta > 1200.0 * turn_len_scale and not emergenza_fin)
     leader_agg_diurno = (
         leader_agg_pre
@@ -1869,6 +1898,10 @@ def calcola_listino_e_permanenza(
                 )
                 floor_p = (0.042 if (q2_push and cassa_netta > 500.0) else (0.034 if q2_push else 0.020))
 
+        if f == 4 and day_16_20:
+            cap_p = max(cap_p, min(tariffa * 0.42, 0.076))
+            floor_p = max(floor_p, 0.040)
+
         if n_attivi >= 1:
             if f == 3 and leader_agg_pre:
                 # Insegui il leader sul picco 12-16 (in Q4 con tetto difensivo; in Q1-Q3 fino a 98% con cassa forte!)
@@ -1887,6 +1920,11 @@ def calcola_listino_e_permanenza(
             elif ref_top > 0.0:
                 target = clamp(max(p75_v * 1.04, l_v * 0.88), floor_p, cap_p)
                 ni_pre[f] = 0.60 * ni_pre[f] + 0.40 * target
+
+    if day_16_20:
+        # Rende il segnale esplicito anche quando i peer sono ancora poco
+        # aggressivi: il successivo vincolo di margine può comunque ridurlo.
+        ni_pre[4] = max(ni_pre[4], min(min(tariffa * 0.42, 0.076), max(0.040, ni_pre[3] * 0.72)))
 
     # Transizione Q3->Q4 (Settembre) e switch difensivo invernale Q4 (Ottobre-Dicembre):
     # taglia prelievo 8-12/16-20 dove il sole sparisce, saltandolo solo se leader >= 0.070 E cassa ampia (> 4500 EUR)!
@@ -3457,6 +3495,19 @@ def calcola_offerte_e_campagne(
         budget_off = clamp(max(180.0, cassa_netta * 0.12) * mod_off_gate, 160.0, 360.0)
         bonus_cap_free = bonus_free_q
 
+    # Apertura: cambia realmente comportamento nelle prime due osservazioni del
+    # trimestre. In Q1 la spinta è su poche offerte di alta qualità, non su massa
+    # o campagne: conserva liquidità per l'acquisizione consumatori in Q2.
+    opening_quarter = bool(gt.get("opening_quarter"))
+    if opening_quarter and not solo_liberi_autofin:
+        if ti["q"] == 1:
+            n_target_off = min(max_offerte, 14)
+            budget_off = clamp(max(240.0, cassa_netta * 0.16), 220.0, 500.0)
+            bonus_cap_free = min(bonus_max, max(bonus_cap_free, 30.0))
+        else:
+            n_target_off = min(max_offerte, int(round(n_target_off * 1.15)))
+            budget_off = clamp(budget_off * 1.18, 180.0, 680.0)
+
     # Auto-rescaling budget offerte su manche corte (turni lunghi -> riserva liquidita' piu' ampia)
     if turn_len_scale > 1.10 and cassa_netta < 1400.0 * turn_len_scale:
         budget_off = min(budget_off, max(160.0, max(0.0, cassa_netta) * (0.18 / turn_len_scale)))
@@ -3486,8 +3537,12 @@ def calcola_offerte_e_campagne(
         and safe_float(profilo.get("eff_day_ratio"), 1.0) > 1.30
         and sh_r_off < 0.74
     )
-    escludi_prod_puro = (bisogno_cons >= 0.72) or q2_surplus_slots or (ti["q"] == 3 and bisogno_gen < 0.55)
-    min_score_soglia = 1.8 if solo_liberi_autofin else 2.2
+    q1_top_hunt = ti["q"] == 1 and ti["frac_in_q"] <= 0.35 and cassa_netta >= 1100.0 and mix_signals["liquidity_risk"] < 0.55
+    q2_consumer_harvest = ti["q"] == 2 and ti["frac_in_q"] >= 0.45 and mix_signals["liquidity_risk"] < 0.60
+    # All'avvio Q1 non escludere a priori un top player produttivo solo perché
+    # il mix istantaneo non è perfetto: VCR e rischio impresa restano hard gate.
+    escludi_prod_puro = ((bisogno_cons >= 0.72) or q2_surplus_slots or (ti["q"] == 3 and bisogno_gen < 0.55)) and not q1_top_hunt
+    min_score_soglia = 1.8 if solo_liberi_autofin else (1.55 if q1_top_hunt else 2.2)
 
     # --- 1. SELEZIONE CANDIDATI O(N_cand log K) con segnali analizza_mix_candidati + priorita' LIBERI >= 60% ---
     candidati = ((obs.get("market") or {}).get("candidates") or []) if isinstance(obs.get("market"), dict) else []
@@ -3529,6 +3584,16 @@ def calcola_offerte_e_campagne(
             t_info=ti, offer_weights=offer_weights, sh_annuo_proj=sh_annuo_proj,
             mix_record=mix_rec, mix_signals=mix_signals,
         )
+        if q1_top_hunt and mix_rec is not None:
+            # Cerca i top player per valore atteso, non soltanto per fit del mix
+            # del singolo tick. Il filtro VCR sopra impedisce offerte distruttive.
+            strategic_quality = (
+                0.35 * min(2.0, vcr)
+                + 0.25 * clamp(safe_float(mix_rec.get("energy_fit_score"), 0.0), 0.0, 1.5)
+                + 0.20 * clamp(safe_float(mix_rec.get("seasonal_fit_score"), 0.0), 0.0, 1.5)
+                + 0.20 * clamp(safe_float(mix_rec.get("competitive_conversion_score"), 0.0), 0.0, 1.0)
+            )
+            score *= 1.0 + 0.22 * strategic_quality
         if score < min_score_soglia:
             continue
 
@@ -3586,6 +3651,11 @@ def calcola_offerte_e_campagne(
         score *= clamp(0.75 + 0.16 * min(vcr, 3.0), 0.75, 1.22)
 
         is_pure_cons = (kwp_c < 0.5) and ("prosumer" not in tipo) and ("produttore" not in tipo)
+        if q2_consumer_harvest and is_pure_cons:
+            # La cassa trattenuta in Q1 viene impiegata nella finestra Q2 per
+            # massimizzare conversione di consumatori, soprattutto 16-20.
+            score *= 1.18
+            bonus_c = min(bonus_max, bonus_c * 1.10)
         entry = (score, bonus_c, cid, is_pure_cons, is_free)
         if is_free:
             free_entries.append(entry)
@@ -3637,6 +3707,11 @@ def calcola_offerte_e_campagne(
         _try_add(entry)
 
     # --- 2. CAMPAGNE CON BID SHADING ADATTIVO, GATE COMPETITIVITA' RILASSATO & SEGNALI MIX ---
+    # L'avvio Q1 punta a offerte top-K, non a comprare contatti: risparmio
+    # esplicito per il raccolto consumatori in Q2.
+    if q1_top_hunt:
+        return offerte, []
+
     camp_hi = _param_trimestrale(ti, "camp_budget_hi", 100.0)
     camp_lo = _param_trimestrale(ti, "camp_budget_lo", 50.0)
     camp_n_q = int(round(_param_trimestrale(ti, "camp_n_tipi", 2.0)))
@@ -3658,6 +3733,14 @@ def calcola_offerte_e_campagne(
     campagne: list[dict] = []
     budget_camp = (camp_hi if cassa_netta > 1300.0 * turn_len_scale else camp_lo) * mod_cmp_gate
     n_tipi = max(1, camp_n_q)
+
+    if bool(gt.get("opening_quarter")):
+        if ti["q"] == 1:
+            budget_camp = clamp(max(budget_camp, 240.0), 160.0, 330.0)
+            n_tipi = min(3, max(n_tipi, 3))
+        else:
+            budget_camp = clamp(budget_camp * 1.15, 45.0, 300.0)
+            n_tipi = min(3, n_tipi + 1)
 
     if ti["q"] == 2:
         # Rispetta SEMPRE il freno RECUPERO_CASSA (mai forzare min 110 EUR in emergenza cassa!)
@@ -3897,14 +3980,15 @@ def calcola_sociale(
     if cassa_netta < 200.0 or debito > 0.0 or cassa_disp <= 300.0 * min(1.4, turn_len_scale):
         return minimo_legale
 
-    # Q1 — Early Rep Burst ai Tick 1 e 2 (riscalato su turn_len_scale per evitare cali di cassa in manche 15t!):
+    # Q1 — Seed reputazionale limitato: l'apertura cerca reputazione anche con
+    # top player/offerte, ma preserva cassa per il grande push consumatori Q2.
     if ti["q"] == 1:
         soglia_cassa_burst = 1500.0 * (0.50 + 0.50 * turn_len_scale)
         riserva_burst = 1400.0 * turn_len_scale
-        if tick in (1, 2) and cassa_netta > soglia_cassa_burst and debito == 0.0:
-            target_burst_ytd = 280.0 if tick == 1 else 420.0
+        if tick <= 2 and cassa_netta > soglia_cassa_burst and debito == 0.0:
+            target_burst_ytd = (110.0, 190.0, 270.0)[tick]
             burst = max(0.0, target_burst_ytd - sociale_versato)
-            cap_sing = 280.0 / max(1.0, turn_len_scale * 0.85)
+            cap_sing = 170.0 / max(1.0, turn_len_scale * 0.85)
             cap_burst = min(cap_sing, max(0.0, cassa_netta - spesa_campagne - riserva_burst))
             return r2(max(minimo_legale, min(burst, cap_burst)))
         return minimo_legale

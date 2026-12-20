@@ -1,4 +1,4 @@
 websockets>=12
 httpx>=0.27
-# solo per esempio_adk.py
-# google-adk
+# richiesto per agente_adk.py quando ARENA_USE_GEMINI=1
+google-adk>=2.17,<3

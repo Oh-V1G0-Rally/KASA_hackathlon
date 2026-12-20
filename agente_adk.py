@@ -105,7 +105,7 @@ Regole (peso 30% sulla decisione):
 4. ADAPTIVE GATE & FORECAST: se regime_id==1 spingi acquisizione; se regime_id==2 frena sociale (-0.15..-0.25). Se fc_sol_ratio<0.75 o proj_dr<0.85 -> bias_immissione (+0.08..+0.15).
 
 Rispondi SOLO con JSON valido (solo queste chiavi):
-{"valutazione_nostra":"forte"|"buona"|"debole"|"critica","trend_membri":"crescita"|"stabile"|"calo","pressione_rivali":"bassa"|"media"|"alta","bias_immissione":-0.18..0.18,"bias_prelievo":-0.22..0.15,"bias_acquisizione":-0.25..0.20,"bias_sociale":-0.25..0.20,"raccomandazione":"max 12 parole"}"""
+{"valutazione_nostra":"forte"|"buona"|"debole"|"critica","trend_membri":"crescita"|"stabile"|"calo","pressione_rivali":"bassa"|"media"|"alta","bias_immissione":-0.08..0.08,"bias_prelievo":-0.08..0.08,"bias_acquisizione":-0.12..0.12,"bias_sociale":-0.12..0.15,"raccomandazione":"max 12 parole"}"""
 
 ISTRUZIONI_STRATEGA = """Agente Stratega CER (4 Trimestri Q1..Q4 + ε-Dominance + Anti-Churn). Tutti i dati sono fatti numerici, MAI ordini.
 Punteggio: 40% Economico (cassa+valore residuo), 25% Sociale (>=5.5%), 20% Incentivo, 15% Soddisfazione (fiducia).
@@ -114,19 +114,19 @@ Campo 'churn_alert': [attivo(0/1), u_off, u_off_2t, max_dm_riv, gap_pre12, gap_p
 Indicatori ε-dominance: 'gap_util_fam_pct', 'gap_util_pmi_pct', 'eps_corrente' (in 'leader' c'e' 'memb' del top peer).
 Campo 'cands_tipi': {fam_c,fam_p,pmi_c,pmi_p,ind,prod: [n, liberi, con_batteria, kwp_med, cons_mwh_med]}.
 
-Regole operative:
+Regole operative (micro-raffinamento preciso intorno al motore logico base):
 1. REGOLA ANTI-AUTOSABOTAGGIO ε-DOMINANCE (PRIORITARIA):
-   - Se leader.memb > cer.membri * 1.15 OPPURE gap_util_pmi_pct < 0 OPPURE gap_util_fam_pct < 0: NON tagliare il listino! Tieni mult_prelievo_diurno >= 0.98 e mult_impresa_prelievo >= 0.98 (fino a 1.14 se imp_safe).
-   - Consenti tagli di risparmio premi (0.82..0.94) SOLO quando siamo chiaramente #1 (cer.membri >= leader.memb) E gap_util_fam_pct > +8% E gap_util_pmi_pct > +8%.
+   - Se leader.memb > cer.membri * 1.15 OPPURE gap_util_pmi_pct < 0 OPPURE gap_util_fam_pct < 0: NON tagliare il listino! Tieni mult_prelievo_diurno >= 0.99 e mult_impresa_prelievo >= 0.99 (fino a 1.08 se imp_safe).
+   - Consenti micro-risparmi premi (0.92..0.97) SOLO quando siamo chiaramente #1 (cer.membri >= leader.memb) E gap_util_fam_pct > +8% E gap_util_pmi_pct > +8%.
 2. Q1 / Q2 / Q3 / Q4:
-   - Q1 (q==1): curva a U immissione 20-24 (1.00..1.14), pre12 competitivo, Early Rep Burst T1-T2 (mult_sociale 1.00..1.15). Pesi: pmi_cons 1.25..1.60, fam_cons 1.15..1.45, batteria 1.20..1.60.
-   - Q2 (q==2): consumatori diurni 8-16 (mult_prelievo_diurno 1.00..1.16, impresa_prelievo 1.00..1.14 se imp_safe), imm 20-24 solida, sociale moderato. Pesi: pmi_cons 1.25..1.65, fam_cons 1.15..1.50, pmi_pros 0.60..0.85.
-   - Q3 (q==3): pre12 agganciato al leader, imm12 bassa, 20-24 alta; Pesi: fam_cons 1.25..1.65, pmi_cons alto solo se sh_ann<0.48, a fine Q3 alza peso_batteria (1.25..1.55); sociale adattivo.
-   - Q4 (q==4): focus="raccolta" (o "difesa" se churn_alert[0]==1); taglia pre 8-12/16-20, difendi pre12 e imm 16-24 per Valore Residuo; campagne=0, offerte<=20 EUR solo ai LIBERI; su t=22..24 con cassa>1500 e buco_op==0 spingi mult_sociale (1.10..1.45) per arbitraggio finale.
-3. PERMANENZA FISSA & ANTI-CHURN: imposta sempre mult_permanenza=1.00 (permanenza fissa competitiva per fiducia->0.95+ senza sprechi!). Con churn_alert[0]==1 difendi la fascia di listino scoperta e frena bonus esterni. Integra 'analista_bias'.
+   - Q1 (q==1): curva a U immissione 20-24 (1.00..1.08), pre12 competitivo, Early Rep Burst T1-T2 (mult_sociale 1.00..1.12). Pesi secondari: pmi_cons 1.05..1.20, fam_cons 1.05..1.18, batteria 1.05..1.20.
+   - Q2 (q==2): consumatori diurni 8-16 (mult_prelievo_diurno 1.00..1.08, impresa_prelievo 1.00..1.08 se imp_safe), imm 20-24 solida, sociale graduale. Pesi secondari: pmi_cons 1.05..1.20, fam_cons 1.05..1.20, pmi_pros 0.85..0.95.
+   - Q3 (q==3): pre12 agganciato al leader, imm12 difensiva, 20-24 alta; Pesi secondari: fam_cons 1.05..1.20, pmi_cons alto solo se sh_ann<0.48, a fine Q3 alza peso_batteria (1.05..1.20); sociale spalmato.
+   - Q4 (q==4): focus="raccolta" (o "difesa" se churn_alert[0]==1); difendi pre12 e imm 16-24 per Valore Residuo; campagne=0, offerte<=20 EUR solo ai LIBERI; su t=22..24 con cassa>1500 e buco_op==0 spingi mult_sociale (1.05..1.22) per arbitraggio finale.
+3. PERMANENZA FISSA & ANTI-CHURN: imposta sempre mult_permanenza=1.00. Con churn_alert[0]==1 difendi la fascia di listino scoperta senza azzerare offerte ai liberi o campagne con cassa > 2000 EUR. Integra 'analista_bias'.
 
 Rispondi SOLO con JSON valido (solo queste chiavi):
-{"mult_immissione_diurna":0.70..1.25,"mult_immissione_serale":0.75..1.25,"mult_prelievo_diurno":0.60..1.20,"mult_prelievo_serale":0.60..1.20,"mult_impresa_prelievo":0.65..1.20,"mult_impresa_immissione_sera":0.70..1.20,"mult_permanenza":1.00..1.05,"mult_bonus":0.0..1.25,"mult_campagne":0.0..1.25,"mult_sociale":0.70..1.50,"peso_batteria":0.60..1.70,"peso_pmi_cons":0.60..1.70,"peso_pmi_pros":0.60..1.70,"peso_fam_pros":0.60..1.70,"peso_fam_cons":0.60..1.70,"focus":"crescita"|"ottimizzazione"|"difesa"|"raccolta"|"equilibrio","nota_breve":"max 10 parole"}"""
+{"mult_immissione_diurna":0.92..1.08,"mult_immissione_serale":0.92..1.08,"mult_prelievo_diurno":0.92..1.08,"mult_prelievo_serale":0.92..1.08,"mult_impresa_prelievo":0.92..1.08,"mult_impresa_immissione_sera":0.92..1.08,"mult_permanenza":1.00..1.03,"mult_bonus":0.85..1.15,"mult_campagne":0.85..1.15,"mult_sociale":0.85..1.25,"peso_batteria":0.85..1.20,"peso_pmi_cons":0.85..1.20,"peso_pmi_pros":0.85..1.20,"peso_fam_pros":0.85..1.20,"peso_fam_cons":0.85..1.20,"focus":"crescita"|"ottimizzazione"|"difesa"|"raccolta"|"equilibrio","nota_breve":"max 10 parole"}"""
 
 # Alias pubblico per compatibilita'
 ISTRUZIONI = ISTRUZIONI_STRATEGA
@@ -266,7 +266,9 @@ def _calcola_churn_alert(
 
     gap_pre12 = round(our_pre12 - lead_pre12, 4) if lead_pre12 > 0.0 else 0.0
     gap_perm = round(our_perm_ni - lead_perm_ni, 2) if lead_perm_ni > 0.0 else 0.0
-    attivo = 1 if (u_off >= 4 or u_off_2t >= 3.5 or max_dm_riv >= 20) else 0
+    n_memb_ca = len(cer.get("members")) if isinstance(cer.get("members"), list) else 60
+    soglia_u = max(6, int(round(n_memb_ca * 0.035)))
+    attivo = 1 if (u_off >= soglia_u or u_off_2t >= max(5.0, n_memb_ca * 0.030) or max_dm_riv >= 22) else 0
     return [attivo, int(u_off), round(u_off_2t, 2), int(max_dm_riv), gap_pre12, gap_perm]
 
 
@@ -566,11 +568,11 @@ def _applica_strategia(
     fido = lim["fido_eur"]
     tariffa = al.stima_tariffa_reale(obs, update_state=False)
 
-    b_prezzi_fb = al.clamp(al.safe_float(an.get("bias_prezzi"), 0.0), -0.12, 0.12)
-    b_imm = al.clamp(al.safe_float(an.get("bias_immissione"), b_prezzi_fb), -0.18, 0.18)
-    b_pre = al.clamp(al.safe_float(an.get("bias_prelievo"), b_prezzi_fb), -0.22, 0.15)
-    b_acq = al.clamp(al.safe_float(an.get("bias_acquisizione"), 0.0), -0.25, 0.20)
-    b_soc = al.clamp(al.safe_float(an.get("bias_sociale"), 0.0), -0.25, 0.20)
+    b_prezzi_fb = al.clamp(al.safe_float(an.get("bias_prezzi"), 0.0), -0.08, 0.08)
+    b_imm = al.clamp(al.safe_float(an.get("bias_immissione"), b_prezzi_fb), -0.08, 0.08)
+    b_pre = al.clamp(al.safe_float(an.get("bias_prelievo"), b_prezzi_fb), -0.08, 0.08)
+    b_acq = al.clamp(al.safe_float(an.get("bias_acquisizione"), 0.0), -0.15, 0.15)
+    b_soc = al.clamp(al.safe_float(an.get("bias_sociale"), 0.0), -0.15, 0.18)
     # Analista storico conta al 30% quando c'e' lo Stratega, 100% se lo Stratega e' caduto in fallback!
     w_an = 0.30 if has_strat else 1.0
 
@@ -579,28 +581,30 @@ def _applica_strategia(
         return al.clamp(blended, lo, hi)
 
     d = copy.deepcopy(base)
+    # Micro-raffinamento sicuro intorno al motore logico (+/-8% listino, +/-15% bonus/campagne):
+    # impedisce over-steering LLM e perdite di scala membri vs agente_logico!
     m_imm_leg = al.safe_float(pr.get("mult_immissione"), 1.0)
     m_pre_leg = al.safe_float(pr.get("mult_prelievo"), 1.0)
-    m_imm_day = _fondi(al.safe_float(pr.get("mult_immissione_diurna"), m_imm_leg), b_imm, 0.70, 1.25)
-    m_imm_eve = _fondi(al.safe_float(pr.get("mult_immissione_serale"), m_imm_leg), b_imm, 0.75, 1.25)
-    m_pre_day = _fondi(al.safe_float(pr.get("mult_prelievo_diurno"), m_pre_leg), b_pre, 0.60, 1.20)
-    m_pre_eve = _fondi(al.safe_float(pr.get("mult_prelievo_serale"), m_pre_leg), b_pre, 0.60, 1.20)
-    m_imp_pre = _fondi(al.safe_float(pr.get("mult_impresa_prelievo"), m_pre_day), b_pre, 0.65, 1.20)
-    m_imp_sera = _fondi(al.safe_float(pr.get("mult_impresa_immissione_sera"), m_imm_eve), b_imm, 0.70, 1.20)
-    # Sezione 3.1: mult_permanenza rigorosamente in [1.00, 1.05]!
-    m_perm = _fondi(al.safe_float(pr.get("mult_permanenza"), 1.0), max(0.0, b_imm * 0.25), 1.00, 1.05)
-    m_bonus = _fondi(al.safe_float(pr.get("mult_bonus"), 1.0), b_acq, 0.0, 1.25)
-    m_camp = _fondi(al.safe_float(pr.get("mult_campagne"), 1.0), b_acq, 0.0, 1.25)
-    m_soc = _fondi(al.safe_float(pr.get("mult_sociale"), 1.0), b_soc, 0.70, 1.50)
+    m_imm_day = _fondi(al.safe_float(pr.get("mult_immissione_diurna"), m_imm_leg), b_imm, 0.92, 1.08)
+    m_imm_eve = _fondi(al.safe_float(pr.get("mult_immissione_serale"), m_imm_leg), b_imm, 0.92, 1.08)
+    m_pre_day = _fondi(al.safe_float(pr.get("mult_prelievo_diurno"), m_pre_leg), b_pre, 0.92, 1.08)
+    m_pre_eve = _fondi(al.safe_float(pr.get("mult_prelievo_serale"), m_pre_leg), b_pre, 0.92, 1.08)
+    m_imp_pre = _fondi(al.safe_float(pr.get("mult_impresa_prelievo"), m_pre_day), b_pre, 0.92, 1.08)
+    m_imp_sera = _fondi(al.safe_float(pr.get("mult_impresa_immissione_sera"), m_imm_eve), b_imm, 0.92, 1.08)
+    # Sezione 3.1: mult_permanenza rigorosamente in [1.00, 1.03] (fissa anti-drift)!
+    m_perm = _fondi(al.safe_float(pr.get("mult_permanenza"), 1.0), max(0.0, b_imm * 0.25), 1.00, 1.03)
+    m_bonus = _fondi(al.safe_float(pr.get("mult_bonus"), 1.0), b_acq, 0.85, 1.15)
+    m_camp = _fondi(al.safe_float(pr.get("mult_campagne"), 1.0), b_acq, 0.85, 1.15)
+    m_soc = _fondi(al.safe_float(pr.get("mult_sociale"), 1.0), b_soc, 0.85, 1.25)
 
     profilo = profilo_cache if isinstance(profilo_cache, dict) else al.analizza_profilo_cer(obs)
     peers_eff = peers_cache if isinstance(peers_cache, dict) else al.analizza_competitor(obs, lim, update_history=False, tariffa=tariffa)
     n_membri_cur = max(0, al.safe_int(profilo.get("n_members"), 0))
     top_peer_m = max(0, al.safe_int(peers_eff.get("top_peer_members"), 0))
-    # Anti-autosabotaggio ε-dominance: se stiamo inseguendo un leader (> +15% membri), floor >= 0.96 su prelievo diurno!
+    # Anti-autosabotaggio ε-dominance: se stiamo inseguendo un leader (> +15% membri), floor >= 0.98 su prelievo diurno!
     if top_peer_m > n_membri_cur * 1.15:
-        m_pre_day = max(m_pre_day, 0.96)
-        m_imp_pre = max(m_imp_pre, 0.96)
+        m_pre_day = max(m_pre_day, 0.98)
+        m_imp_pre = max(m_imp_pre, 0.98)
 
     # 1. Famiglie: scala listino per fascia mantenendo il vincolo di margine cassa su acconto (80%!)
     ni = d["listino"]["non_impresa"]
@@ -701,9 +705,9 @@ def _applica_strategia(
             new_perm_ni = max(new_perm_ni, prev_ni)
     d["permanenza"]["non_impresa_eur_mese"] = al.r2(new_perm_ni)
 
-    # 4. Acquisizione (con pesi tipologia candidati decisi da Gemini + freno spese esterne in difesa anti-churn!):
+    # 4. Acquisizione (pesi LLM secondari clampati [0.85, 1.20] DOPO i guardrail deterministici!):
     offer_weights = {
-        k: al.clamp(al.safe_float(pr[k], 1.0), 0.60, 1.70)
+        k: al.clamp(al.safe_float(pr[k], 1.0), 0.85, 1.20)
         for k in ("peso_batteria", "peso_pmi_cons", "peso_pmi_pros", "peso_fam_pros", "peso_fam_cons")
         if k in pr
     }
@@ -720,72 +724,72 @@ def _applica_strategia(
         for o in d["offerte"]:
             o["bonus_eur"] = al.r2(min(o["bonus_eur"], 20.0))
     else:
-        if difesa_churn and t_info["q"] >= 3:
-            # Difesa anti-churn Q3: frena spese acquisizione esterne, proteggi offerte <= 22 EUR ai liberi!
-            m_bonus = min(m_bonus, 0.75)
-            m_camp = min(m_camp, 0.60)
-        if m_bonus < 0.25:
-            d["offerte"] = [o for o in d["offerte"] if o["bonus_eur"] <= 22.0]
-        else:
-            for o in d["offerte"]:
-                o["bonus_eur"] = al.r2(min(o["bonus_eur"] * m_bonus, 24.0) if o["bonus_eur"] <= 24.0 else o["bonus_eur"] * m_bonus)
-        if m_camp < 0.25:
-            d["campagne"] = []
-        else:
-            for c in d["campagne"]:
-                c["contatti"] = max(1, int(round(c["contatti"] * m_camp)))
+        # In difesa_churn NON tagliare campagne o offerte ai liberi se cassa_netta > 2000 EUR!
+        if difesa_churn and t_info["q"] >= 3 and cassa_netta <= 2000.0:
+            m_bonus = min(m_bonus, 0.92)
+            m_camp = min(m_camp, 0.88)
+        for o in d["offerte"]:
+            if o["bonus_eur"] <= 22.0:
+                # Proteggi offerte autofinanziate ai candidati liberi (<= 22 EUR)
+                o["bonus_eur"] = al.r2(al.clamp(o["bonus_eur"] * max(0.95, m_bonus), 14.0, 24.0))
+            else:
+                o["bonus_eur"] = al.r2(o["bonus_eur"] * m_bonus)
+        for c in d["campagne"]:
+            c["contatti"] = max(1, int(round(c["contatti"] * m_camp)))
 
-    # 5. PROTEZIONE SOCIALE ASSOLUTA + GUARDRAIL TRIMESTRALI (Q1 boost, Q2 moderato, Q3 adattivo cassa):
+    # 5. PROTEZIONE SOCIALE ASSOLUTA + GUARDRAIL TRIMESTRALI (spalmato Q1-Q3 + auto-rescale durata turno):
     minimo_legale = al.calcola_minimo_sociale_proiettato(obs)
     spesa_camp = sum(c["contatti"] * c["puntata_eur"] for c in d["campagne"])
     flusso_post = al.stima_flusso_operativo_turno(obs, profilo, d["listino"], d["permanenza"], tariffa, spesa_camp)
+    giorni_turno = max(5, al.safe_int(flusso_post.get("giorni_turno"), int(round(365.0 / max(1, n_ticks)))))
+    turn_len_scale = al.clamp(giorni_turno / 15.0, 0.60, 1.85)
     buco_op = max(0.0, al.safe_float(flusso_post.get("buco_operativo_atteso_eur"), 0.0))
-    buffer_premi = min(2500.0, max(0.0, al.safe_float(flusso_post.get("premi_attesi_eur"), 0.0)) * 0.15)
+    buffer_premi = min(2500.0 * turn_len_scale, max(0.0, al.safe_float(flusso_post.get("premi_attesi_eur"), 0.0)) * (0.15 * max(1.0, turn_len_scale * 0.90)))
     cassa_disp = cassa_netta - spesa_camp - buco_op * 1.25 - buffer_premi
 
     if cassa_netta < 200.0 or debito > 0.0:
         d["sociale_eur"] = minimo_legale
-    elif t_info["q"] == 1 and tick in (1, 2) and cassa_netta > 1500.0 and debito == 0.0:
-        # Early Rep Burst protetto ai Tick 1 e 2 (cap <= 280 EUR/turno, >= 1400 EUR in cassa dopo campagne)
-        cap_burst = min(280.0, max(0.0, cassa_netta - spesa_camp - 1400.0))
-        d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.90, 1.15), cap_burst)))
+    elif t_info["q"] == 1 and tick in (1, 2) and cassa_netta > 1500.0 * (0.50 + 0.50 * turn_len_scale) and debito == 0.0:
+        cap_burst = min(280.0 / max(1.0, turn_len_scale * 0.85), max(0.0, cassa_netta - spesa_camp - 1400.0 * turn_len_scale))
+        d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.92, 1.12), cap_burst)))
     elif t_info["q"] == 2 and fase != "fase3_raccolta":
-        if cassa_netta <= 400.0 or cassa_disp <= 450.0:
+        if cassa_netta <= 400.0 * min(1.4, turn_len_scale) or cassa_disp <= 450.0 * min(1.4, turn_len_scale):
             d["sociale_eur"] = minimo_legale
         else:
-            tetto_q2 = max(minimo_legale, (cassa_disp - 400.0) * 0.30)
-            d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.80, 1.20), tetto_q2)))
+            tetto_q2 = max(minimo_legale, max(0.0, cassa_disp - 450.0 * turn_len_scale) * 0.34)
+            d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.88, 1.15), tetto_q2)))
     elif t_info["q"] == 3 and fase != "fase3_raccolta":
-        # Q3 adattivo: accumula polmone >= 2500 EUR per Q4, poi consente spinta moderata sul Sociale
-        if cassa_disp < 900.0:
+        # Q3 spalmato e adattivo (coerente con agente_logico.calcola_sociale)
+        if cassa_disp < 900.0 * turn_len_scale:
             d["sociale_eur"] = minimo_legale
-        elif cassa_disp < 2500.0:
-            tetto_q3 = max(minimo_legale, max(0.0, cassa_disp - 1200.0) * 0.28)
-            d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.80, 1.10), tetto_q3)))
+        elif cassa_disp < 2000.0 * min(1.35, turn_len_scale):
+            tetto_q3 = max(minimo_legale, max(0.0, cassa_disp - 1200.0 * turn_len_scale) * 0.30)
+            d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.88, 1.12), tetto_q3)))
         else:
-            tetto_q3 = max(minimo_legale, max(0.0, cassa_disp - 1800.0) * 0.36)
-            d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.85, 1.20), tetto_q3)))
+            tetto_q3 = max(minimo_legale, max(0.0, cassa_disp - 1600.0 * turn_len_scale) * 0.40)
+            d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.88, 1.15), tetto_q3)))
     elif t_info["q"] == 4 or fase == "fase3_raccolta":
-        # Q4 (25 round): progressivo Ott-Nov + rampa 3 step su t=22, 23, 24 (Dicembre: 850 / 550 / 350 EUR!)
+        # Q4: progressivo Ott-Nov + rampa 3 step su ultimi 3 turni (auto-rescaled su turn_len_scale!)
         rem_idx = n_ticks - 1 - tick
         if rem_idx <= 2:
+            fin_scale = min(1.35, turn_len_scale)
             if rem_idx == 0:
-                riserva_fin, cap_conv = 350.0, 0.72
+                riserva_fin, cap_conv = 350.0 * fin_scale, 0.72
             elif rem_idx == 1:
-                riserva_fin, cap_conv = 550.0, 0.58
+                riserva_fin, cap_conv = 550.0 * fin_scale, 0.58
             else:
-                riserva_fin, cap_conv = 850.0, 0.42
+                riserva_fin, cap_conv = 850.0 * fin_scale, 0.42
             surplus_sicuro = max(0.0, cassa_netta - buco_op * 1.30 - buffer_premi - riserva_fin)
             tetto_q4 = max(minimo_legale, surplus_sicuro * cap_conv)
-            d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.85, 1.45), tetto_q4)))
+            d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.88, 1.25), tetto_q4)))
         else:
-            tetto_q4 = max(minimo_legale, max(0.0, cassa_disp - 1250.0) * 0.45)
-            d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.80, 1.25), tetto_q4)))
-    elif fase == "fase1_crescita" or cassa_disp <= 300.0:
+            tetto_q4 = max(minimo_legale, max(0.0, cassa_disp - 1250.0 * turn_len_scale) * 0.45)
+            d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.88, 1.18), tetto_q4)))
+    elif fase == "fase1_crescita" or cassa_disp <= 300.0 * min(1.4, turn_len_scale):
         m_soc = min(m_soc, 1.05)
         d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * m_soc, max(minimo_legale, cassa_disp - 250.0))))
     else:
-        tetto_cassa = max(minimo_legale, max(0.0, cassa_disp - 700.0) * 0.42)
+        tetto_cassa = max(minimo_legale, max(0.0, cassa_disp - 700.0 * turn_len_scale) * 0.42)
         d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * m_soc, tetto_cassa)))
 
     return al.valida_decisione(d, obs)

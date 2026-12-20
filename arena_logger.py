@@ -323,7 +323,7 @@ class ArenaMatchLogger:
                     eff_c = int(cm.get("contatti_effettivi", req_c) or 0)
                     lt_cmp_req += req_c
                     lt_cmp_eff += eff_c
-                    if cm.get("ridotta") or (req_c > 0 and eff_c < req_c):
+                    if bool(cm.get("ridotta", False)):
                         lt_cmp_rid += 1
 
             # Movimenti cassa del turno precedente (EUR)

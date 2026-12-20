@@ -1053,7 +1053,8 @@ def _aggiorna_bid_shading_math(obs: dict, lim: dict) -> None:
         return
     p_min = lim["puntata_min_eur"]
     p_max = lim["puntata_max_eur"]
-    p_hi = min(p_max, 4.50)
+    p_hi = min(p_max, 3.80)
+    p_floor = max(p_min, 1.45)
     cer = obs.get("cer") if isinstance(obs.get("cer"), dict) else {}
     last_t = cer.get("last_tick") if isinstance(cer.get("last_tick"), dict) else {}
     bids: dict[str, float] = _MATH_STATE["bid_by_type"]
@@ -1068,10 +1069,12 @@ def _aggiorna_bid_shading_math(obs: dict, lim: dict) -> None:
         ridotta = bool(item.get("ridotta", False))
         cur = bids.get(tipo, al.clamp(1.75, p_min, p_max))
         if chiesti > 0:
-            if (not ridotta) and eff >= 0.85 * chiesti:
-                cur = max(p_min, cur * 0.85)
-            elif ridotta or eff < 0.65 * chiesti:
+            # Alza la puntata SOLO se siamo stati davvero tagliati all'asta (ridotta=True),
+            # mai per semplice scarsita' fisica di candidati di quel tipo nel mercato!
+            if ridotta:
                 cur = min(p_hi, cur * 1.18)
+            elif eff >= 0.80 * chiesti:
+                cur = max(p_floor, cur * 0.90)
         bids[tipo] = round(al.clamp(cur, p_min, p_max), 2)
     _MATH_STATE["bid_last_tick"] = tick
 
@@ -1398,12 +1401,25 @@ def ottimizza_offerte_e_campagne(
         if cassa_netta < 1100.0 * turn_len_scale:
             budget_camp = min(budget_camp, 115.0)
 
+    # Conta i candidati realmente disponibili nel mercato per ciascun tipo (evita di prenotare budget su profili assenti!)
+    cand_cnt_by_type: dict[str, int] = {a: 0 for a in al.ARCHETIPI_PROFILI}
+    for c_m in candidati:
+        if isinstance(c_m, dict):
+            t_m = str(c_m.get("type") or "").strip().lower()
+            if t_m in cand_cnt_by_type:
+                cand_cnt_by_type[t_m] += 1
+    has_cand_pool = len(candidati) > 0
+
     # Calcola il valore marginale atteso per contatto (v_a * P_win_a) per ogni archetipo ammesso
     bids_map: dict[str, float] = _MATH_STATE["bid_by_type"]
-    arch_water: list[tuple[str, float, float, float]] = []  # (tipo, coeff_val = v_a*p_win, pi_a, k0_a)
+    arch_water: list[tuple[str, float, float, float, int]] = []  # (tipo, coeff_val, pi_a, k0_a, k_cap_a)
     for tipo in tipi_ammessi:
         t_low = tipo.lower()
         if t_low not in al.ARCHETIPI_PROFILI:
+            continue
+        n_avail_t = cand_cnt_by_type.get(t_low, 0)
+        # Dopo lo sblocco del mercato (tick >= 3), evita di sprecare slot su profili assenti nel mercato!
+        if has_cand_pool and tick >= 3 and n_avail_t <= 0:
             continue
         cat_a, im_a, pm_a, wi, wp = al.ARCHETIPI_PROFILI[t_low]
         is_imp = (cat_a == "impresa")
@@ -1445,11 +1461,16 @@ def ottimizza_offerte_e_campagne(
             continue
         p_conv_contact = 0.16 * _sigmoid(0.8 + 4.0 * rel_u)
         val_per_contact = npv_a * p_conv_contact
-        pi_a = al.clamp(bids_map.get(t_low, 1.75), puntata_min, min(puntata_max, 4.50))
+        pi_a = al.clamp(bids_map.get(t_low, 1.75), puntata_min, min(puntata_max, 3.80))
         if val_per_contact / max(pi_a, 0.1) <= 1.25:
             continue
+        # Cap anti-fantasma SOLO su archetipi rarissimi dopo lo sblocco (es. 1-4 piccole industrie su 320 candidati!)
+        if has_cand_pool and tick >= 3 and n_avail_t <= 4:
+            k_cap_a = min(max_contatti, 12)
+        else:
+            k_cap_a = min(max_contatti, 45)
         k0_a = _CAMP_K0.get(t_low, 22.0)
-        arch_water.append((tipo, val_per_contact, pi_a, k0_a))
+        arch_water.append((tipo, val_per_contact, pi_a, k0_a, k_cap_a))
 
     # Risoluzione esatta Water-Filling KKT con ricerca binaria su nu (max 3 campagne piu' redditizie!)
     if arch_water and budget_camp >= max(puntata_min * 10.0, 25.0):
@@ -1458,13 +1479,13 @@ def ottimizza_offerte_e_campagne(
 
         def _spend(nu: float) -> float:
             tot_s = 0.0
-            for _, v_c, pi_a, k0_a in arch_top:
+            for _, v_c, pi_a, k0_a, k_cap_a in arch_top:
                 k_opt = max(0.0, k0_a * (v_c / max(nu * pi_a, 1e-6) - 1.0))
-                k_opt = min(k_opt, float(min(max_contatti, 45)))
+                k_opt = min(k_opt, float(k_cap_a))
                 tot_s += k_opt * pi_a
             return tot_s
 
-        lo_nu, hi_nu = 1.10, max(v_c / max(pi_a, 0.1) for _, v_c, pi_a, _ in arch_top) + 1.0
+        lo_nu, hi_nu = 1.10, max(v_c / max(pi_a, 0.1) for _, v_c, pi_a, _, _ in arch_top) + 1.0
         if _spend(lo_nu) <= budget_camp:
             nu_star = lo_nu
         else:
@@ -1476,9 +1497,9 @@ def ottimizza_offerte_e_campagne(
                     hi_nu = mid
             nu_star = hi_nu
 
-        for tipo, v_c, pi_a, k0_a in arch_top:
+        for tipo, v_c, pi_a, k0_a, k_cap_a in arch_top:
             k_opt = int(round(max(0.0, k0_a * (v_c / max(nu_star * pi_a, 1e-6) - 1.0))))
-            k_opt = int(al.clamp(k_opt, 0, min(max_contatti, 45)))
+            k_opt = int(al.clamp(k_opt, 0, k_cap_a))
             if k_opt >= 10:
                 campagne.append({"tipo": tipo, "contatti": k_opt, "puntata_eur": al.r2(pi_a)})
 

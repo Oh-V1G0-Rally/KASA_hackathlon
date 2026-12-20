@@ -1,0 +1,2 @@
+set -a && source .env && set +a
+.venv/bin/python esempio_base.py

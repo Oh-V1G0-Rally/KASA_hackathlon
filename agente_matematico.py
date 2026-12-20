@@ -573,6 +573,7 @@ def ottimizza_listino_e_permanenza(
     tariffa: float,
     imp_budget: dict[str, float],
     eps_eff: float,
+    meta_cfg: dict | None = None,
 ) -> tuple[dict, dict, dict]:
     """Risolve il problema di ottimizzazione vincolata su R^24_+ tramite Projected Gradient Ascent:
       max_p  sum_f [T * S_f(p) - C_f(p)]  +  gamma * sum_a W_a * sigmoid(beta * (U_a(p) - U*_a*(1+eps))/U*_a)
@@ -648,6 +649,12 @@ def ottimizza_listino_e_permanenza(
         m_min_fascia = 0.26
     else:
         m_min_fascia = 0.30
+
+    if isinstance(meta_cfg, dict) and not emergenza_fin:
+        m_delta = al.clamp(al.safe_float(meta_cfg.get("m_min_delta"), 0.0), -0.025, 0.035)
+        m_min_fascia = al.clamp(m_min_fascia + m_delta, 0.23, 0.44)
+        eps_delta = al.clamp(al.safe_float(meta_cfg.get("eps_delta"), 0.0), -0.015, 0.025)
+        eps_eff = al.clamp(eps_eff + eps_delta, 0.02, 0.11)
 
     # Budget operativo premi totali (garantisce flusso di cassa sano su acconto 80% senza affamare l'inverno!)
     acconto_att = 0.80 * tariffa * sum(proj_sh)
@@ -858,7 +865,8 @@ def ottimizza_listino_e_permanenza(
     k_batt = 3.4
     beta_logit = 6.5
     beta_ret = 2.6
-    gamma_acq = 0.65 if prog < 0.78 else 0.48
+    gamma_mult = al.clamp(al.safe_float(meta_cfg.get("gamma_acq_mult"), 1.0), 0.82, 1.25) if isinstance(meta_cfg, dict) else 1.0
+    gamma_acq = (0.65 if prog < 0.78 else 0.48) * gamma_mult
 
     for it in range(18):
         step = 0.012 / (1.0 + 0.14 * it)
@@ -1141,6 +1149,7 @@ def ottimizza_offerte_e_campagne(
     margine_fido: float,
     tariffa: float,
     imp_budget: dict[str, float],
+    meta_cfg: dict | None = None,
 ) -> tuple[list[dict], list[dict], dict]:
     """Risolve:
       1. Offerte via Submodular Greedy 0-1 Knapsack su NPV(b*) / costo (O(N log K));
@@ -1197,16 +1206,22 @@ def ottimizza_offerte_e_campagne(
     # I candidati LIBERI pagano +20€ di quota ingresso immediata e accettano a 16-20€ rateizzati
     # (auto-finanziati!): sblocca fino a 26 offerte per catturare piu' consumatori diurni ed energia condivisa,
     # mantenendo il poaching disciplinato (<= 10 slot)!
+    poach_mult = al.clamp(al.safe_float(meta_cfg.get("poach_mult"), 1.0), 0.70, 1.30) if isinstance(meta_cfg, dict) else 1.0
     solo_liberi = (prog >= 0.78) or (cassa_netta < 300.0 * min(1.4, turn_len_scale))
     if cassa_netta >= 1200.0 * min(1.3, turn_len_scale):
         n_target_off = min(max_offerte, 22 if prog >= 0.78 else 26)
     else:
         n_target_off = min(max_offerte, 18 if (prog >= 0.78 and cassa_netta >= 300.0) else 16)
-    max_poach_slots = 0 if solo_liberi else min(10, max(6, n_target_off // 2))
+    base_poach_slots = min(10, max(6, n_target_off // 2))
+    max_poach_slots = 0 if solo_liberi else int(al.clamp(round(base_poach_slots * poach_mult), 4, min(13, max_offerte // 2)))
     if solo_liberi:
         budget_off = min(n_target_off * 20.0, 420.0 if cassa_netta >= 300.0 else 200.0)
     else:
-        budget_off = al.clamp(max(240.0, cassa_netta * 0.18) / max(1.0, turn_len_scale * 0.85), 220.0, 620.0)
+        budget_off = al.clamp(
+            (max(240.0, cassa_netta * 0.18) / max(1.0, turn_len_scale * 0.85)) * al.clamp(0.5 + 0.5 * poach_mult, 0.85, 1.15),
+            220.0,
+            660.0 if poach_mult > 1.05 else 620.0,
+        )
 
     shadow_imp = imp_budget["shadow_imp"]
     rho_anno = imp_budget["rho_anno"]
@@ -1590,6 +1605,7 @@ def ottimizza_sociale(
     debito: float,
     spesa_campagne: float,
     flusso_op: dict,
+    meta_cfg: dict | None = None,
 ) -> float:
     """Traiettoria di controllo ottimo del Fondo Sociale con barriera di liquidita':
       - Minimo legale 5.5% proiettato sempre garantito (zero penali 5%);
@@ -1603,6 +1619,7 @@ def ottimizza_sociale(
     prog = al.clamp(tick / n_ticks, 0.0, 1.0)
     giorni_turno = max(5, al.safe_int(flusso_op.get("giorni_turno"), int(round(365.0 / n_ticks))))
     turn_len_scale = al.clamp(giorni_turno / 15.0, 0.60, 1.85)
+    soc_mult = al.clamp(al.safe_float(meta_cfg.get("social_mult"), 1.0), 0.85, 1.20) if isinstance(meta_cfg, dict) else 1.0
 
     inc_mat = max(0.0, al.safe_float(ytd.get("incentivo_maturato"), 0.0))
     soc_ytd = max(0.0, al.safe_float(ytd.get("sociale"), 0.0))
@@ -1621,7 +1638,7 @@ def ottimizza_sociale(
         soglia_b = 1500.0 * (0.50 + 0.50 * turn_len_scale)
         riserva_b = 1400.0 * turn_len_scale
         if cassa_netta > soglia_b:
-            tgt = 260.0 if tick == 1 else 400.0
+            tgt = (260.0 if tick == 1 else 400.0) * al.clamp(soc_mult, 0.90, 1.12)
             burst = max(0.0, tgt - soc_ytd)
             cap_b = min(260.0 / max(1.0, turn_len_scale * 0.85), max(0.0, cassa_netta - spesa_campagne - riserva_b))
             return al.r2(max(minimo_legale, min(burst, cap_b)))
@@ -1637,13 +1654,14 @@ def ottimizza_sociale(
         else:
             ris, share, cap = 950.0 * fin_s, 0.26, 0.32
         surplus = max(0.0, cassa_netta - buco_op * 1.30 - buffer_premi - ris)
-        desiderato = max(minimo_legale, 0.26 * inc_mat - soc_ytd, surplus * share)
-        # Non eccedere il 32% dell'incentivo annuo cumulato (evita di bruciare cassa Economica 40% quando siamo gia' #1 Sociale!)
-        max_soc_ytd_cap = max(minimo_legale, 0.32 * inc_mat - soc_ytd)
+        desiderato = max(minimo_legale, 0.26 * soc_mult * inc_mat - soc_ytd, surplus * share * soc_mult)
+        # Non eccedere il 32% (o 34% con forte spinta sociale) dell'incentivo annuo cumulato
+        max_soc_frac = 0.32 if soc_mult <= 1.05 else min(0.34, 0.32 * soc_mult)
+        max_soc_ytd_cap = max(minimo_legale, max_soc_frac * inc_mat - soc_ytd)
         return al.r2(max(minimo_legale, min(desiderato, max_soc_ytd_cap, max(minimo_legale, surplus * cap))))
 
     # Traiettoria continua lungo l'anno: da 11% (inizio) a 23% (fine estate) protetta da riserva liquida!
-    quota_tgt = al._lerp(0.11, 0.23, al.clamp((prog - 0.12) / 0.72, 0.0, 1.0))
+    quota_tgt = al._lerp(0.11, 0.23, al.clamp((prog - 0.12) / 0.72, 0.0, 1.0)) * soc_mult
     desiderato_ytd = max(minimo_legale, quota_tgt * inc_mat - soc_ytd)
     riserva = (1200.0 if cassa_disp < 2800.0 else 1600.0) * turn_len_scale
     f_cassa = 0.28 if prog < 0.50 else 0.36
@@ -1653,12 +1671,11 @@ def ottimizza_sociale(
 
 
 # ==============================================================================
-# 5. Entry point decisionale (compatibile 100% con ArenaClient & sim_locale)
+# 5. Entry point decisionale (compatibile 100% con ArenaClient, sim_locale & ADK)
 # ==============================================================================
 
-def decide(obs: dict) -> dict:
-    """Riceve obs e ritorna la decisione validata calcolata dal modello matematico."""
-    t0 = time.perf_counter()
+def prepara_contesto_matematico(obs: dict) -> dict:
+    """Esegue una sola volta per turno pulizia dati, calibrazione full-tick, analisi rivali e budget 55%."""
     if not isinstance(obs, dict):
         obs = {}
     _check_reset(obs)
@@ -1682,17 +1699,46 @@ def decide(obs: dict) -> dict:
 
     imp_budget = calcola_budget_imprese_esatto(obs, profilo, tariffa, turni_rimasti, giorni_turno)
     eps_eff = _aggiorna_eps_matematico(obs, profilo["n_members"])
+    return {
+        "lim": lim,
+        "cassa": cassa,
+        "debito": debito,
+        "cassa_netta": cassa_netta,
+        "margine_fido": margine_fido,
+        "tariffa": tariffa,
+        "profilo": profilo,
+        "peers": peers,
+        "tick": tick,
+        "n_ticks": n_ticks,
+        "turni_rimasti": turni_rimasti,
+        "giorni_turno": giorni_turno,
+        "imp_budget": imp_budget,
+        "eps_eff": eps_eff,
+    }
+
+
+def risolvi_decisione_matematica(obs: dict, ctx: dict, meta_cfg: dict | None = None) -> tuple[dict, dict]:
+    """Risolve PGA + Politopo + Knapsack + Water-Filling + Sociale con eventuali macro-manopole meta_cfg clampate."""
+    lim = ctx["lim"]
+    cassa_netta = ctx["cassa_netta"]
+    debito = ctx["debito"]
+    margine_fido = ctx["margine_fido"]
+    tariffa = ctx["tariffa"]
+    profilo = ctx["profilo"]
+    peers = ctx["peers"]
+    imp_budget = ctx["imp_budget"]
+    eps_eff = ctx["eps_eff"]
 
     listino, permanenza, diag_list = ottimizza_listino_e_permanenza(
-        obs, profilo, peers, lim, cassa_netta, margine_fido, tariffa, imp_budget, eps_eff
+        obs, profilo, peers, lim, cassa_netta, margine_fido, tariffa, imp_budget, eps_eff, meta_cfg=meta_cfg
     )
     offerte, campagne, diag_acq = ottimizza_offerte_e_campagne(
-        obs, profilo, peers, listino, permanenza, lim, cassa_netta, margine_fido, tariffa, imp_budget
+        obs, profilo, peers, listino, permanenza, lim, cassa_netta, margine_fido, tariffa, imp_budget, meta_cfg=meta_cfg
     )
 
     spesa_camp = sum(c["contatti"] * c["puntata_eur"] for c in campagne)
     flusso_op = al.stima_flusso_operativo_turno(obs, profilo, listino, permanenza, tariffa, spesa_camp)
-    sociale = ottimizza_sociale(obs, cassa_netta, debito, spesa_camp, flusso_op)
+    sociale = ottimizza_sociale(obs, cassa_netta, debito, spesa_camp, flusso_op, meta_cfg=meta_cfg)
 
     decisione = al.valida_decisione(
         {
@@ -1704,14 +1750,41 @@ def decide(obs: dict) -> dict:
         },
         obs,
     )
+    diag = {
+        "imp_budget": imp_budget,
+        "listino_diag": diag_list,
+        "acq_diag": diag_acq,
+        "flusso_op": flusso_op,
+        "tariffa": round(tariffa, 4),
+        "eps": round(eps_eff, 4),
+        "fc_sol_ratio": round(al.safe_float(profilo.get("fc_sol_ratio"), 1.0), 3),
+        "sample_mult": round(al.safe_float(profilo.get("sample_mult"), 1.0), 2),
+        "righe_convertite_wh": al.safe_int(profilo.get("righe_convertite_wh"), 0),
+        "righe_scartate": al.safe_int(profilo.get("righe_scartate"), 0),
+        "righe_valide": al.safe_int(profilo.get("righe_valide"), 0),
+    }
+    return decisione, diag
+
+
+def decide(obs: dict) -> dict:
+    """Riceve obs e ritorna la decisione validata calcolata dal modello matematico."""
+    t0 = time.perf_counter()
+    if not isinstance(obs, dict):
+        obs = {}
+    ctx = prepara_contesto_matematico(obs)
+    decisione, diag = risolvi_decisione_matematica(obs, ctx, meta_cfg=None)
 
     tot_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    profilo = ctx["profilo"]
+    imp_budget = ctx["imp_budget"]
+    diag_list = diag["listino_diag"]
+    diag_acq = diag["acq_diag"]
     log.info(
         "MATH T%d/%d | T=%.3f cassa=%.0f€ memb=%d(imp=%d) rho=%.0f%% sh_imp=%.2f minPiF=%.0f€ | off=%d(NPV=%.0f) cmp=%d soc=%.0f€ | %.1fms",
-        tick + 1,
-        n_ticks,
-        tariffa,
-        cassa_netta,
+        ctx["tick"] + 1,
+        ctx["n_ticks"],
+        ctx["tariffa"],
+        ctx["cassa_netta"],
         profilo["n_members"],
         profilo["n_impresa"],
         imp_budget["rho_anno"] * 100.0,
@@ -1727,18 +1800,7 @@ def decide(obs: dict) -> dict:
         MATCH_LOGGER.log_turn(
             obs=obs,
             decision=decisione,
-            diag={
-                "imp_budget": imp_budget,
-                "listino_diag": diag_list,
-                "acq_diag": diag_acq,
-                "tariffa": round(tariffa, 4),
-                "eps": round(eps_eff, 4),
-                "fc_sol_ratio": round(al.safe_float(profilo.get("fc_sol_ratio"), 1.0), 3),
-                "sample_mult": round(al.safe_float(profilo.get("sample_mult"), 1.0), 2),
-                "righe_convertite_wh": al.safe_int(profilo.get("righe_convertite_wh"), 0),
-                "righe_scartate": al.safe_int(profilo.get("righe_scartate"), 0),
-                "righe_valide": al.safe_int(profilo.get("righe_valide"), 0),
-            },
+            diag={k: v for k, v in diag.items() if k != "flusso_op"},
             tempi_ms={"motore_logico_ms": tot_ms, "modello_gemini_ms": 0.0, "totale_turno_ms": tot_ms},
         )
     return decisione

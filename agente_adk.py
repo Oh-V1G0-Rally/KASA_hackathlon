@@ -99,7 +99,7 @@ Campo 'trim': [q(1..4), q_adj, w_blend, regime_id(0=OK,1=REC_CRESCITA,2=REC_CASS
 
 Regole (peso 30% sulla decisione):
 1. TRIMESTRE & ADAPTIVE GATE: se prev_q_failed==1 o regime_id==1 (REC_CRESCITA), spingi bias_acquisizione (+0.10..+0.20) e difendi prezzi (+0.05..+0.12). Se regime_id==2 (REC_CASSA), frena sociale (-0.15..-0.25) e taglia costi sul lato non condiviso.
-2. Q1 INVERNO & 55% ANNUALE: in Q1 (q==1) il 55% e' MEDIA ANNUALE (guarda 'sh_ann', NON il picco invernale!). Spingi immissione serale/batterie (+0.08..+0.15) e reputazione sociale iniziale nei turni 1-3 se cassa>1000.
+2. Q1 & Q2: in Q1 (q==1) il 55% e' MEDIA ANNUALE (guarda 'sh_ann'); spingi immissione serale/batterie (+0.08..+0.15) e sociale iniziale nei turni 1-3 se cassa>1000. In Q2 (q==2) priorita' a consumatori diurni 8-16 (bias_prelievo +0.06..+0.14, bias_acquisizione +0.08..+0.15) tenendo immissione serale 20-24 stabile per trattenere i produttori con batteria e sociale moderato.
 3. LEADER & RIVALI: se il leader (peer #1) e' aggressivo (pre12>=0.060 o imm>=0.080) -> pressione_rivali="alta", difendi lato minacciato. Se tutti i rivali incluso il leader sono passivi e u_off<4 -> pressione_rivali="bassa", taglia bias (-0.08..-0.18).
 4. FORECAST & EQUILIBRIO: se fc_sol_ratio<0.75 o proj_dr<0.85 -> bias_prelievo (-0.10..-0.18), bias_immissione (+0.08..+0.15). Se gen_cons_r>1.35 servono consumatori; se <0.90 servono prosumer/batterie.
 
@@ -112,9 +112,9 @@ Campo 'trim': [q(1..4), q_adj, w_blend, regime_id(0=OK,1=REC_CRESCITA,2=REC_CASS
 Campo 'cands_tipi': {fam_c,fam_p,pmi_c,pmi_p,ind,prod: [n, liberi, con_batteria, kwp_med, cons_mwh_med]}.
 
 Regole operative:
-1. Q1 (q==1) & TRANSIZIONI MORBIDE:
-   - In Q1 favorisci immissione serale 20-24 (batterie!) con mult_immissione_serale 1.02..1.16, mantieni bluff notturno [0-4], paga bene le aziende (il 55% e' MEDIA ANNUALE: guarda 'sh_ann'!) e nei turni 1-3 sostieni il boost reputazione sociale (mult_sociale 1.05..1.25 se cassa>1200).
-   - Scegli i PESI OFFERTE ('peso_batteria', 'peso_pmi_cons', 'peso_pmi_pros', 'peso_fam_pros', 'peso_fam_cons' in 0.60..1.70) analizzando 'cands_tipi', 'bis_cons' e 'trim': in Q1 privilegia BATTERIE (peso_batteria 1.30..1.70), PMI consumatrici/prosumer (1.15..1.45) e famiglie prosumer (1.10..1.35)!
+1. Q1 (q==1), Q2 (q==2) & TRANSIZIONI MORBIDE:
+   - In Q1 favorisci immissione serale 20-24 (batterie!) con mult_immissione_serale 1.02..1.16, mantieni bluff notturno [0-4], paga bene le aziende (il 55% e' MEDIA ANNUALE: guarda 'sh_ann'!) e nei turni 1-3 sostieni il boost reputazione sociale (mult_sociale 1.05..1.25 se cassa>1200). Pesi Q1: peso_batteria 1.30..1.70, peso_pmi_cons/pmi_pros 1.15..1.45, peso_fam_pros 1.10..1.35.
+   - In Q2 (q==2) acquisisci CONSUMATORI DIURNI 8-16 mantenendo stabili i produttori: spingi mult_prelievo_diurno (1.02..1.16) e mult_impresa_prelievo (1.00..1.14 se imp_safe), tieni mult_immissione_serale solida (1.00..1.12) per batterie 20-24, sociale moderato (0.90..1.15 solo se cassa>400 e buco_op==0). Pesi Q2: peso_pmi_cons 1.25..1.65, peso_fam_cons 1.15..1.50, peso_pmi_pros 0.60..0.85, peso_fam_pros 0.70..1.05, peso_batteria 0.90..1.20.
 2. ADAPTIVE GATE: se regime_id==1 (REC_CRESCITA) spingi mult_bonus/mult_campagne (1.05..1.25) e difendi prelievo 12-16; se regime_id==2 (REC_CASSA) riduci sociale (0.70..0.90) e premi non condivisi.
 3. CONTRASTO LEADER vs RISPARMIO: se leader.pre12>=0.060 NON tagliare prelievo diurno (1.00..1.14); se anche il leader e' passivo (press==0, u_off<4) risparmia premi (0.75..0.90).
 4. PERMANENZA & SOCIALE: mult_permanenza rigorosamente in [1.00, 1.03] (fiducia alta!). In Q4/Fase 3 campagne=0 ma offerte<=20 EUR ai liberi restano attive. Con cassa>2200 e buco_op==0 alza mult_sociale (1.10..1.40); con buco_op>0 o cassa<1000 tieni 0.70..0.95.
@@ -652,6 +652,13 @@ def _applica_strategia(
         # Nei turni 1-3 lascia spazio al boost reputazione sociale iniziale entro un cap di cassa sicuro
         tetto_boost = max(minimo_legale, (cassa_disp - 400.0) * 0.30)
         d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.85, 1.25), tetto_boost)))
+    elif t_info["q"] == 2 and fase != "fase3_raccolta":
+        # Q2: sociale moderato (8-12% extra solo se cassa > 400 EUR e cassa_disp > 450 EUR)
+        if cassa_netta <= 400.0 or cassa_disp <= 450.0:
+            d["sociale_eur"] = minimo_legale
+        else:
+            tetto_q2 = max(minimo_legale, (cassa_disp - 400.0) * 0.30)
+            d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * al.clamp(m_soc, 0.80, 1.20), tetto_q2)))
     elif fase == "fase1_crescita" or cassa_disp <= 300.0:
         m_soc = min(m_soc, 1.05)
         d["sociale_eur"] = al.r2(max(minimo_legale, min(d["sociale_eur"] * m_soc, max(minimo_legale, cassa_disp - 250.0))))

@@ -1,0 +1,211 @@
+=== RIEPILOGO MANCHE m261220-db612c (agente_adk | cer_00) ===
+Stato: CONCLUSA
+Esito API Gemini: Stratega [API_OK=13 | ModFB=0 | FallbackLogico=0] | Analista [API_OK=11 | ModFB=0 | Fallback=2]
+Token API totali: input=40074 | output=2115 | totale=42189
+Tempi modello Gemini: totale=31244.5ms | media=2083.0ms | max=4247.4ms
+Tempi totali decide(): totale=33112.6ms | media=2207.5ms | max=4442.8ms
+
+Tick   Cassa€  Memb  In/Out Lib/Tot   Sh%  Fid   IncYTD      Perm Off Cmp   Soc€   API AnAPI  InTk  Out Mod(ms) Tot(ms)  Ack Focus      
+------------------------------------------------------------------------------------------------------------------------------------------------
+   0   2500.0    60   +0/-0   24/24  0.0% 0.53      0.0 1.00/0.60   2   3    0.0     -     -     0    0       0       9   OK logico     
+   1   2518.2    61   +1/-0   16/16 95.7% 0.49    761.7 1.00/0.60   0   3   62.8   API   API  2778  164    3147    3192   OK equilibrio 
+   2   2307.2    61   +0/-0   40/40 88.0% 0.53   1610.8 1.00/0.60   6   2   47.9   API   API  3010  159    2455    2500   OK equilibrio 
+   3   2266.2    67   +6/-0  53/360 83.1% 0.54   2865.7 1.00/0.60  19   2   73.1   API   API  3166  164    2772    2838   OK crescita   
+   4   3402.4    85  +25/-7  49/329 56.5% 0.63   6353.1 1.00/0.60  26   2  222.0   API   FB!  1794   77    1824    1912   OK crescita   
+     -> FALLBACK (API_OK/FALLBACK_LOGICO): errore_api:ServerError
+   5   6208.1   117  +38/-6  40/289 61.6% 0.60  15916.2 1.00/0.60  26   2  735.3   API   API  3393  169    2253    2362   OK crescita   
+   6   6126.8   136  +23/-4  16/269 54.7% 0.64  28009.9 1.00/0.60  26   2  600.8   API   API  3406  173    2316    2437   OK crescita   
+   7  11475.7   151  +15/-0  27/298 49.8% 0.60  43674.0 1.00/0.60  26   3 2081.3   API   API  3430  177    2316    2448   OK crescita   
+   8  16181.5   182  +31/-0  33/310 50.3% 0.66  57611.8 1.00/0.60  26   3 2703.3   API   API  3439  182    2742    2901   OK crescita   
+   9  20739.0   202  +23/-3  36/308 39.0% 0.69  76556.1 1.00/0.60  26   3 2671.1     ?     -     0    0       0     166   OK logico     
+  10  26230.5   223  +23/-2  34/303 35.4% 0.67  93699.9 1.00/0.60  26   3 2399.4   API   FB!  1816   79     770     950   OK crescita   
+     -> FALLBACK (API_OK/FALLBACK_LOGICO): errore_api:_ResourceExhaustedError
+  11  32326.3   239  +17/-1  36/308 34.8% 0.74 111732.4 1.00/0.60  26   3 2476.1   API   API  3458  172    1560    1754   OK crescita   
+  12  30484.6   256  +19/-2  19/291 35.5% 0.70 125487.3 1.00/0.60   4   0 9030.0   API   API  3452  192    2310    2492   OK crescita   
+  13  28300.0   246  +3/-13  36/304 36.8% 0.72 133412.2 1.00/0.60  22   0 11584.1   API   API  3459  236    2532    2712   OK crescita   
+  14  20282.3   271  +30/-5  37/291 37.7% 0.76 139673.3 1.00/0.60  22   0 9620.0   API   API  3473  171    4247    4443   OK crescita   
+
+=== DIAGNOSTICA 55%, PORTAFOGLIO, OFFERTE/CAMPAGNE, DATI & CASSA ===
+Tick  Imp(Prd)    kWp    Sh->rhoP      PagImp/Cap  minPiF  OffAcc   CmpEff uOff    Tar  fcS   sM  WH/Err  Movimenti(€)
+------------------------------------------------------------------------------------------------------------------------------------------------
+   0     13(4)    396     0%->55%         0/10064     +0€     0/0      0/0    0  0.174 1.00 1.0x     0/0  -
+   1     14(4)    454    96%->81%         0/17942     +0€     1/2    1/135    0  0.167 1.00 1.0x 786/252  capi=+2500 camp=-2 quot=+20
+   2     14(4)    454    88%->78%        466/8679     +0€     0/0    0/135    0  0.170 1.13 1.0x 1157/202  soci=-63 acco=+703 prem=-538 perm=-55 rata=-7 gest=-251
+   3     16(5)    516    83%->67%        908/8165     +0€     3/6     6/73    0  0.171 3.01 1.0x 701/232  soci=-48 camp=-9 quot=+120 acco=+847 prem=-610 perm=-61
+   4     18(4)    722    56%->41%      1680/13747     +0€   13/19    82/90    5  0.179 1.21 1.0x 992/273  soci=-73 camp=-144 rece=+800 quot=+500 acco=+2431 prem=-1901
+   5     37(3)   1117    62%->66%      5352/21834     +0€   23/26    79/90    2  0.185 1.40 1.0x 1475/399  soci=-222 camp=-124 rece=+250 quot=+760 acco=+7722 prem=-4875
+   6     43(4)   1191    55%->56%      5352/38046     +0€   15/26    71/90    3  0.190 1.05 1.0x 1754/484  soci=-735 camp=-106 rece=+300 quot=+460
+   7     47(5)   1612    50%->59%      8792/44082     +0€   12/26    67/90    0  0.192 0.55 1.0x 1836/520  soci=-601 camp=-100 quot=+300 acco=+11348 prem=-4683 perm=-132
+   8    62(14)   2616    50%->53%     14055/51104     +0€   20/26   38/102    0  0.194 1.99 1.0x 1971/625  soci=-2081 camp=-66 quot=+620 acco=+14525 prem=-7264 perm=-157
+   9    71(18)   3138    39%->44%     21702/57715     +0€   18/26   35/102    0  0.197 0.89 1.0x 2313/717  soci=-2703 camp=-57 quot=+460 acco=+16940 prem=-9078 perm=-177
+  10    77(20)   3322    35%->40%     28342/63231     +0€   17/26   33/102    1  0.197 0.82 1.0x 2318/772  soci=-2671 camp=-54 quot=+460 acco=+16528 prem=-7813 perm=-194
+  11    81(20)   3453    35%->39%     35479/70568     +0€   11/26   32/102    0  0.197 0.58 1.0x 2120/887  soci=-2399 camp=-52 quot=+340 acco=+17359 prem=-8265 perm=-208
+  12    82(23)   3440    36%->40%     35479/74540     +0€   14/26   26/102    2  0.198 0.61 1.0x 2956/948  soci=-2476 camp=-46 rece=+300 quot=+380
+  13    71(15)   1969    37%->39%     41420/69278     +0€     0/4      0/0   11  0.194 0.76 1.0x 2806/914  soci=-9030 rece=+1750 quot=+60 acco=+13332 prem=-7436 perm=-218
+  14    77(23)   2429    38%->38%     45229/67237     +0€   17/22      0/0    4  0.190 0.22 1.0x 3015/945  soci=-11584 quot=+600 rece=+750 acco=+8122 prem=-5007 perm=-240
+
+=== PERSONE LIBERE PER ROUND (cer_attuale == None) ===
+Tick  Liberi  OffLib     kWp  ConsMWh  Tipi
+------------------------------------------------------------------------------------------------
+   0   24/24       2    58.0    110.7  {'famiglia_consumatrice': 21, 'pmi_prosumer': 1, 'pmi_consumatrice': 2}
+   1   16/16       0     0.0     35.3  {'famiglia_consumatrice': 16}
+   2   40/40       6    80.5    257.0  {'famiglia_consumatrice': 31, 'famiglia_prosumer': 2, 'pmi_consumatrice': 4, 'produttore_immissione_totale': 1, 'pmi_prosumer': 1, 'piccola_industria': 1}
+   3  53/360      13    38.0    242.4  {'famiglia_consumatrice': 45, 'pmi_consumatrice': 5, 'pmi_prosumer': 1, 'famiglia_prosumer': 2}
+   4  49/329      17   434.5    483.5  {'famiglia_consumatrice': 36, 'pmi_consumatrice': 3, 'famiglia_prosumer': 4, 'pmi_prosumer': 4, 'piccola_industria': 2}
+   5  40/289      17   175.5    149.1  {'famiglia_consumatrice': 30, 'produttore_immissione_totale': 2, 'famiglia_prosumer': 5, 'pmi_consumatrice': 2, 'pmi_prosumer': 1}
+   6  16/269      16     0.0     38.2  {'famiglia_consumatrice': 16}
+   7  27/298      17   189.0    108.4  {'famiglia_consumatrice': 19, 'produttore_immissione_totale': 4, 'pmi_prosumer': 1, 'famiglia_prosumer': 3}
+   8  33/310      17   123.5    187.2  {'famiglia_consumatrice': 22, 'famiglia_prosumer': 5, 'produttore_immissione_totale': 2, 'pmi_consumatrice': 3, 'pmi_prosumer': 1}
+   9  36/308      17   125.5    320.0  {'famiglia_consumatrice': 29, 'pmi_consumatrice': 3, 'famiglia_prosumer': 2, 'piccola_industria': 1, 'produttore_immissione_totale': 1}
+  10  34/303      17   161.5    248.5  {'famiglia_consumatrice': 24, 'famiglia_prosumer': 5, 'produttore_immissione_totale': 1, 'pmi_prosumer': 1, 'pmi_consumatrice': 2, 'piccola_industria': 1}
+  11  36/308      17    68.0    209.5  {'famiglia_consumatrice': 28, 'famiglia_prosumer': 3, 'produttore_immissione_totale': 2, 'piccola_industria': 1, 'pmi_consumatrice': 2}
+  12  19/291       4     0.0     43.3  {'famiglia_consumatrice': 19}
+  13  36/304      22   267.5    398.7  {'famiglia_consumatrice': 24, 'pmi_consumatrice': 5, 'famiglia_prosumer': 4, 'produttore_immissione_totale': 2, 'piccola_industria': 1}
+  14  37/291      22   329.0    289.9  {'famiglia_consumatrice': 25, 'pmi_consumatrice': 8, 'produttore_immissione_totale': 1, 'pmi_prosumer': 2, 'famiglia_prosumer': 1}
+
+=== CONFRONTO TUTTE LE CER (MEMBRI PER TURNO, * = NOI) ===
+Tick |  cer_00* |   cer_01 |   cer_02 |   cer_03 |   cer_04 |   cer_05
+----------------------------------------------------------------------
+   0 |       60 |       60 |       60 |       60 |       60 |       60
+   1 |       60 |       65 |       60 |       60 |       60 |       60
+   2 |       60 |       65 |       60 |       60 |       60 |       60
+   3 |       65 |       65 |       65 |       60 |       60 |       60
+   4 |       85 |       65 |       70 |       45 |       80 |       50
+   5 |      115 |       85 |       60 |       40 |       70 |       45
+   6 |      135 |       70 |       80 |       45 |       65 |       45
+   7 |      150 |       70 |       80 |       45 |       60 |       40
+   8 |      180 |       55 |       75 |       45 |       60 |       40
+   9 |      200 |       60 |       70 |       45 |       60 |       40
+  10 |      225 |       60 |       70 |       40 |       65 |       40
+  11 |      240 |       60 |       70 |       40 |       65 |       40
+  12 |      255 |       60 |       70 |       40 |       65 |       40
+  13 |      245 |       60 |       65 |       40 |       80 |       40
+  14 |      270 |       55 |       65 |       40 |       75 |       40
+
+=== STATO FINALE TUTTE LE CER (Tick 14) ===
+  cer_00  memb=270 | fid=0.76 | rep_soc=0.51 | perm=(1.0,0.6) | NI_imm=[0.0568, 0.0424, 0.1086, 0.1068] NI_pre=[0.0128, 0.0462, 0.0026] | IMP_imm=[0.0401, 0.0453, 0.1123, 0.1123] IMP_pre=[0.0115, 0.0416, 0.001] <-- NOI
+  cer_01  memb= 55 | fid=0.64 | rep_soc=0.11 | perm=(0.4,0.4) | NI_imm=[0.0, 0.0, 0.087, 0.087] NI_pre=[0.0, 0.044, 0.0] | IMP_imm=[0.0, 0.0, 0.087, 0.087] IMP_pre=[0.0, 0.044, 0.0]
+  cer_02  memb= 65 | fid=0.53 | rep_soc=0.10 | perm=(0.4,0.4) | NI_imm=[0.0, 0.087, 0.087, 0.087] NI_pre=[0.0, 0.0, 0.0] | IMP_imm=[0.0, 0.087, 0.087, 0.087] IMP_pre=[0.0, 0.0, 0.0]
+  cer_03  memb= 40 | fid=0.78 | rep_soc=0.05 | perm=(0.0,0.0) | NI_imm=[0.0, 0.0, 0.0, 0.0] NI_pre=[0.0, 0.0, 0.0] | IMP_imm=[0.0, 0.0, 0.0, 0.0] IMP_pre=[0.0, 0.0, 0.0]
+  cer_04  memb= 75 | fid=0.69 | rep_soc=0.00 | perm=(0.4,0.4) | NI_imm=[0.0, 0.0, 0.0, 0.087] NI_pre=[0.044, 0.044, 0.0] | IMP_imm=[0.0, 0.0, 0.0, 0.087] IMP_pre=[0.044, 0.044, 0.0]
+  cer_05  memb= 40 | fid=0.76 | rep_soc=0.03 | perm=(0.0,0.0) | NI_imm=[0.0, 0.0, 0.0, 0.0] NI_pre=[0.0, 0.0, 0.0] | IMP_imm=[0.0, 0.0, 0.0, 0.0] IMP_pre=[0.0, 0.0, 0.0]
+
+=== RISULTATO FINALE UFFICIALE (match_end) ===
+{
+  "type": "match_end",
+  "match_id": "m261220-db612c",
+  "message": "Manche conclusa. Il report e' disponibile dal portale.",
+  "msg_id": 1613
+}
+
+=== RISPOSTE RAW GEMINI PER TURNO ===
+
+--- Tick 1 | modello=gemini-3.5-flash-lite | tok=2778/164 (tot 2942) | mod=3147.1ms tot=3191.6ms ---
+[ANALISTA | API_OK | 1845.6ms | tok=1078/91]
+{"valutazione_nostra":"buona","trend_membri":"crescita","pressione_rivali":"media","bias_immissione":0.02,"bias_prelievo":-0.02,"bias_acquisizione":0.05,"bias_sociale":0.05,"raccomandazione":"Consolidare acquisizione membri e monitorare i rivali in crescita."}
+
+[STRATEGA | API_OK | 1301.5ms | tok=1700/73]
+{"eps_delta":0.005,"m_min_delta":-0.005,"gamma_acq_mult":1.02,"poach_mult":1.0,"social_mult":1.0,"focus":"equilibrio","nota_breve":"Avvio equilibrato, cassa moderata."}
+
+--- Tick 2 | modello=gemini-3.5-flash-lite | tok=3010/159 (tot 3169) | mod=2454.9ms tot=2499.6ms ---
+[ANALISTA | API_OK | 1917.6ms | tok=1229/89]
+{"valutazione_nostra":"buona","trend_membri":"crescita","pressione_rivali":"media","bias_immissione":0.02,"bias_prelievo":-0.02,"bias_acquisizione":0.05,"bias_sociale":0.05,"raccomandazione":"Mantenere crescita membri e migliorare marginalità prelievo."}
+
+[STRATEGA | API_OK | 537.3ms | tok=1781/70]
+{"eps_delta":0.005,"m_min_delta":-0.005,"gamma_acq_mult":1.02,"poach_mult":1.0,"social_mult":1.0,"focus":"equilibrio","nota_breve":"Stabilità e crescita prudente."}
+
+--- Tick 3 | modello=gemini-3.5-flash-lite | tok=3166/164 (tot 3330) | mod=2771.6ms tot=2837.5ms ---
+[ANALISTA | API_OK | 739.6ms | tok=1380/93]
+{"valutazione_nostra":"buona","trend_membri":"crescita","pressione_rivali":"media","bias_immissione":0.02,"bias_prelievo":0.0,"bias_acquisizione":0.04,"bias_sociale":0.0,"raccomandazione":"Crescita stabile, rafforzare acquisizione membri e mantenere flessibilità immissione."}
+
+[STRATEGA | API_OK | 2032.0ms | tok=1786/71]
+{"eps_delta":0.005,"m_min_delta":-0.01,"gamma_acq_mult":1.05,"poach_mult":1.0,"social_mult":1.0,"focus":"crescita","nota_breve":"Crescita controllata cassa stabile"}
+
+--- Tick 4 | modello=gemini-3.5-flash-lite | tok=1794/77 (tot 1871) | mod=1824.2ms tot=1912.0ms ---
+[STRATEGA | API_OK | 1574.7ms | tok=1794/77]
+{"eps_delta":0.015,"m_min_delta":-0.01,"gamma_acq_mult":1.12,"poach_mult":1.05,"social_mult":1.02,"focus":"crescita","nota_breve":"Churn alert attivo, spinta su acquisizione e retention."}
+
+--- Tick 5 | modello=gemini-3.5-flash-lite | tok=3393/169 (tot 3562) | mod=2252.9ms tot=2361.7ms ---
+[ANALISTA | API_OK | 635.5ms | tok=1595/90]
+{"valutazione_nostra":"buona","trend_membri":"crescita","pressione_rivali":"alta","bias_immissione":0.02,"bias_prelievo":0.0,"bias_acquisizione":0.08,"bias_sociale":0.0,"raccomandazione":"Rafforzare acquisizione e contrastare la pressione competitiva dei rivali."}
+
+[STRATEGA | API_OK | 1617.4ms | tok=1798/79]
+{"eps_delta":0.015,"m_min_delta":-0.015,"gamma_acq_mult":1.12,"poach_mult":1.05,"social_mult":1.0,"focus":"crescita","nota_breve":"Cassa solida, spinta su acquisizione e churn alert."}
+
+--- Tick 6 | modello=gemini-3.5-flash-lite | tok=3406/173 (tot 3579) | mod=2315.7ms tot=2436.6ms ---
+[ANALISTA | API_OK | 1295.2ms | tok=1605/95]
+```json
+{"valutazione_nostra":"forte","trend_membri":"crescita","pressione_rivali":"alta","bias_immissione":0.03,"bias_prelievo":0.0,"bias_acquisizione":0.08,"bias_sociale":-0.08,"raccomandazione":"Rafforzare acquisizione e contrastare il churn con leve mirate."}
+```
+
+[STRATEGA | API_OK | 1020.5ms | tok=1801/78]
+{"eps_delta":0.015,"m_min_delta":-0.015,"gamma_acq_mult":1.1,"poach_mult":1.05,"social_mult":1.0,"focus":"crescita","nota_breve":"Cassa solida, spinta su acquisizione e churn alert."}
+
+--- Tick 7 | modello=gemini-3.5-flash-lite | tok=3430/177 (tot 3607) | mod=2316.5ms tot=2448.1ms ---
+[ANALISTA | API_OK | 1799.0ms | tok=1611/97]
+{"valutazione_nostra":"forte","trend_membri":"crescita","pressione_rivali":"bassa","bias_immissione":0.02,"bias_prelievo":-0.03,"bias_acquisizione":0.06,"bias_sociale":0.05,"raccomandazione":"Posizione solida, cassa eccellente, spingere su acquisizione membri e margine."}
+
+[STRATEGA | API_OK | 517.5ms | tok=1819/80]
+{"eps_delta":-0.005,"m_min_delta":-0.015,"gamma_acq_mult":1.05,"poach_mult":1.02,"social_mult":1.0,"focus":"crescita","nota_breve":"Cassa solida, spingiamo crescita e condivisione."}
+
+--- Tick 8 | modello=gemini-3.5-flash-lite | tok=3439/182 (tot 3621) | mod=2742.4ms tot=2901.4ms ---
+[ANALISTA | API_OK | 1560.9ms | tok=1616/96]
+{"valutazione_nostra":"forte","trend_membri":"crescita","pressione_rivali":"bassa","bias_immissione":-0.03,"bias_prelievo":-0.04,"bias_acquisizione":0.05,"bias_sociale":0.08,"raccomandazione":"Cassa eccellente e rivali deboli: consolida margini e crescita membri."}
+
+[STRATEGA | API_OK | 1181.5ms | tok=1823/86]
+```json
+{"eps_delta":0.005,"m_min_delta":-0.015,"gamma_acq_mult":1.08,"poach_mult":1.05,"social_mult":1.02,"focus":"crescita","nota_breve":"Cassa solida, spingiamo acquisizione membri e crescita CER."}
+```
+
+--- Tick 10 | modello=gemini-3.5-flash-lite | tok=1816/79 (tot 1895) | mod=770.3ms tot=949.7ms ---
+[STRATEGA | API_OK | 651.2ms | tok=1816/79]
+{"eps_delta":0.0,"m_min_delta":-0.015,"gamma_acq_mult":1.1,"poach_mult":1.05,"social_mult":1.02,"focus":"crescita","nota_breve":"Ottima cassa, spingiamo acquisizione membri e condivisione."}
+
+--- Tick 11 | modello=gemini-3.5-flash-lite | tok=3458/172 (tot 3630) | mod=1560.0ms tot=1754.2ms ---
+[ANALISTA | API_OK | 793.8ms | tok=1636/93]
+{"valutazione_nostra":"forte","trend_membri":"crescita","pressione_rivali":"bassa","bias_immissione":0.0,"bias_prelievo":-0.03,"bias_acquisizione":0.04,"bias_sociale":0.0,"raccomandazione":"Posizione dominante solida, margini ottimi, procedere con cauta ottimizzazione."}
+
+[STRATEGA | API_OK | 766.2ms | tok=1822/79]
+{"eps_delta":0.015,"m_min_delta":-0.015,"gamma_acq_mult":1.05,"poach_mult":1.05,"social_mult":1.05,"focus":"crescita","nota_breve":"Cassa solida, spingiamo acquisizione e difesa churn"}
+
+--- Tick 12 | modello=gemini-3.5-flash-lite | tok=3452/192 (tot 3644) | mod=2309.6ms tot=2491.5ms ---
+[ANALISTA | API_OK | 1072.6ms | tok=1643/111]
+{"valutazione_nostra": "forte", "trend_membri": "crescita", "pressione_rivali": "bassa", "bias_immissione": 0.02, "bias_prelievo": -0.03, "bias_acquisizione": 0.05, "bias_sociale": 0.05, "raccomandazione": "Cassa solida e crescita costante: consolidare i margini riducendo il prelievo."}
+
+[STRATEGA | API_OK | 1237.0ms | tok=1809/81]
+{"eps_delta":0.005,"m_min_delta":-0.015,"gamma_acq_mult":1.05,"poach_mult":1.02,"social_mult":1.05,"focus":"crescita","nota_breve":"Cassa solida, spingiamo acquisizione membri in Q4."}
+
+--- Tick 13 | modello=gemini-3.5-flash-lite | tok=3459/236 (tot 3695) | mod=2531.9ms tot=2711.6ms ---
+[ANALISTA | API_OK | 970.8ms | tok=1648/125]
+```json
+{
+  "valutazione_nostra": "buona",
+  "trend_membri": "crescita",
+  "pressione_rivali": "alta",
+  "bias_immissione": 0.03,
+  "bias_prelievo": 0.0,
+  "bias_acquisizione": 0.08,
+  "bias_sociale": 0.0,
+  "raccomandazione": "Attiva contromisure contro churn elevato e pressione rivali."
+}
+```
+
+[STRATEGA | API_OK | 1561.1ms | tok=1811/111]
+```json
+{
+  "eps_delta": 0.015,
+  "m_min_delta": -0.015,
+  "gamma_acq_mult": 1.15,
+  "poach_mult": 1.05,
+  "social_mult": 1.02,
+  "focus": "crescita",
+  "nota_breve": "Gestione churn elevato e spinta acquisizione membri."
+}
+```
+
+--- Tick 14 | modello=gemini-3.5-flash-lite | tok=3473/171 (tot 3644) | mod=4247.4ms tot=4442.8ms ---
+[ANALISTA | API_OK | 1784.2ms | tok=1652/91]
+{"valutazione_nostra":"buona","trend_membri":"crescita","pressione_rivali":"alta","bias_immissione":0.02,"bias_prelievo":0.0,"bias_acquisizione":0.08,"bias_sociale":0.05,"raccomandazione":"Aumenta acquisizione per mitigare churn alert e pressione rivali attivi."}
+
+[STRATEGA | API_OK | 2463.2ms | tok=1821/80]
+{"eps_delta":0.015,"m_min_delta":-0.02,"gamma_acq_mult":1.05,"poach_mult":1.0,"social_mult":1.02,"focus":"crescita","nota_breve":"Fine anno, cassa solida, spinta su acquisizione e membri."}

@@ -550,30 +550,52 @@ def _applica_strategia(
 
     profilo = profilo_cache if isinstance(profilo_cache, dict) else al.analizza_profilo_cer(obs)
     peers_eff = peers_cache if isinstance(peers_cache, dict) else al.analizza_competitor(obs, lim, update_history=False)
+    t_info = al.trimestre_e_transizione(obs)
     eff_imm = profilo["eff_imm_fasce"]
     eff_pre = profilo["eff_pre_fasce"]
     eff_dr = profilo.get("eff_day_ratio", profilo["day_ratio"])
-    lead_pre3 = al.safe_float(((peers_eff.get("leader_pre") or {}).get("non_impresa") or [0.0] * 6)[3], 0.0)
+    lead_pre_arr = (peers_eff.get("leader_pre") or {}).get("non_impresa") or [0.0] * 6
+    lead_pre3 = al.safe_float(lead_pre_arr[3], 0.0)
     leader_agg_pre = lead_pre3 >= 0.060
+    leader_agg_diurno = (
+        leader_agg_pre
+        or al.safe_float(lead_pre_arr[2], 0.0) >= 0.050
+        or al.safe_float(lead_pre_arr[4], 0.0) >= 0.050
+    )
+    floor_pre3_q = al._param_trimestrale(t_info, "floor_pre_12_16_ni", 0.052)
+    floor_imm3_q = al._param_trimestrale(t_info, "floor_imm_12_16_ni", 0.016)
+    margine_cap_q = al._param_trimestrale(t_info, "margine_cap_mult", 0.62)
+    cassa_forte = (cassa_netta > 1200.0)
 
-    # Lacuna 1 guardrail hard: <= 0.58 * T (<= 0.62 in inverno, fino a 0.66 SOLO su picco 12-16 vs leader aggressivo)
+    # Guardrail hard su acconto (80%!) allineato ai parametri trimestrali Q1/Q2 (zero tagli indebiti di Pre3!)
     for f in (1, 2, 3, 4, 5):
         if ni["immissione"][f] + ni["prelievo"][f] <= 0.0:
             continue
-        if f == 3 and leader_agg_pre and eff_dr >= 0.70:
-            max_costo_cond = tariffa * 0.66
+        if f in (2, 3, 4) and t_info["q"] <= 2 and cassa_forte and leader_agg_diurno and (eff_dr >= 0.60 or t_info["q"] == 2):
+            max_costo_cond = tariffa * min(0.74, margine_cap_q + 0.10)
+        elif f == 3 and leader_agg_pre and (eff_dr >= 0.70 or t_info["q"] == 2):
+            max_costo_cond = tariffa * min(0.68, margine_cap_q + 0.05)
         else:
-            max_costo_cond = tariffa * (0.62 if eff_dr < 0.70 else 0.58)
+            max_costo_cond = tariffa * (min(0.66, margine_cap_q + 0.02) if eff_dr < 0.70 else margine_cap_q)
         ei = max(eff_imm[f], 0.22)
         ep = max(eff_pre[f], 0.22)
         costo_eff = ni["immissione"][f] / ei + ni["prelievo"][f] / ep
         if costo_eff > max_costo_cond:
             sc = max_costo_cond / costo_eff
-            if f == 3 and eff_dr < 0.70:
-                floor_pre3 = 0.032 if cassa_netta > 0.0 else 0.022
+            if f == 3 and eff_dr < 0.70 and t_info["q"] != 2:
+                floor_pre3 = min(floor_pre3_q, 0.054) if cassa_netta > 200.0 else 0.030
                 ni["prelievo"][3] = al.r4(max(floor_pre3, ni["prelievo"][3] * sc))
                 rem_b = max(0.02, max_costo_cond - ni["prelievo"][3] / ep)
                 ni["immissione"][3] = al.r4(min(ni["immissione"][3], rem_b * ei))
+            elif f in (2, 3, 4) and (eff_dr >= 0.90 or t_info["q"] == 2):
+                floor_imm_f = floor_imm3_q if f == 3 else (0.020 if t_info["q"] == 2 else 0.014)
+                ni["immissione"][f] = al.r4(max(floor_imm_f, ni["immissione"][f] * max(0.35, sc * 0.68)))
+                costo_eff2 = ni["immissione"][f] / ei + ni["prelievo"][f] / ep
+                if costo_eff2 > max_costo_cond:
+                    sc2 = max_costo_cond / costo_eff2
+                    ni["immissione"][f] = al.r4(max(floor_imm_f * 0.85, ni["immissione"][f] * sc2))
+                    rem_p = max(0.02, max_costo_cond - ni["immissione"][f] / ei)
+                    ni["prelievo"][f] = al.r4(min(ni["prelievo"][f], rem_p * ep))
             else:
                 ni["immissione"][f] = al.r4(ni["immissione"][f] * sc)
                 ni["prelievo"][f] = al.r4(ni["prelievo"][f] * sc)
@@ -592,12 +614,20 @@ def _applica_strategia(
         imp["immissione"][5] = al.r4(min(imp["immissione"][5] * m_imp_sera, tariffa * 0.46))
     imp["prelievo"][0] = imp["prelievo"][1] = imp["prelievo"][5] = 0.0
 
-    # 3. Permanenza stabile e anti-taglio (tetto sostenibile 1.15 EUR -> basta salire inutilmente a 1.45 EUR!)
+    # 3. Permanenza stabile e anti-taglio: in Q1/Q2 blocca l'inflazione prematura se non c'e' churn alto!
     emergenza_fin = (cassa_netta + fido < max(1500.0, fido * 0.25)) or (cassa_netta < -2500.0)
+    last_t = cer.get("last_tick") if isinstance(cer.get("last_tick"), dict) else {}
+    _, _, _, n_usc_off = al.conta_entrati_usciti(last_t)
     prev_perm = cer.get("permanenza")
     prev_ni = al.safe_float(prev_perm.get("non_impresa_eur_mese"), 0.0) if (tick > 0 and isinstance(prev_perm, dict)) else 0.0
-    cap_perm_ni = max(1.15, prev_ni)
-    new_perm_ni = al.r2(min(d["permanenza"]["non_impresa_eur_mese"] * min(m_perm, 1.03), cap_perm_ni))
+    if t_info["q"] <= 2 and n_usc_off < 8:
+        # In Q1/Q2 senza emorragia reale (u_off < 8), NON gonfiare la permanenza oltre 1.06 EUR!
+        cap_perm_ni = max(1.06, prev_ni)
+        m_perm_eff = 1.00 if n_usc_off < 5 else min(m_perm, 1.02)
+    else:
+        cap_perm_ni = max(1.15, prev_ni)
+        m_perm_eff = min(m_perm, 1.03)
+    new_perm_ni = al.r2(min(d["permanenza"]["non_impresa_eur_mese"] * m_perm_eff, cap_perm_ni))
     if prev_ni > 0:
         if emergenza_fin:
             new_perm_ni = max(new_perm_ni, prev_ni * 0.98)
@@ -613,7 +643,6 @@ def _applica_strategia(
         for k in ("peso_batteria", "peso_pmi_cons", "peso_pmi_pros", "peso_fam_pros", "peso_fam_cons")
         if k in pr
     }
-    t_info = al.trimestre_e_transizione(obs)
     gate_eff = al.valuta_trimestre(obs, profilo, peers_eff, cassa_netta, flusso_op=None, update_state=False)
     if offer_weights:
         off_llm, _ = al.calcola_offerte_e_campagne(

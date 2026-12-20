@@ -877,8 +877,8 @@ class LocalArenaSim:
                 ev_type = rng.choice(["maltempo_prolungato", "picco_di_prezzo", "ondata_di_calore"])
                 intens = round(rng.uniform(0.65, 1.35), 2)
                 eventi_by_tick.setdefault(tk, []).append({"tipo": ev_type, "intensita": intens})
-                hs = tk * hours_per_tick
-                he = min(8760, (tk + 1) * hours_per_tick)
+                hs = int(round(tk * 365.0 / self.n_ticks)) * 24
+                he = 8760 if tk == self.n_ticks - 1 else int(round((tk + 1) * 365.0 / self.n_ticks)) * 24
                 if ev_type == "maltempo_prolungato":
                     for h in range(hs, he):
                         sol[h] *= max(0.35, 1.0 - 0.42 * intens)
@@ -1026,8 +1026,8 @@ class LocalArenaSim:
         hero_errors: list[str] = []
 
         for tick in range(self.n_ticks):
-            h_start = tick * hours_per_tick
-            h_end = 8760 if tick == self.n_ticks - 1 else (tick + 1) * hours_per_tick
+            h_start = int(round(tick * 365.0 / self.n_ticks)) * 24
+            h_end = 8760 if tick == self.n_ticks - 1 else int(round((tick + 1) * 365.0 / self.n_ticks)) * 24
             ev_tick = eventi_by_tick.get(tick, [])
             ondata_calore = any(e["tipo"] == "ondata_di_calore" for e in ev_tick)
 

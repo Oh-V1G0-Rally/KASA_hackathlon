@@ -2866,6 +2866,424 @@ def calcola_sociale(
 
 
 # ==============================================================================
+# 5B. Digital Twin Locale 1-Step (Propose -> Simulate -> Select)
+# ==============================================================================
+
+def _estrai_jensen_fasce(profilo: dict) -> list[float]:
+    """Recupera il fattore empirico Jensen intra-fascia da profilo (calcolato ora-per-ora)."""
+    imm = profilo.get("imm_fasce") or [0.0] * 6
+    pre = profilo.get("pre_fasce") or [0.0] * 6
+    sha = profilo.get("shared_fasce") or [0.0] * 6
+    p_imm = profilo.get("proj_imm_fasce") or [0.0] * 6
+    p_pre = profilo.get("proj_pre_fasce") or [0.0] * 6
+    p_sha = profilo.get("proj_shared_fasce") or [0.0] * 6
+
+    out: list[float] = []
+    for f in range(6):
+        m_obs = min(safe_float(imm[f], 0.0), safe_float(pre[f], 0.0))
+        if m_obs > 1.0:
+            out.append(clamp(safe_float(sha[f], 0.0) / m_obs, 0.35, 1.0))
+        else:
+            m_prj = min(safe_float(p_imm[f], 0.0), safe_float(p_pre[f], 0.0))
+            if m_prj > 1.0:
+                out.append(clamp(safe_float(p_sha[f], 0.0) / m_prj, 0.35, 1.0))
+            else:
+                out.append(0.78)
+    return out
+
+
+def _sigmoid(x: float) -> float:
+    z = clamp(x, -12.0, 12.0)
+    return 1.0 / (1.0 + math.exp(-z))
+
+
+def simula_decisione_1step(
+    obs: dict,
+    profilo: dict,
+    peers: dict,
+    decisione: dict,
+    tariffa: float,
+    cand_map: dict[str, dict] | None = None,
+    jensen_fasce: list[float] | None = None,
+) -> dict:
+    """Digital Twin deterministico 1-step (< 1 ms, zero side-effect) allineato ai 4 criteri Arena:
+      - 40% Economico (cassa post-conguaglio + valore residuo membri - penalita' debito/55%)
+      - 25% Sociale (fondo sociale + Early Rep Burst T1-T2 + arbitraggio Q4)
+      - 20% Incentivo (energia condivisa 1-step con DR, batterie e correzione Jensen)
+      - 15% Soddisfazione (fiducia attesa * base membri, penalita' hard su tagli permanenza)
+    """
+    cer = obs.get("cer") if isinstance(obs.get("cer"), dict) else {}
+    ytd = cer.get("year_to_date") if isinstance(cer.get("year_to_date"), dict) else {}
+    lim = sanifica_limiti(obs)
+
+    tick = max(0, safe_int(obs.get("tick"), 0))
+    n_ticks = max(1, safe_int(obs.get("n_ticks"), 25))
+    prog = clamp(tick / n_ticks, 0.0, 1.0)
+    rem_ticks = max(1, n_ticks - tick)
+    giorni = max(1, safe_int(profilo.get("giorni_turno"), 15))
+    scale_mese = giorni / 30.4
+    _, _, sol_mult = calcola_stagione(obs)
+
+    _, debito, cassa_netta = cassa_reale_eur(cer)
+    fido = max(500.0, lim["fido_eur"])
+    inc_ytd = max(0.0, safe_float(ytd.get("incentivo_maturato"), 0.0))
+    soc_ytd = max(0.0, safe_float(ytd.get("sociale"), 0.0))
+    pagato_imp_ytd = max(0.0, safe_float(ytd.get("pagato_imprese"), 0.0))
+    cond_ytd = max(0.0, safe_float(ytd.get("energia_condivisa_kwh"), 0.0))
+    imm_ytd = max(0.0, safe_float(ytd.get("energia_immessa_kwh"), 0.0))
+    minimo_legale = calcola_minimo_sociale_proiettato(obs)
+
+    listino = decisione.get("listino") if isinstance(decisione.get("listino"), dict) else {}
+    permanenza = decisione.get("permanenza") if isinstance(decisione.get("permanenza"), dict) else {}
+    offerte = decisione.get("offerte") if isinstance(decisione.get("offerte"), list) else []
+    campagne = decisione.get("campagne") if isinstance(decisione.get("campagne"), list) else []
+    sociale_eur = max(0.0, safe_float(decisione.get("sociale_eur"), 0.0))
+
+    ni_imm = (listino.get("non_impresa") or {}).get("immissione") or [0.0] * 6
+    ni_pre = (listino.get("non_impresa") or {}).get("prelievo") or [0.0] * 6
+    im_imm = (listino.get("impresa") or {}).get("immissione") or [0.0] * 6
+    im_pre = (listino.get("impresa") or {}).get("prelievo") or [0.0] * 6
+    perm_ni = max(0.0, safe_float(permanenza.get("non_impresa_eur_mese"), 0.0))
+    perm_im = max(0.0, safe_float(permanenza.get("impresa_eur_mese"), 0.0))
+
+    # 1. Impatto su fiducia (tagli >= 10% di permanenza causano crollo -0.10 dimostrato dai dati!)
+    our_fid = clamp(safe_float(peers.get("our_fiducia"), 0.50), 0.05, 1.0)
+    our_rep = clamp(safe_float(peers.get("our_rep_soc"), 0.0), 0.0, 1.0)
+    prev_perm = cer.get("permanenza") if isinstance(cer.get("permanenza"), dict) else {}
+    prev_p_ni = max(0.0, safe_float(prev_perm.get("non_impresa_eur_mese"), 0.0))
+    prev_p_im = max(0.0, safe_float(prev_perm.get("impresa_eur_mese"), 0.0))
+
+    max_cut_pct = 0.0
+    if tick > 0 and prev_p_ni > 0.05:
+        max_cut_pct = max(max_cut_pct, (prev_p_ni - perm_ni) / prev_p_ni)
+    if tick > 0 and prev_p_im > 0.05:
+        max_cut_pct = max(max_cut_pct, (prev_p_im - perm_im) / prev_p_im)
+
+    if max_cut_pct >= 0.10:
+        fid_fine = clamp(our_fid - 0.10, 0.05, 1.0)
+        pen_perm_cut = 0.55 + 1.5 * (max_cut_pct - 0.10)
+    elif max_cut_pct >= 0.025:
+        fid_fine = clamp(our_fid - 0.03, 0.05, 1.0)
+        pen_perm_cut = 0.12
+    else:
+        fid_fine = clamp(our_fid + 0.02, 0.05, 1.0)
+        pen_perm_cut = 0.0
+
+    # Stima reputazione sociale a fine turno (utile per Early Rep Burst T1-T2)
+    jensen = jensen_fasce if (jensen_fasce and len(jensen_fasce) == 6) else _estrai_jensen_fasce(profilo)
+    proj_imm_base = [max(0.0, safe_float(x, 0.0)) for x in (profilo.get("proj_imm_fasce") or profilo.get("imm_fasce") or [0.0] * 6)]
+    proj_pre_base = [max(0.0, safe_float(x, 0.0)) for x in (profilo.get("proj_pre_fasce") or profilo.get("pre_fasce") or [0.0] * 6)]
+    inc_turno_ref = tariffa * sum(min(proj_imm_base[f], proj_pre_base[f]) * jensen[f] for f in range(6))
+    rep_fine = clamp((soc_ytd + sociale_eur) / max(800.0, inc_ytd + inc_turno_ref), 0.0, 1.0)
+
+    # 2. Valutazione competitiva O(6) contro il #1 rivale sostenibile
+    cand_tassi = precalcola_tassi_cer(listino, permanenza, fid_fine, rep_fine)
+    top_u = peers.get("top_util") if isinstance(peers.get("top_util"), dict) else {}
+
+    def _rel_gap(arch: str) -> float:
+        u_c = utilita_archetipo(arch, cand_tassi)
+        u_t = safe_float(top_u.get(arch), 0.0)
+        if u_t <= 0.5:
+            return clamp(u_c / 12.0, -0.3, 0.35)
+        return clamp((u_c - u_t) / u_t, -0.85, 0.85)
+
+    du_fam_c = _rel_gap("famiglia_consumatrice")
+    du_pmi_c = _rel_gap("pmi_consumatrice")
+    du_fam_p = _rel_gap("famiglia_prosumer")
+    du_ind = _rel_gap("piccola_industria")
+    delta_u_cons = 0.50 * du_fam_c + 0.35 * du_pmi_c + 0.15 * du_ind
+    delta_u_prod = du_fam_p
+
+    # 3. Acquisizione (campagne + offerte + organico) e Churn stimati
+    n_members = max(1, safe_int(profilo.get("n_members"), 60))
+    n_ni = max(0, safe_int(profilo.get("n_non_impresa"), int(n_members * 0.75)))
+    n_imp = max(0, safe_int(profilo.get("n_impresa"), max(0, n_members - n_ni)))
+
+    # 3a. Campagne
+    camp_eur = 0.0
+    entrati_camp = 0.0
+    for cm in campagne:
+        if not isinstance(cm, dict):
+            continue
+        tipo = str(cm.get("tipo") or "")
+        cont = max(0, safe_int(cm.get("contatti"), 0))
+        punt = max(0.0, safe_float(cm.get("puntata_eur"), 1.0))
+        camp_eur += cont * punt
+        du_t = _rel_gap(tipo) if tipo in ARCHETIPI_PROFILI else delta_u_cons
+        p_win_t = _sigmoid(6.0 * du_t + 0.35 * (rep_fine - 0.10))
+        bid_eff = clamp(punt / 1.65, 0.55, 1.15)
+        entrati_camp += cont * (0.03 + 0.24 * p_win_t) * bid_eff
+
+    # 3b. Offerte (lookup O(1) sul piccolo dizionario cand_map!)
+    tassi_by_cer = peers.get("tassi_by_cer") if isinstance(peers.get("tassi_by_cer"), dict) else {}
+    entrati_off = 0.0
+    bonus_accettati_eur = 0.0
+    mesi_oriz = clamp(rem_ticks * scale_mese, 1.0, 4.5)
+    for o in offerte:
+        if not isinstance(o, dict):
+            continue
+        cid = o.get("candidate_id")
+        bon = max(0.0, safe_float(o.get("bonus_eur"), 0.0))
+        c_obj = cand_map.get(cid) if (cand_map and isinstance(cid, str)) else None
+        if c_obj is None:
+            p_acc = _sigmoid((bon - 32.0) / 18.0) * 0.35
+        else:
+            tipo = str(c_obj.get("type") or "famiglia_consumatrice").strip().lower()
+            t_our = cand_tassi.get(tipo) or cand_tassi.get("famiglia_consumatrice")
+            kwp_c = max(0.0, safe_float(c_obj.get("kwp"), 0.0))
+            batt_c = max(0.0, safe_float(c_obj.get("battery_kwh"), 0.0))
+            imm_m_c = kwp_c * 95.0 * sol_mult + batt_c * 12.0
+            pre_m_c = _stima_consumo_candidato(c_obj) / 12.0
+            v_our = imm_m_c * t_our[0] + pre_m_c * t_our[1] + t_our[2]
+            cer_cur = c_obj.get("cer_attuale")
+            if cer_cur is None:
+                # Candidato libero (None): compete contro il leader di mercato
+                u_our_c = v_our * t_our[3]
+                u_top_c = safe_float(top_u.get(tipo), 0.0)
+                adv = (u_our_c - u_top_c) * mesi_oriz + bon
+                p_acc = _sigmoid((adv - 18.0) / 22.0) * 0.65
+            else:
+                t_cur = (tassi_by_cer.get(cer_cur) or {}).get(tipo)
+                if t_cur is not None:
+                    v_cur = imm_m_c * t_cur[0] + pre_m_c * t_cur[1] + t_cur[2]
+                    adv = (v_our * t_our[3] - v_cur * t_cur[3]) * mesi_oriz + bon
+                else:
+                    adv = bon - 20.0
+                p_acc = _sigmoid((adv - 10.0) / 20.0) * 0.80
+        entrati_off += p_acc
+        bonus_accettati_eur += p_acc * bon
+
+    # 3c. Ingressi organici e Churn
+    p_org = _sigmoid(5.5 * delta_u_cons + 0.45 * (rep_fine - 0.10))
+    entrati_org = (3.0 + 18.0 * p_org) * (1.25 if tick <= 3 and rep_fine >= 0.25 else 1.0)
+    entrati_est = max(0.0, entrati_camp + entrati_off + entrati_org)
+
+    churn_comp = max(0.0, -delta_u_cons - 0.04) * 0.22 + max(0.0, -delta_u_prod - 0.08) * 0.08
+    churn_fid = max(0.0, 0.60 - fid_fine) * 0.14 + (0.08 if max_cut_pct >= 0.10 else 0.0)
+    usciti_est = clamp(n_members * (0.012 + churn_comp + churn_fid), 0.0, n_members * 0.35)
+    membri_fine = max(1.0, n_members + entrati_est - usciti_est)
+
+    # 4. Simulazione energetica 1-step (Demand Response + Batterie + Jensen)
+    sim_imm = list(proj_imm_base)
+    sim_pre = list(proj_pre_base)
+
+    # 4a. Elasticita' Demand Response: spread prelievo diurno sposta carichi da 20-24 a 8-20
+    dr_spread = max(0.0, safe_float(ni_pre[3], 0.0) - 0.5 * (safe_float(ni_pre[0], 0.0) + safe_float(ni_pre[5], 0.0)))
+    shift_dr_frac = clamp(dr_spread * 0.70, 0.0, 0.06)
+    moved_load = sim_pre[5] * shift_dr_frac
+    sim_pre[5] = max(0.0, sim_pre[5] - moved_load)
+    sim_pre[2] += moved_load * 0.25
+    sim_pre[3] += moved_load * 0.50
+    sim_pre[4] += moved_load * 0.25
+
+    # 4b. Elasticita' Batterie: spread serale sposta scarica da 12-16 a 20-24
+    tot_batt = max(0.0, safe_float(profilo.get("tot_battery"), 0.0))
+    bat_spread = max(0.0, safe_float(ni_imm[5], 0.0) - safe_float(ni_imm[3], 0.0))
+    if tot_batt > 5.0 and bat_spread > 0.02 and sim_imm[3] > 10.0:
+        shift_bat_frac = clamp(bat_spread * 0.75, 0.0, 0.08)
+        moved_imm = min(sim_imm[3] * shift_bat_frac, tot_batt * 0.50 * giorni)
+        sim_imm[3] = max(0.0, sim_imm[3] - moved_imm)
+        sim_imm[5] += moved_imm
+
+    # 4c. Scala per variazione netta membri nel turno (effetto a meta' periodo = 0.5x)
+    mem_scale = clamp(1.0 + 0.50 * (entrati_est - usciti_est) / max(15.0, float(n_members)), 0.75, 1.35)
+    sim_imm = [x * mem_scale for x in sim_imm]
+    sim_pre = [x * mem_scale for x in sim_pre]
+
+    sim_shared = [min(sim_imm[f], sim_pre[f]) * jensen[f] for f in range(6)]
+    tot_sim_imm = sum(sim_imm)
+    tot_sim_shared = sum(sim_shared)
+    delta_inc = tariffa * tot_sim_shared
+    acconto = 0.80 * delta_inc
+
+    # 5. P&L, Cassa fine turno, Valore Residuo e Rischio 55%
+    q_imm_imp = clamp(safe_float(profilo.get("quota_imm_imp"), 0.25), 0.0, 1.0)
+    q_pre_imp = clamp(safe_float(profilo.get("quota_pre_imp"), 0.35), 0.0, 1.0)
+    q_imm_ni = 1.0 - q_imm_imp
+    q_pre_ni = 1.0 - q_pre_imp
+
+    premi_ni_eur = 0.0
+    premi_im_eur = 0.0
+    for f in range(6):
+        premi_ni_eur += sim_imm[f] * q_imm_ni * safe_float(ni_imm[f], 0.0)
+        premi_ni_eur += sim_pre[f] * q_pre_ni * safe_float(ni_pre[f], 0.0)
+        premi_im_eur += sim_imm[f] * q_imm_imp * safe_float(im_imm[f], 0.0)
+        premi_im_eur += sim_pre[f] * q_pre_imp * safe_float(im_pre[f], 0.0)
+    premi_eur = premi_ni_eur + premi_im_eur
+
+    gestione_eur = (240.0 + 1.0 * membri_fine) * scale_mese
+    perm_eur = (n_ni * perm_ni + n_imp * perm_im) * scale_mese
+    bonus_rata_eur = 0.25 * bonus_accettati_eur
+    quota_ingresso_eur = 20.0 * entrati_est
+
+    cassa_fine = (
+        cassa_netta
+        + acconto
+        + quota_ingresso_eur
+        - (premi_eur + perm_eur + gestione_eur + camp_eur + bonus_rata_eur + sociale_eur)
+    )
+    inc_tot_fine = inc_ytd + delta_inc
+    conguaglio_fine = 0.20 * inc_tot_fine
+
+    # Valore residuo stimato: usa un margine strutturale annuo per membro (~65 EUR/membro/anno)
+    # invece di estrapolare 24x il margine di un singolo turno (che premiava artificialmente tagli miopi!)
+    margine_base_membro = clamp(tariffa * 340.0, 45.0, 85.0)
+    valore_residuo = membri_fine * margine_base_membro * (0.45 + 0.55 * fid_fine)
+
+    # Penalita' hard (cassa negativa, fido, minimo sociale 5%, tetto 55% imprese)
+    penalita_hard = pen_perm_cut
+    if cassa_fine < 0.0:
+        penalita_hard += 0.20 + (-cassa_fine / max(1200.0, fido * 0.35)) * 0.45
+        if sociale_eur > minimo_legale + 1.0:
+            # Penalizza duramente qualsiasi extra sociale che spinge in rosso!
+            penalita_hard += 0.35 + ((sociale_eur - minimo_legale) / 400.0) * 0.40
+    if cassa_fine < -fido * 0.45:
+        penalita_hard += 1.20
+    if sociale_eur < minimo_legale - 0.5:
+        penalita_hard += 0.80
+
+    # Rischio penale 55% (verificato da meta' anno in poi)
+    sh_proj_fine = (cond_ytd + tot_sim_shared) / max(10.0, imm_ytd + tot_sim_imm)
+    pag_imp_fine = pagato_imp_ytd + premi_im_eur + (n_imp * perm_im * scale_mese)
+    rischio_55 = False
+    if prog >= 0.45 and sh_proj_fine > 0.535 and pag_imp_fine > 0.36 * max(inc_tot_fine, 1000.0):
+        rischio_55 = True
+        penalita_hard += 0.50 + max(0.0, (pag_imp_fine / max(inc_tot_fine, 1000.0)) - 0.36) * 2.0
+
+    # 6. Valori grezzi dei 4 criteri Arena
+    # Economico: cassa post-conguaglio attesa + valore residuo (peso futuro decresce solo su cassa negativa)
+    val_economico = (cassa_fine + conguaglio_fine) + valore_residuo - max(0.0, -cassa_fine) * 1.5
+    # Sociale: valore marginale piu' alto in Early Rep Burst (T1-T2 con cassa sana) e chiusura (ultimi 3 tick)
+    rem_idx = n_ticks - 1 - tick
+    if tick in (1, 2) and cassa_fine >= 1200.0:
+        soc_mult_val = 1.65
+    elif rem_idx <= 2 and cassa_fine >= 400.0:
+        soc_mult_val = 1.55
+    elif cassa_fine < 200.0:
+        soc_mult_val = 0.15
+    else:
+        soc_mult_val = 1.0
+    val_sociale = (soc_ytd + sociale_eur * soc_mult_val)
+    val_incentivo = delta_inc
+    val_soddisfazione = fid_fine * membri_fine
+
+    return {
+        "cassa_fine": round(cassa_fine, 1),
+        "delta_inc": round(delta_inc, 1),
+        "entrati_est": round(entrati_est, 1),
+        "usciti_est": round(usciti_est, 1),
+        "membri_fine": round(membri_fine, 1),
+        "fiducia_fine": round(fid_fine, 3),
+        "rep_fine": round(rep_fine, 3),
+        "premi_eur": round(premi_eur, 1),
+        "sociale_eur": round(sociale_eur, 1),
+        "camp_eur": round(camp_eur, 1),
+        "delta_u_cons": round(delta_u_cons, 3),
+        "rischio_55": rischio_55,
+        "penalita_hard": round(penalita_hard, 3),
+        "val_economico": round(val_economico, 2),
+        "val_sociale": round(val_sociale, 2),
+        "val_incentivo": round(val_incentivo, 2),
+        "val_soddisfazione": round(val_soddisfazione, 2),
+    }
+
+
+def valuta_e_scegli_migliore(
+    candidate_decisions: dict[str, dict],
+    obs: dict,
+    profilo: dict,
+    peers: dict,
+    tariffa: float,
+    nomi_strategie: dict[str, str] | None = None,
+) -> tuple[str, dict, dict]:
+    """Simula tutte le candidate (BASE, A, B, C) in < 5 ms e sceglie quella col miglior punteggio
+    ponderato sui 4 criteri Arena (40% Economico, 25% Sociale, 20% Incentivo, 15% Soddisfazione)."""
+    t0 = time.perf_counter()
+    if not candidate_decisions:
+        empty = valida_decisione({}, obs)
+        return "BASE", empty, {"scelta": "BASE", "tempo_sim_ms": 0.0, "candidate": {}}
+
+    # Pre-indicizza UNA SOLA VOLTA solo i candidate_id effettivamente presenti nelle offerte (veloce anche con 2500+ candidati!)
+    needed_ids: set[str] = set()
+    for dec in candidate_decisions.values():
+        if isinstance(dec, dict):
+            for o in (dec.get("offerte") or []):
+                if isinstance(o, dict) and isinstance(o.get("candidate_id"), str):
+                    needed_ids.add(o["candidate_id"])
+
+    cand_map: dict[str, dict] = {}
+    if needed_ids:
+        mkt = obs.get("market") if isinstance(obs.get("market"), dict) else {}
+        for c in (mkt.get("candidates") or []):
+            if isinstance(c, dict):
+                cid = c.get("id")
+                if cid in needed_ids:
+                    cand_map[cid] = c
+                    if len(cand_map) >= len(needed_ids):
+                        break
+
+    jensen = _estrai_jensen_fasce(profilo)
+    sim_results: dict[str, dict] = {}
+    for key, dec in candidate_decisions.items():
+        if not isinstance(dec, dict):
+            continue
+        sim_results[key] = simula_decisione_1step(
+            obs, profilo, peers, dec, tariffa, cand_map=cand_map, jensen_fasce=jensen
+        )
+
+    if not sim_results:
+        first_k = next(iter(candidate_decisions))
+        return first_k, candidate_decisions[first_k], {"scelta": first_k, "tempo_sim_ms": 0.0, "candidate": {}}
+
+    # Normalizzazione relativa rispetto a BASE con scala minima sensata (evita di amplificare micro-rumore!)
+    ref_key = "BASE" if "BASE" in sim_results else next(iter(sim_results))
+    ref = sim_results[ref_key]
+    keys = list(sim_results.keys())
+
+    def _norm_metric(field: str, min_scale: float) -> dict[str, float]:
+        vals = [sim_results[k][field] for k in keys]
+        spread = max(vals) - min(vals)
+        scale = max(spread, min_scale)
+        ref_v = ref[field]
+        return {k: clamp((sim_results[k][field] - ref_v) / scale, -1.5, 1.5) for k in keys}
+
+    n_econ = _norm_metric("val_economico", max(350.0, abs(ref["val_economico"]) * 0.04))
+    n_soc = _norm_metric("val_sociale", max(120.0, ref["val_sociale"] * 0.05))
+    n_inc = _norm_metric("val_incentivo", max(120.0, ref["val_incentivo"] * 0.06))
+    n_sodd = _norm_metric("val_soddisfazione", max(3.5, ref["val_soddisfazione"] * 0.04))
+
+    scores: dict[str, float] = {}
+    for k in keys:
+        st = sim_results[k]
+        # Pesi ufficiali Arena: 40% Economico, 25% Sociale, 20% Incentivo, 15% Soddisfazione
+        base_tie = 0.015 if k == "BASE" else 0.0
+        sc = (
+            0.40 * n_econ[k]
+            + 0.25 * n_soc[k]
+            + 0.20 * n_inc[k]
+            + 0.15 * n_sodd[k]
+            - st["penalita_hard"]
+            + base_tie
+        )
+        scores[k] = round(sc, 4)
+        st["score"] = scores[k]
+        if nomi_strategie and k in nomi_strategie:
+            st["nome"] = nomi_strategie[k]
+
+    best_key = max(keys, key=lambda k: (scores[k], 1 if k == "BASE" else 0))
+    sim_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+    report = {
+        "scelta": best_key,
+        "scelta_nome": (nomi_strategie or {}).get(best_key, best_key.lower()),
+        "tempo_sim_ms": sim_ms,
+        "scores": scores,
+        "candidate": sim_results,
+    }
+    return best_key, candidate_decisions[best_key], report
+
+
+# ==============================================================================
 # 6. Validazione rigorosa rispetto a obs['limits']
 # ==============================================================================
 

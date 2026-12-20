@@ -417,23 +417,27 @@ def _proietta_politopo_listino(
     max_list: float,
     allow_night_pre: tuple[bool, bool],
     dil_priority: float = 0.0,
+    cap_imp_imm_max: float = 0.056,
+    imm_protect: float = 0.0,
 ) -> None:
     """Proiezione esatta in-place del vettore prezzi sul politopo ammissibile:
       (1) Bounds [0, max_list] + prelievo nullo nelle fasce senza immissione;
       (2) VINCOLO HARD ZERO FASCE IN PERDITA: C_f(p) <= (1 - m_min_fascia) * T * S_f per ogni f;
       (3) VINCOLO ESATTO TETTO IMPRESE 55%: sum_f C_{imp,f}(p) <= budget_imp_premi;
-          (in Fase 2 di rientro 55%, comprime prima p_imp_pre per preservare p_imp_imm sui produttori FV!)
+          (in Fase 2 di rientro 55% o difesa VR in Q4, comprime prima p_imp_pre per preservare p_imp_imm!)
       (4) VINCOLO CASH-FLOW OPERATIVO TOTALE: sum_f C_f(p) <= budget_tot_premi.
     """
     cap_imm_hard = min(max_list, tariffa * 0.58)
     cap_pre_hard = min(max_list, tariffa * 0.46)
+    prot_eff = max(dil_priority, imm_protect)
 
     # (1) Bounds & azzeramento prelievo dove S_f == 0 (impossibile perdere su prelievo notturno!)
-    cap_imp_imm_eff = min(cap_imm_hard, 0.056)
+    cap_imp_imm_eff = min(cap_imm_hard, max(0.056, cap_imp_imm_max))
     cap_imp_pre_eff = min(cap_pre_hard, al._lerp(0.060, 0.038, dil_priority))
     for f in range(6):
         p_ni_imm[f] = al.clamp(p_ni_imm[f], 0.0, cap_imm_hard)
-        p_imp_imm[f] = al.clamp(p_imp_imm[f], 0.0, min(cap_imp_imm_eff, p_ni_imm[f] * 0.85 if p_ni_imm[f] > 0.01 else cap_imp_imm_eff))
+        ni_ratio_cap = cap_imp_imm_eff if imm_protect > 0.35 else (p_ni_imm[f] * 0.85 if p_ni_imm[f] > 0.01 else cap_imp_imm_eff)
+        p_imp_imm[f] = al.clamp(p_imp_imm[f], 0.0, min(cap_imp_imm_eff, ni_ratio_cap))
         p_ni_pre[f] = al.clamp(p_ni_pre[f], 0.0, cap_pre_hard)
         p_imp_pre[f] = al.clamp(p_imp_pre[f], 0.0, min(cap_imp_pre_eff, p_ni_pre[f] * 0.90 if p_ni_pre[f] > 0.01 else cap_imp_pre_eff))
 
@@ -472,13 +476,13 @@ def _proietta_politopo_listino(
                     p_imp_imm[f] = 0.0
             else:
                 # Proiezione pesata per efficienza: comprimi prima il lato in surplus!
-                # In Fase 2 di diluizione 55% (dil_priority > 0.15), preserva una quota minima per p_imm
-                # cosi' i produttori FV non vengono mai schiacciati a 0.004 EUR/kWh durante l'estate!
+                # In Fase 2 (diluizione 55%) o difesa VR Q4 (prot_eff > 0.15), preserva una quota minima
+                # per p_imm cosi' i produttori FV non vengono mai schiacciati a 0.004 EUR/kWh!
                 if i_tot_f > p_tot_f * 1.25 and (i_ni[f] * p_ni_imm[f] + i_imp[f] * p_imp_imm[f]) > 0.0:
                     cost_pre_f = p_ni_kwh[f] * p_ni_pre[f] + p_imp_kwh[f] * p_imp_pre[f]
                     cost_imm_f = i_ni[f] * p_ni_imm[f] + i_imp[f] * p_imp_imm[f]
-                    if dil_priority > 0.15 and i_imp[f] > 10.0:
-                        min_imm_budget = min(cost_imm_f, max_cost_f * (0.20 + 0.14 * dil_priority))
+                    if prot_eff > 0.15 and i_imp[f] > 10.0:
+                        min_imm_budget = min(cost_imm_f, max_cost_f * (0.20 + 0.18 * prot_eff))
                         target_imm_cost = max(min_imm_budget, max_cost_f - cost_pre_f)
                     else:
                         target_imm_cost = max(0.0, max_cost_f - cost_pre_f)
@@ -512,13 +516,13 @@ def _proietta_politopo_listino(
 
     # (3) VINCOLO LAGRANGIANO ESATTO TETTO IMPRESE 55%: sum_f C_{imp,f}(p) <= budget_imp_premi
     #     Scala SOLO le fasce con flusso reale (> 1 kWh): non azzerare mai le fasce notturne a costo zero!
-    #     Quando dil_priority > 0.15 (Fase 2 rientro 55%), comprime prima p_imp_pre (che spinge rho SU)
-    #     preservando p_imp_imm (che attira produttori FV e porta rho GIU' sotto il 55%!)
+    #     Quando prot_eff > 0.15 (Fase 2 rientro 55% o difesa VR Q4), comprime prima p_imp_pre
+    #     preservando p_imp_imm (che trattiene i produttori FV da 44 kWp!)
     cost_imp_imm = sum(i_imp[f] * p_imp_imm[f] for f in range(6))
     cost_imp_pre = sum(p_imp_kwh[f] * p_imp_pre[f] for f in range(6))
     cost_imp_tot = cost_imp_imm + cost_imp_pre
     if cost_imp_tot > budget_imp_premi + 1e-6:
-        if dil_priority > 0.15 and cost_imp_pre > 1.0:
+        if prot_eff > 0.15 and cost_imp_pre > 1.0:
             tgt_pre = max(cost_imp_pre * 0.35, budget_imp_premi - cost_imp_imm)
             if tgt_pre < cost_imp_pre:
                 sc_ip = al.clamp(tgt_pre / max(cost_imp_pre, 1e-6), 0.35, 1.0)
@@ -712,11 +716,17 @@ def ottimizza_listino_e_permanenza(
     w_arch: dict[str, float] = {}
     u_target_arch: dict[str, float] = {}
 
+    # Difesa Valore Residuo produttori FV in Q4: se un rivale in Arena alza IMP_imm fino a 0.117
+    # e abbiamo cap imprese libero (shadow_imp < 0.65), proteggiamo i nostri kWp (18 EUR/kWp!)
+    has_prods = (own_cnt.get("produttore_immissione_totale", 0) + own_cnt.get("pmi_prosumer", 0)) >= 3
+    vr_defend_q4 = al.clamp((prog - 0.66) / 0.14, 0.0, 1.0) * (1.0 - shadow_imp) if has_prods else 0.0
+    vr_weight = al._lerp(0.75, 1.15, vr_defend_q4)
+
     for arch, (cat_a, im_a, pm_a, wi, wp) in al.ARCHETIPI_PROFILI.items():
         ds_m = sum(im_a * wi[f] * marg_i_f[f] + pm_a * wp[f] * marg_p_f[f] for f in range(6))
         inc_val = ds_m * mesi_rem * tariffa * 0.70
         kwp_a = im_a / 95.0
-        vr_val = (kwp_a * 18.0 + pm_a * 12.0 * 0.012) * 0.75
+        vr_val = (kwp_a * 18.0 + pm_a * 12.0 * 0.012) * vr_weight
         # Strategia 55% a 2 fasi (guidata dall'integrale stagionale esatto rho_anno):
         #   - Q1-Q2 (w_reentry == 0): accetta rho > 55% e spinge al massimo su cassa/incentivi/scala!
         #   - Q3-Q4 (mu_dil > 0): spinge fortemente i generatori FV (produttori, PMI prosumer, famiglie prosumer)
@@ -734,11 +744,11 @@ def ottimizza_listino_e_permanenza(
         if cat_a == "impresa":
             # Sconta solo in proporzione al prezzo ombra reale del vincolo imprese!
             # I produttori FV che diluiscono il 55% in Q3-Q4 espandono il tetto imprese: quasi zero sconto!
-            imp_disc = 0.22 if (mu_dil > 0.0 and im_a > pm_a) else 0.65
+            imp_disc = 0.22 if ((mu_dil > 0.0 or vr_defend_q4 > 0.25) and im_a > pm_a) else 0.65
             ltv *= (1.0 - imp_disc * shadow_imp)
         # Membri effettivi sensibili al listino nel turno: ritenzione dei propri + acquisizione dal pool!
         acq_w = 0.12 if prog < 0.78 else 0.04
-        ret_w = 0.24
+        ret_w = 0.30 if (vr_defend_q4 > 0.25 and im_a > pm_a) else 0.24
         n_eff_a = ret_w * own_cnt[arch] + acq_w * max(3.0, float(pool_cnt[arch]))
         w_arch[arch] = ltv * max(1.0, n_eff_a)
         u_top = al.safe_float(top_util.get(arch), 0.0)
@@ -749,6 +759,9 @@ def ottimizza_listino_e_permanenza(
     lead_ni_pre = (peers.get("leader_pre") or {}).get("non_impresa") or [0.0] * 6
     lead_imp_imm = (peers.get("leader_imm") or {}).get("impresa") or [0.0] * 6
     lead_imp_pre = (peers.get("leader_pre") or {}).get("impresa") or [0.0] * 6
+    max_lead_imp_imm = max((al.safe_float(x, 0.0) for x in lead_imp_imm[2:6]), default=0.0)
+    cap_imp_imm_dyn = 0.056 if vr_defend_q4 <= 0.15 else min(tariffa * 0.58, max(0.056, max_lead_imp_imm * 1.02))
+    imm_protect = vr_defend_q4
 
     p_ni_imm = [0.0] * 6
     p_ni_pre = [0.0] * 6
@@ -759,25 +772,27 @@ def ottimizza_listino_e_permanenza(
         # Fasce notturne 0-4, 4-8, 20-24: immissione alta a costo zero/altissima efficienza (batterie!)
         if f in (0, 1, 5):
             p_ni_imm[f] = min(tariffa * 0.55, max(0.092, al.safe_float(lead_ni_imm[f], 0.095)))
-            p_imp_imm[f] = min(tariffa * 0.34, max(0.048, al.safe_float(lead_imp_imm[f], 0.050)))
+            p_imp_imm[f] = min(cap_imp_imm_dyn, max(0.048, al.safe_float(lead_imp_imm[f], 0.050)))
         else:
             surp_f = (proj_imm[f] - proj_pre[f]) / max(proj_imm[f] + proj_pre[f], 1.0)
             if surp_f >= 0.0:
                 p_ni_imm[f] = max(0.014, min(0.045, al.safe_float(lead_ni_imm[f], 0.020)))
                 p_ni_pre[f] = max(0.045, min(tariffa * 0.46, al.safe_float(lead_ni_pre[f], 0.062)))
-                # In Fase 2 di diluizione 55% (dil_priority > 0.15), inizializza p_imp_imm competitivo
-                # per battere i rivali sui produttori FV da 44 kWp anche in estate!
-                if dil_priority > 0.15:
-                    base_ii = max(0.014 + 0.010 * dil_priority, al.safe_float(lead_imp_imm[f], 0.016) * (1.0 + 0.35 * dil_priority))
-                    p_imp_imm[f] = min(0.036, base_ii)
-                    p_ni_imm[f] = max(p_ni_imm[f], p_imp_imm[f] / 0.88)
+                # In Fase 2 (diluizione 55%) o difesa VR Q4, inizializza p_imp_imm competitivo
+                # per battere i rivali sui produttori FV da 44 kWp anche in estate/autunno!
+                if dil_priority > 0.15 or imm_protect > 0.25:
+                    prot_w = max(dil_priority, imm_protect)
+                    lead_i = al.safe_float(lead_imp_imm[f], 0.016)
+                    base_ii = max(0.014 + 0.014 * prot_w, lead_i * (1.0 + 0.15 * prot_w))
+                    p_imp_imm[f] = min(cap_imp_imm_dyn if imm_protect > 0.25 else 0.036, base_ii)
+                    p_ni_imm[f] = max(p_ni_imm[f], min(tariffa * 0.55, p_imp_imm[f]))
                 else:
                     p_imp_imm[f] = max(0.008, min(0.025, al.safe_float(lead_imp_imm[f], 0.014)))
                 p_imp_pre[f] = max(0.036, min(tariffa * 0.36, al.safe_float(lead_imp_pre[f], 0.052)))
             else:
                 p_ni_imm[f] = max(0.068, min(tariffa * 0.55, al.safe_float(lead_ni_imm[f], 0.085)))
                 p_ni_pre[f] = max(0.048 if f == 3 else 0.006, min(tariffa * 0.36, al.safe_float(lead_ni_pre[f], 0.052 if f == 3 else 0.008)))
-                p_imp_imm[f] = max(0.038, min(tariffa * 0.34, al.safe_float(lead_imp_imm[f], 0.045)))
+                p_imp_imm[f] = max(0.038, min(cap_imp_imm_dyn, al.safe_float(lead_imp_imm[f], 0.045)))
                 p_imp_pre[f] = max(0.036 if f == 3 else 0.004, min(tariffa * 0.28, al.safe_float(lead_imp_pre[f], 0.042 if f == 3 else 0.005)))
 
     _proietta_politopo_listino(
@@ -787,6 +802,8 @@ def ottimizza_listino_e_permanenza(
         budget_imp_premi=budget_imp_premi, budget_tot_premi=budget_tot_premi,
         max_list=max_list, allow_night_pre=allow_night_pre,
         dil_priority=dil_priority,
+        cap_imp_imm_max=cap_imp_imm_dyn,
+        imm_protect=imm_protect,
     )
 
     # 5. Projected Gradient Ascent (18 iterazioni esatte su R^24_+, < 0.4 ms!)
@@ -884,6 +901,8 @@ def ottimizza_listino_e_permanenza(
             budget_imp_premi=budget_imp_premi, budget_tot_premi=budget_tot_premi,
             max_list=max_list, allow_night_pre=allow_night_pre,
             dil_priority=dil_priority,
+            cap_imp_imm_max=cap_imp_imm_dyn,
+            imm_protect=imm_protect,
         )
 
     # 6. Verifica finale matematica "Zero Fasce in Perdita" (diagnostica esplicita)
@@ -1034,7 +1053,7 @@ def _aggiorna_bid_shading_math(obs: dict, lim: dict) -> None:
         return
     p_min = lim["puntata_min_eur"]
     p_max = lim["puntata_max_eur"]
-    p_hi = min(p_max, 3.20)
+    p_hi = min(p_max, 4.50)
     cer = obs.get("cer") if isinstance(obs.get("cer"), dict) else {}
     last_t = cer.get("last_tick") if isinstance(cer.get("last_tick"), dict) else {}
     bids: dict[str, float] = _MATH_STATE["bid_by_type"]
@@ -1426,7 +1445,7 @@ def ottimizza_offerte_e_campagne(
             continue
         p_conv_contact = 0.16 * _sigmoid(0.8 + 4.0 * rel_u)
         val_per_contact = npv_a * p_conv_contact
-        pi_a = al.clamp(bids_map.get(t_low, 1.75), puntata_min, min(puntata_max, 3.20))
+        pi_a = al.clamp(bids_map.get(t_low, 1.75), puntata_min, min(puntata_max, 4.50))
         if val_per_contact / max(pi_a, 0.1) <= 1.25:
             continue
         k0_a = _CAMP_K0.get(t_low, 22.0)
@@ -1521,14 +1540,16 @@ def ottimizza_sociale(
     if rem_idx <= 2:
         fin_s = min(1.35, turn_len_scale)
         if rem_idx == 0:
-            ris, share, cap = 350.0 * fin_s, 0.64, 0.70
+            ris, share, cap = 450.0 * fin_s, 0.48, 0.55
         elif rem_idx == 1:
-            ris, share, cap = 550.0 * fin_s, 0.48, 0.56
+            ris, share, cap = 650.0 * fin_s, 0.36, 0.44
         else:
-            ris, share, cap = 850.0 * fin_s, 0.34, 0.40
+            ris, share, cap = 950.0 * fin_s, 0.26, 0.32
         surplus = max(0.0, cassa_netta - buco_op * 1.30 - buffer_premi - ris)
-        desiderato = max(minimo_legale, 0.25 * inc_mat - soc_ytd, surplus * share)
-        return al.r2(max(minimo_legale, min(desiderato, max(minimo_legale, surplus * cap))))
+        desiderato = max(minimo_legale, 0.24 * inc_mat - soc_ytd, surplus * share)
+        # Non eccedere il 32% dell'incentivo annuo cumulato (evita di bruciare cassa Economica 40% quando siamo gia' #1 Sociale!)
+        max_soc_ytd_cap = max(minimo_legale, 0.32 * inc_mat - soc_ytd)
+        return al.r2(max(minimo_legale, min(desiderato, max_soc_ytd_cap, max(minimo_legale, surplus * cap))))
 
     # Traiettoria continua lungo l'anno: da 11% (inizio) a 23% (fine estate) protetta da riserva liquida!
     quota_tgt = al._lerp(0.11, 0.23, al.clamp((prog - 0.12) / 0.72, 0.0, 1.0))

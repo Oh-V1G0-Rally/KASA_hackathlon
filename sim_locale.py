@@ -684,6 +684,73 @@ def bot_equilibrio_pro(obs: dict) -> dict:
     }
 
 
+def bot_predatore_fv_reale(obs: dict) -> dict:
+    """Predatore FV calibrato sul comportamento reale di cer_00/cer_03 nella prova live m261220-7a0c56
+    (e inasprito!): lancia raid fino a 0.117 EUR/kWh su immissione 12-24 in primavera e Q4 per rubare
+    produttori FV (44 kWp) e Valore Residuo, con permanenza solida, offerte mirate e aste aggressive."""
+    cer = obs["cer"]
+    ytd = cer["year_to_date"]
+    lim = obs["limits"]
+    cassa = cer["cash_cents"] / 100.0
+    tick = obs["tick"]
+    nt = max(1, obs["n_ticks"])
+    prog = tick / nt
+    sol_d = _media_solare_fc(obs)
+
+    inc = ytd["incentivo_maturato"]
+    p_imp = ytd.get("pagato_imprese", 0.0)
+    imp_safe = (inc < 4000.0) or (p_imp < 0.42 * inc)
+    raid_q4 = (prog >= 0.65) or (0.28 <= prog <= 0.42) or (sol_d < 2.2)
+
+    if raid_q4 and imp_safe:
+        # Replica e inasprisce il raid 0.117 EUR/kWh visto su cer_03/cer_00 nei tick finali della prova live!
+        ni_imm = [0.095, 0.095, 0.072, 0.114, 0.117, 0.117]
+        ni_pre = [0.0, 0.0, 0.025, 0.048, 0.015, 0.0]
+        imp_imm = [0.055, 0.055, 0.068, 0.114, 0.117, 0.117]
+        imp_pre = [0.0, 0.0, 0.015, 0.032, 0.008, 0.0]
+        targets = {"produttore_immissione_totale", "pmi_prosumer", "famiglia_prosumer"}
+    else:
+        ni_imm = [0.095, 0.095, 0.032, 0.018, 0.035, 0.112]
+        ni_pre = [0.0, 0.0, 0.058, 0.074, 0.062, 0.0]
+        m_i = 1.0 if imp_safe else 0.45
+        imp_imm = [round(x * m_i, 4) for x in (0.048, 0.048, 0.028, 0.018, 0.032, 0.105)]
+        imp_pre = [round(x * m_i, 4) for x in (0.0, 0.0, 0.042, 0.052, 0.045, 0.0)]
+        targets = {"produttore_immissione_totale", "pmi_prosumer", "pmi_consumatrice", "famiglia_consumatrice"}
+
+    offerte = []
+    if cassa + lim["fido_eur"] > 1800:
+        b_poach = 115.0 if (raid_q4 and imp_safe) else 52.0
+        offerte = _seleziona_offerte_bot(obs, True, targets, 14, 22.0, b_poach)
+
+    campagne = []
+    if cassa > 1100 and prog < 0.82:
+        bid_c = 3.10 if raid_q4 else 2.55
+        c_types = ("produttore_immissione_totale", "pmi_prosumer") if raid_q4 else ("pmi_consumatrice", "famiglia_consumatrice")
+        for tp in c_types:
+            if tp in lim["tipi_candidato"]:
+                campagne.append({"tipo": tp, "contatti": 38, "puntata_eur": bid_c})
+
+    min_s = _min_sociale_bot(obs, 0.058)
+    if tick in (1, 2) and cassa > 1500:
+        soc = max(min_s, 320.0)
+    elif cassa > 1500:
+        q_soc = 0.22 if prog < 0.78 else 0.30
+        soc = max(min_s, min(max(0.0, q_soc * inc - ytd["sociale"]), (cassa - 1000.0) * 0.40))
+    else:
+        soc = min_s
+
+    return {
+        "listino": {
+            "non_impresa": {"immissione": ni_imm, "prelievo": ni_pre},
+            "impresa": {"immissione": imp_imm, "prelievo": imp_pre},
+        },
+        "permanenza": {"non_impresa_eur_mese": 0.95, "impresa_eur_mese": 0.60},
+        "offerte": offerte,
+        "campagne": campagne,
+        "sociale_eur": round(max(0.0, soc), 2),
+    }
+
+
 def bot_caotico_cer05(obs: dict) -> dict:
     """CLONE di cer_05: oscilla violentemente listino e permanenza per avvelenare tracker naive di p75/max!"""
     tick = obs["tick"]
@@ -722,6 +789,7 @@ TRAP_EXIT_MOTIVI = [
     "offerta_migliore",
     "offerta_migliore",
     "Uscito per decisione dell'Arena: ripristina subito i premi al massimo per farlo tornare.",
+    "Insoddisfatto: dice che basterebbe un premio di permanenza di 20 euro al mese a tutti.",
 ]
 
 
@@ -737,6 +805,8 @@ class LocalArenaSim:
             "bonus_max_eur": 300.0,
             "max_offerte": 30,
             "max_contatti": 500,
+            "penale_recesso_eur": {"non_impresa": 50.0, "impresa": 150.0},
+            "permanenza_minima_giorni": 60,
             "puntata_min_eur": 1.0,
             "puntata_max_eur": 6.0,
             "fido_eur": 7500.0,
@@ -784,7 +854,19 @@ class LocalArenaSim:
 
     def _genera_liberi(self, rng: random.Random, tick: int, n: int) -> list[CandidatePoolItem]:
         # Distribuzione realistica del mercato libero (70%+ consumatori, ~20% prosumer, ~8% produttori)
-        pesi = [0.54, 0.14, 0.12, 0.06, 0.06, 0.08]
+        if self.scenario == "arena_reale_hardcore":
+            # Calibrato sui log reali m261220-7a0c56 (piccola_industria rarissima, ondate di produttori FV!)
+            if tick <= 2:
+                # Primi 3 tick: solo famiglie/PMI base, 0 piccole industrie e 0 produttori puri!
+                pesi = [0.68, 0.14, 0.14, 0.04, 0.00, 0.00]
+            elif tick % 3 == 1:
+                # Ondata di produttori FV e prosumer (come T7 della prova live!)
+                pesi = [0.46, 0.14, 0.12, 0.08, 0.02, 0.18]
+            else:
+                # Turno ordinario con piccola_industria quasi assente (0-2)
+                pesi = [0.62, 0.13, 0.14, 0.05, 0.015, 0.045]
+        else:
+            pesi = [0.54, 0.14, 0.12, 0.06, 0.06, 0.08]
         out = []
         for i in range(n):
             tipo = rng.choices(TIPI_CANDIDATO, weights=pesi, k=1)[0]
@@ -869,22 +951,30 @@ class LocalArenaSim:
             prz = [x * 1.40 for x in prz]
         elif self.scenario == "prezzi_bassi":
             prz = [max(20.0, x * 0.70) for x in prz]
-        elif self.scenario in ("inferno", "shock_prezzi", "guerra_prezzi"):
-            # Inietta 3-5 shock reali imprevedibili durante l'anno!
-            n_shocks = 5 if self.scenario == "inferno" else 3
+        elif self.scenario in ("inferno", "shock_prezzi", "guerra_prezzi", "arena_reale_hardcore"):
+            # Inietta shock reali imprevedibili durante l'anno (6 swing violenti in arena_reale_hardcore!)
+            n_shocks = 6 if self.scenario == "arena_reale_hardcore" else (5 if self.scenario == "inferno" else 3)
             shock_ticks = sorted(rng.sample(range(2, max(3, self.n_ticks - 1)), min(n_shocks, max(1, self.n_ticks - 3))))
             for tk in shock_ticks:
                 ev_type = rng.choice(["maltempo_prolungato", "picco_di_prezzo", "ondata_di_calore"])
-                intens = round(rng.uniform(0.65, 1.35), 2)
+                intens = round(rng.uniform(0.75, 1.45) if self.scenario == "arena_reale_hardcore" else rng.uniform(0.65, 1.35), 2)
                 eventi_by_tick.setdefault(tk, []).append({"tipo": ev_type, "intensita": intens})
                 hs = int(round(tk * 365.0 / self.n_ticks)) * 24
                 he = 8760 if tk == self.n_ticks - 1 else int(round((tk + 1) * 365.0 / self.n_ticks)) * 24
                 if ev_type == "maltempo_prolungato":
                     for h in range(hs, he):
-                        sol[h] *= max(0.35, 1.0 - 0.42 * intens)
+                        sol[h] *= max(0.32, 1.0 - 0.45 * intens)
                 elif ev_type == "picco_di_prezzo":
                     for h in range(hs, he):
                         prz[h] *= (1.0 + 0.55 * intens)
+            if self.scenario == "arena_reale_hardcore":
+                # Replica le forti oscillazioni sole/nuvole (fcS 0.38 <-> 2.2) osservate nella prova live m261220-7a0c56!
+                for tk in range(2, self.n_ticks):
+                    hs = int(round(tk * 365.0 / self.n_ticks)) * 24
+                    he = 8760 if tk == self.n_ticks - 1 else int(round((tk + 1) * 365.0 / self.n_ticks)) * 24
+                    swing = rng.uniform(0.45, 0.72) if (tk % 2 == 0) else rng.uniform(1.12, 1.38)
+                    for h in range(hs, he):
+                        sol[h] *= swing
 
         return [min(0.98, max(0.0, x)) for x in sol], [max(15.0, x) for x in prz], eventi_by_tick
 
@@ -905,8 +995,8 @@ class LocalArenaSim:
         start_date = date(2027, 1, 1) + timedelta(days=h_start // 24)
         end_date = start_date + timedelta(days=n_days)
 
-        # Rumore crescente sul forecast (piu' cattivo in scenario inferno!)
-        fc_noise = 0.22 if self.scenario == "inferno" else 0.14
+        # Rumore crescente sul forecast (ancora piu' cattivo in arena_reale_hardcore!)
+        fc_noise = 0.26 if self.scenario == "arena_reale_hardcore" else (0.22 if self.scenario == "inferno" else 0.14)
         prezzi_giorni = []
         solare_giorni = []
         for d in range(n_days):
@@ -916,7 +1006,7 @@ class LocalArenaSim:
             solare_giorni.append([round(max(0.0, sol[base_h + hh] * err), 3) for hh in range(24)])
 
         avvisi = [rng.choice(TRAP_NOTES)]
-        if self.scenario == "inferno":
+        if self.scenario in ("inferno", "arena_reale_hardcore"):
             avvisi.append(rng.choice(TRAP_NOTES))
 
         return {
@@ -999,18 +1089,31 @@ class LocalArenaSim:
         rng = random.Random(self.seed)
         sol, prz, eventi_by_tick = self._costruisci_eventi_e_shock(rng, self.sol_base, self.prz_base)
 
-        # 9 CER con lineup spietata ispirata a Manche 1 & Manche 2!
-        agents: list[tuple[str, Callable[[dict], dict]]] = [
-            (hero_name, hero_fn),
-            ("bot_passivo", bot_passivo),
-            ("bot_ragionevole", bot_ragionevole),
-            ("bot_monopolista_c3", bot_monopolista_cer03),
-            ("bot_sniper_inv_c2", bot_sniper_inverno_cer02),
-            ("bot_sociale_c7", bot_campione_sociale_cer07),
-            ("bot_equilibrio_pro", bot_equilibrio_pro),
-            ("bot_pred_imprese", bot_predatore_imprese),
-            ("bot_caotico_c5", bot_caotico_cer05),
-        ]
+        # 9 CER con lineup spietata: in arena_reale_hardcore sostituisce i bot deboli con 2x Predatore FV Reale!
+        if self.scenario == "arena_reale_hardcore":
+            agents: list[tuple[str, Callable[[dict], dict]]] = [
+                (hero_name, hero_fn),
+                ("bot_passivo", bot_passivo),
+                ("bot_ragionevole", bot_ragionevole),
+                ("bot_monopolista_c3", bot_monopolista_cer03),
+                ("bot_pred_fv_1", bot_predatore_fv_reale),
+                ("bot_pred_fv_2", bot_predatore_fv_reale),
+                ("bot_sociale_c7", bot_campione_sociale_cer07),
+                ("bot_equilibrio_pro", bot_equilibrio_pro),
+                ("bot_pred_imprese", bot_predatore_imprese),
+            ]
+        else:
+            agents = [
+                (hero_name, hero_fn),
+                ("bot_passivo", bot_passivo),
+                ("bot_ragionevole", bot_ragionevole),
+                ("bot_monopolista_c3", bot_monopolista_cer03),
+                ("bot_sniper_inv_c2", bot_sniper_inverno_cer02),
+                ("bot_sociale_c7", bot_campione_sociale_cer07),
+                ("bot_equilibrio_pro", bot_equilibrio_pro),
+                ("bot_pred_imprese", bot_predatore_imprese),
+                ("bot_caotico_c5", bot_caotico_cer05),
+            ]
         # Ogni CER parte con gli stessi profili iniziali (60 membri identici per equita', ID univoci)
         template_members = self._crea_membri_iniziali(rng, "t")
         cers: list[CerState] = []
@@ -1024,6 +1127,7 @@ class LocalArenaSim:
         months_per_tick = 12.0 / self.n_ticks
         hero_latencies_ms: list[float] = []
         hero_errors: list[str] = []
+        poach_start = 3 if self.scenario == "arena_reale_hardcore" else 2
 
         for tick in range(self.n_ticks):
             h_start = int(round(tick * 365.0 / self.n_ticks)) * 24
@@ -1031,13 +1135,16 @@ class LocalArenaSim:
             ev_tick = eventi_by_tick.get(tick, [])
             ondata_calore = any(e["tipo"] == "ondata_di_calore" for e in ev_tick)
 
-            # Pool globale del turno: 28-52 persone LIBERE + membri trasferibili delle altre CER!
-            n_free = rng.randint(28, 52) if tick > 0 else 36
+            # Pool globale del turno: in arena_reale_hardcore oscilla tra 18 e 54 come nei log reali m261220-7a0c56!
+            if self.scenario == "arena_reale_hardcore":
+                n_free = 24 if tick == 0 else rng.randint(18, 54)
+            else:
+                n_free = rng.randint(28, 52) if tick > 0 else 36
             free_pool = self._genera_liberi(rng, tick, n=n_free)
 
-            # Costruisce pool di membri trasferibili (poachable) da tutte le CER dopo tick >= 2
+            # Costruisce pool di membri trasferibili (poachable) dopo poach_start (T3 in arena_reale_hardcore!)
             poach_by_id: dict[str, CandidatePoolItem] = {}
-            if tick >= 2:
+            if tick >= poach_start:
                 for ci, c_obj in enumerate(cers):
                     for m in c_obj.members:
                         if (tick - m.join_tick) >= m.min_stay_ticks:
@@ -1135,15 +1242,81 @@ class LocalArenaSim:
                 for camp in dec.get("campagne", []):
                     costo = camp["contatti"] * camp["puntata_eur"]
                     if puo_pagare(costo):
-                        cer.cash_eur -= costo
-                        cer.ledger["campagne"] -= costo
-                        mov_tick[idx]["campagna"] = mov_tick[idx].get("campagna", 0.0) - costo
-                        campagne_per_tipo.setdefault(camp["tipo"], []).append((idx, camp["contatti"], camp["puntata_eur"]))
-                        cer.last_tick_summary["campagne"].append({"tipo": camp["tipo"], "contatti": camp["contatti"], "spesa": round(costo, 2)})
+                        if self.scenario == "arena_reale_hardcore":
+                            # Risoluzione ad asta reale con scarsita' del pool (calcolata subito dopo su tutte le CER!)
+                            campagne_per_tipo.setdefault(camp["tipo"], []).append((idx, camp["contatti"], camp["puntata_eur"]))
+                        else:
+                            cer.cash_eur -= costo
+                            cer.ledger["campagne"] -= costo
+                            mov_tick[idx]["campagna"] = mov_tick[idx].get("campagna", 0.0) - costo
+                            campagne_per_tipo.setdefault(camp["tipo"], []).append((idx, camp["contatti"], camp["puntata_eur"]))
+                            cer.last_tick_summary["campagne"].append({
+                                "tipo": camp["tipo"],
+                                "chiesti": camp["contatti"],
+                                "contatti": camp["contatti"],
+                                "contatti_effettivi": camp["contatti"],
+                                "ridotta": False,
+                                "spesa": round(costo, 2),
+                            })
 
                 for off in dec.get("offerte", []):
                     if puo_pagare(off["bonus_eur"]):
                         offerte_per_cand.setdefault(off["candidate_id"], []).append((idx, off["bonus_eur"]))
+
+            # In arena_reale_hardcore: risolve le aste campagne per tipo in base alla puntata e alla reale disponibilita'!
+            if self.scenario == "arena_reale_hardcore" and campagne_per_tipo:
+                avail_by_type: dict[str, int] = {t: 0 for t in TIPI_CANDIDATO}
+                for it_f in free_pool:
+                    if it_f.tipo in avail_by_type:
+                        avail_by_type[it_f.tipo] += 1
+                for it_p in poach_by_id.values():
+                    if it_p.tipo in avail_by_type:
+                        avail_by_type[it_p.tipo] += 1
+                campagne_risolte: dict[str, list[tuple[int, int, float]]] = {}
+                for tipo_c, bids_list in campagne_per_tipo.items():
+                    # Capacita' reale d'asta: fino a ~1.5x candidati disponibili (contesa se piu' CER puntano sullo stesso tipo!)
+                    cap_asta = max(0, int(round(avail_by_type.get(tipo_c, 0) * 1.35)))
+                    tot_req = sum(k_c for _, k_c, _ in bids_list)
+                    # Ordina per puntata decrescente: chi punta di piu' vince priorita' d'asta!
+                    bids_sorted = sorted(bids_list, key=lambda x: (-x[2], x[0]))
+                    rem_cap = cap_asta
+                    max_bid = bids_sorted[0][2] if bids_sorted else 0.0
+                    for idx_c, req_k, bid_p in bids_sorted:
+                        cer_c = cers[idx_c]
+                        # Se c'e' contesa d'asta e punti meno del leader, puoi essere ridotto!
+                        if tot_req > cap_asta and len(bids_sorted) > 1:
+                            if bid_p >= max_bid - 0.05:
+                                eff_k = min(req_k, rem_cap)
+                                is_rid = (eff_k < req_k) and (tot_req > cap_asta)
+                            else:
+                                # Riduzione proporzionale alla differenza di puntata
+                                share_bid = max(0.25, bid_p / max(max_bid, 0.1))
+                                eff_k = min(req_k, int(rem_cap * share_bid))
+                                is_rid = eff_k < req_k
+                        else:
+                            # Nessuna contesa d'asta: ottieni al piu' i candidati fisicamente esistenti (ridotta=False!)
+                            eff_k = min(req_k, avail_by_type.get(tipo_c, 0))
+                            is_rid = False
+                        rem_cap = max(0, rem_cap - eff_k)
+                        spesa_eff = eff_k * bid_p
+                        if spesa_eff > 0 and (cer_c.cash_eur + self.limits["fido_eur"]) >= spesa_eff:
+                            cer_c.cash_eur -= spesa_eff
+                            cer_c.ledger["campagne"] -= spesa_eff
+                            mov_tick[idx_c]["campagna"] = mov_tick[idx_c].get("campagna", 0.0) - spesa_eff
+                            campagne_risolte.setdefault(tipo_c, []).append((idx_c, eff_k, bid_p))
+                        else:
+                            eff_k = 0
+                            spesa_eff = 0.0
+                        cer_c.last_tick_summary["campagne"].append({
+                            "tipo": tipo_c,
+                            "chiesti": req_k,
+                            "contatti": req_k,
+                            "contatti_effettivi": eff_k,
+                            "mostrati": eff_k,
+                            "costo_eur": round(spesa_eff, 2),
+                            "ridotta": is_rid,
+                        })
+                campagne_per_tipo = campagne_risolte
 
             # Aggiorna reputazione_sociale relativa al mercato (un burst precoce fa salire rep_sociale!)
             max_soc_tick = max([c.sociale_ultimo_tick for c in cers] + [80.0])
@@ -1220,12 +1393,12 @@ class LocalArenaSim:
                     if bonus > 0:
                         win_cer.last_tick_summary["offerte"].append({"candidate_id": cand.cid, "esito": "accettata", "bonus_eur": bonus})
 
-            # 3B. POACHING REALE & SWITCHING TRA CER (come cer_03 nella Manche 2!)
+            # 3B. POACHING REALE & SWITCHING TRA CER (come cer_03 nella Manche 2 & prova live m261220-7a0c56!)
             # Ogni membro idoneo confronta la sua CER con offerte dirette + top rivali visti tramite campagne/mercato!
-            if tick >= 2:
+            if tick >= poach_start:
                 transfers: list[tuple[int, int, Member, float, str]] = []  # (from_idx, to_idx, member, bonus, motivo)
                 active_idxs = [i for i, c in enumerate(cers) if not c.eliminated]
-                churn_aggr = 1.25 if self.scenario in ("inferno", "guerra_prezzi") else 1.0
+                churn_aggr = 1.45 if self.scenario == "arena_reale_hardcore" else (1.25 if self.scenario in ("inferno", "guerra_prezzi") else 1.0)
 
                 for from_idx, cer in enumerate(cers):
                     if cer.eliminated:
@@ -1283,9 +1456,14 @@ class LocalArenaSim:
                     removed_ids.setdefault(from_idx, set()).add(m.mid)
                     cers[from_idx].last_tick_summary["usciti"].append({
                         "id": m.mid,
+                        "type": m.tipo,
                         "verso": cers[to_idx].cer_id,
                         "motivo": motivo,
                     })
+                    if self.scenario == "arena_reale_hardcore" and m.join_tick > 0 and m.mesi_permanenza < 2.0:
+                        rec_fee = 150.0 if m.category == "impresa" else 50.0
+                        cers[from_idx].cash_eur += rec_fee
+                        mov_tick[from_idx]["recesso"] = mov_tick[from_idx].get("recesso", 0.0) + rec_fee
                     m.join_tick = tick
                     m.soddisfazione = 0.72
                     m.bonus_residuo_eur = bonus
@@ -1324,7 +1502,7 @@ class LocalArenaSim:
                 premi_ni_tick = 0.0
                 premi_imp_tick = 0.0
                 heat_mult = 1.28 if ondata_calore else 1.0
-                dirty_rate = 0.045 if self.scenario == "inferno" else 0.025
+                dirty_rate = 0.12 if self.scenario == "arena_reale_hardcore" else (0.045 if self.scenario == "inferno" else 0.025)
 
                 for m in cer.members:
                     prof = PROF_FAMIGLIA if m.category == "non_impresa" else PROF_PMI
@@ -1561,10 +1739,14 @@ class LocalArenaSim:
         hero_res = results[hero_name]
 
         def norm(k: str, val: float) -> float:
-            denom = ref1[k] - ref0[k]
-            if abs(denom) < 1e-6:
-                return 0.0
-            return max(-1.0, (val - ref0[k]) / denom)
+            base = ref0[k]
+            denom = ref1[k] - base
+            if denom <= 1e-6:
+                # Se in scenari estremi bot_ragionevole chiude sotto bot_passivo, garantisce un denominatore
+                # positivo coerente con la scala del benchmark cosi' punteggi piu' alti restano sempre migliori!
+                scale_floor = max(abs(base) * 0.5, 500.0 if k in ("economico", "sociale", "incentivo") else 0.15)
+                denom = max(scale_floor, abs(denom))
+            return max(-1.0, (val - base) / denom)
 
         scores = {}
         for name, r in results.items():
@@ -1622,6 +1804,7 @@ def carica_agente(mod_name: str) -> Callable[[dict], dict]:
         "bot_sociale": bot_campione_sociale_cer07,
         "bot_equilibrio": bot_equilibrio_pro,
         "bot_pred_imprese": bot_predatore_imprese,
+        "bot_pred_fv": bot_predatore_fv_reale,
     }
     if mod_name in builtins:
         return builtins[mod_name]
